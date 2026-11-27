@@ -10,12 +10,12 @@ const SCRIPT_URL = "aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6UU9S
 /* (Có thể dán link thường, hoặc link đã mã hoá Base64 nếu không muốn lộ link.) */
 
 const BRAND = 'Giao Ăn Ngon';
-const APP_CACHE = '1277foods-cache-v4';
+const APP_CACHE = '1277foods-cache-v5';
 
 if (typeof window === 'undefined') {
   /* ================= SERVICE WORKER (chạy nền, offline) ================= */
   const CORE = ['./', './index.html', './style.css', './script.js'];
-  const CDN_HOSTS = ['i.ibb.co', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+  const CDN_HOSTS = ['i.ibb.co', 'fonts.googleapis.com', 'fonts.gstatic.com', 'lh3.googleusercontent.com'];
 
   self.addEventListener('install', (e) => {
     e.waitUntil(
@@ -76,7 +76,7 @@ if (typeof window === 'undefined') {
     if (url.hostname === 'i.ibb.co' && req.mode === 'cors') return;
 
     if (CDN_HOSTS.includes(url.hostname)) {
-      /* Ảnh món ăn & phông chữ: ưu tiên bản đã lưu (chạy offline) */
+      /* Ảnh món ăn, phông chữ & ảnh đại diện Google: ưu tiên bản đã lưu (chạy offline) */
       e.respondWith(
         caches.match(req).then((hit) => hit || fetch(req).then((res) => {
           if (res && (res.ok || res.type === 'opaque')) {
@@ -270,6 +270,8 @@ const ICONS = {
   refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5"/>',
   home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'
 };
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
@@ -369,7 +371,7 @@ const DEF = {
   theme: 'system', font: 'system', fontScale: 0, sort: 'none',
   cart: [], recent: [], orders: [], drafts: [], checkout: null,
   vid: '', visitDone: false, lastCount: null, ordersTab: 'coming',
-  lang: 'vi', cur: '', fx: null
+  lang: 'vi', cur: '', fx: null, user: null
 };
 function loadState() {
   for (const k of [KEY, KEY + '.bak']) {
@@ -383,6 +385,7 @@ function loadState() {
         s.cart = s.cart.filter((l) => l && byId(l.id) && l.qty > 0);
         if (!['vi', 'en', 'ja', 'ko', 'zh', 'th'].includes(s.lang)) s.lang = 'vi';
         if (!['', 'VND', 'USD', 'JPY', 'KRW', 'CNY', 'THB'].includes(s.cur)) s.cur = '';
+        if (!s.user || typeof s.user !== 'object' || !s.user.sub) s.user = null;
         return s;
       }
     } catch (e) { /* thử bản sao lưu */ }
@@ -827,6 +830,36 @@ Object.assign(OPT_TR, {
   "Mắm nguyên chất": ["Pure fermented fish paste", "純発酵魚醤", "순수 생선 젓갈", "纯鱼酱", "ปลาร้าแท้"]
 });
 
+/* ---------- Từ điển: thanh điều hướng, Tìm kiếm, Tài khoản ---------- */
+Object.assign(TR, {
+  "Tài khoản": ["Account", "アカウント", "계정", "我的", "บัญชี"],
+  "Điều hướng chính": ["Main navigation", "メインナビゲーション", "주요 메뉴", "主导航", "เมนูหลัก"],
+  "Nhập tên món, gia vị…": ["Dish name, seasoning…", "料理名・調味料…", "메뉴 이름, 양념…", "输入菜名、调料…", "ชื่อเมนู เครื่องปรุง…"],
+  "Gợi ý cho bạn": ["Suggested for you", "おすすめ", "추천 메뉴", "为你推荐", "แนะนำสำหรับคุณ"],
+  "Kết quả tìm kiếm": ["Search results", "検索結果", "검색 결과", "搜索结果", "ผลการค้นหา"],
+  "Tất cả món": ["All dishes", "すべての料理", "전체 메뉴", "全部菜品", "เมนูทั้งหมด"],
+  "Khách": ["Guest", "ゲスト", "게스트", "访客", "ผู้เยี่ยมชม"],
+  "Tài khoản ảo – dữ liệu chỉ lưu trên máy này": ["Virtual account – data stays on this device only", "仮想アカウント – データはこの端末にのみ保存されます", "가상 계정 – 데이터는 이 기기에만 저장돼요", "虚拟账户 – 数据仅保存在本设备上", "บัญชีเสมือน – ข้อมูลเก็บไว้ในเครื่องนี้เท่านั้น"],
+  "Đã giao": ["Delivered", "配達済み", "배달 완료", "已送达", "จัดส่งแล้ว"],
+  "Trong giỏ": ["In cart", "カート内", "장바구니", "购物车中", "ในตะกร้า"],
+  "Đã xem": ["Viewed", "閲覧済み", "본 메뉴", "已浏览", "ดูแล้ว"],
+  "Cài đặt & tiện ích": ["Settings & tools", "設定とツール", "설정 및 도구", "设置与工具", "การตั้งค่าและเครื่องมือ"]
+});
+
+/* ---------- Từ điển: đăng nhập bằng Google ---------- */
+Object.assign(TR, {
+  "Đăng nhập bằng Google": ["Sign in with Google", "Googleでログイン", "Google로 로그인", "使用 Google 登录", "ลงชื่อเข้าใช้ด้วย Google"],
+  "Đã đăng nhập bằng Google": ["Signed in with Google", "Googleでログイン中", "Google로 로그인됨", "已通过 Google 登录", "ลงชื่อเข้าใช้ด้วย Google แล้ว"],
+  "Đăng xuất": ["Sign out", "ログアウト", "로그아웃", "退出登录", "ออกจากระบบ"],
+  "Đã đăng xuất": ["Signed out", "ログアウトしました", "로그아웃했어요", "已退出登录", "ออกจากระบบแล้ว"],
+  "Xin chào, {n}!": ["Hi, {n}!", "こんにちは、{n}さん！", "안녕하세요, {n}님!", "你好，{n}！", "สวัสดี {n}!"],
+  "Đăng nhập không thành công, thử lại nhé": ["Sign-in failed, please try again", "ログインできませんでした。もう一度お試しください", "로그인하지 못했어요. 다시 시도해 주세요", "登录失败，请重试", "ลงชื่อเข้าใช้ไม่สำเร็จ ลองอีกครั้งนะ"],
+  "Cần kết nối mạng để đăng nhập bằng Google": ["You need an internet connection to sign in with Google", "Googleでログインするにはインターネット接続が必要です", "Google로 로그인하려면 인터넷 연결이 필요해요", "需要联网才能使用 Google 登录", "ต้องเชื่อมต่ออินเทอร์เน็ตเพื่อลงชื่อเข้าใช้ด้วย Google"],
+  "Hãy mở trang bằng Chrome hoặc Safari để đăng nhập Google": ["Open this page in Chrome or Safari to sign in with Google", "Googleでログインするには、ChromeかSafariでこのページを開いてください", "Google로 로그인하려면 Chrome이나 Safari에서 이 페이지를 열어 주세요", "请用 Chrome 或 Safari 打开本页以使用 Google 登录", "เปิดหน้านี้ด้วย Chrome หรือ Safari เพื่อลงชื่อเข้าใช้ Google"],
+  "Không tải được Google, kiểm tra mạng rồi bấm thử lại": ["Couldn't load Google – check your connection and tap to retry", "Googleを読み込めませんでした。接続を確認して、もう一度タップしてください", "Google을 불러오지 못했어요. 연결을 확인하고 다시 눌러 주세요", "无法加载 Google，请检查网络后点击重试", "โหลด Google ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วแตะเพื่อลองใหม่"],
+  "Chỉ dùng tên, email và ảnh đại diện để hiển thị – không đọc Drive, Lịch hay dữ liệu khác.": ["Only your name, email and profile photo are used for display – no access to Drive, Calendar or other data.", "表示に使うのは名前・メール・プロフィール写真だけです。ドライブやカレンダーなどのデータは読み取りません。", "이름, 이메일, 프로필 사진만 표시에 사용해요. 드라이브, 캘린더 등 다른 데이터는 읽지 않아요.", "仅使用姓名、邮箱和头像用于显示，不会读取云端硬盘、日历或其他数据。", "ใช้เพียงชื่อ อีเมล และรูปโปรไฟล์เพื่อแสดงผลเท่านั้น ไม่อ่าน Drive ปฏิทิน หรือข้อมูลอื่น"]
+});
+
 /* ---------- Mã QR (tự tạo, không cần mạng) ---------- */
 const QR = (() => {
   const ECC_M = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28];
@@ -1133,44 +1166,6 @@ function vHome() {
   const fl = ['🍜', '🥢', '🌶️', '🥖', '🍋', '🦐', '🌿', '🍲'];
   const floaties = fl.map((e, i) => `<span class="floaty" style="left:${[4, 88, 72, 30, 52, 12, 94, 62][i]}%;top:${[8, 12, 70, 82, 6, 58, 48, 38][i]}%;animation-delay:${i * -0.9}s">${e}</span>`).join('');
 
-  const settings = `
-    <div class="lbl">${t('Giao diện')}</div>
-    <div class="opts">
-      ${opt('theme', 'light', t('Sáng'), S.theme === 'light', 'sun')}
-      ${opt('theme', 'dark', t('Tối'), S.theme === 'dark', 'moon')}
-      ${opt('theme', 'system', t('Hệ thống'), S.theme === 'system', 'monitor')}
-    </div>
-    <div class="lbl" style="margin-top:14px">${t('Thông báo')}</div>
-    <div class="notif-row" id="notifRow">${notifHtml()}</div>`;
-
-  const langs = `<div class="opts">${LANGS.map((l) => opt('lang', l.k, `<span class="lg-code">${l.code}</span>${esc(l.n)}`, L() === l.k, '', '', l.k)).join('')}</div>`;
-  const curs = `<div class="opts">${CURS.map((c) => opt('cur', c.k, `${c.k} (${c.s})`, curInfo().k === c.k, 'coin')).join('')}</div>
-    <div class="fs-val fx-note" id="fxNote">${fxNote()}</div>`;
-
-  const fonts = `
-    <div class="opts">${FONTS.map((f) => opt('font', f.k, esc(t(f.n)), S.font === f.k, '', `font-family:${esc(fontStack(f))}`)).join('')}</div>
-    <div class="lbl" style="margin-top:14px">${t('Đổi cỡ chữ')}</div>
-    <div class="fs-row">
-      <button class="fs-btn" data-act="fs" data-v="-1" aria-label="${esc(t('Giảm cỡ chữ'))}">-A</button>
-      <button class="fs-btn ${S.fontScale === 0 ? 'on' : ''}" data-act="fs" data-v="0">${t('Mặc định')}</button>
-      <button class="fs-btn" data-act="fs" data-v="1" aria-label="${esc(t('Tăng cỡ chữ'))}">A+</button>
-    </div>
-    <div class="fs-val" id="fsVal">${fsText()}</div>`;
-
-  const sorts = `<div class="opts">
-      ${opt('sort', 'desc', t('Sắp xếp theo giá: Cao đến Thấp'), S.sort === 'desc', 'sortDown')}
-      ${opt('sort', 'asc', t('Sắp xếp theo giá: Thấp đến Cao'), S.sort === 'asc', 'sortUp')}
-    </div>`;
-
-  const share = `
-    <div class="share-grid">
-      <button class="btn btn-red btn-sm" data-act="share">${ic('share')} ${t('Chia sẻ ngay')}</button>
-      <button class="btn btn-ghost btn-sm" data-act="copylink">${ic('link')} ${t('Sao chép link')}</button>
-    </div>
-    ${acc('qr', 'qr', t('Mã QR code'), `<div class="qr-box"><canvas id="qrMini" data-act="qrfull" title="${esc(t('Nhấn để mở toàn màn hình'))}" aria-label="${esc(t('Mã QR của trang'))}"></canvas>
-      <button class="btn btn-soft btn-sm" data-act="qrfull">${ic('qr')} ${t('Mở hình ảnh mã QR')}</button>
-      <div class="qr-link">${esc(pageUrl())}</div></div>`, { sub: true, sub_t: t('Quét để mở trang trên máy khác') })}`;
-
   const recent = S.recent.slice(0, 10).filter((r) => byId(r.id));
   const recentHtml = recent.length
     ? `<div class="recent-row">${recent.map((r) => { const d = byId(r.id); return `
@@ -1212,15 +1207,6 @@ function vHome() {
       <button class="qt qt-rand stg" style="--d:160ms" data-act="random"><span class="qt-e">${ic('dice')}</span><span>${t('Chọn ngẫu nhiên')}</span></button>
     </section>
 
-    <section class="tools">
-      ${acc('settings', 'gear', t('Cài đặt'), settings, { sub_t: t('Sáng / Tối / Hệ thống') })}
-      ${acc('lang', 'globe', t('Ngôn ngữ'), langs, { sub_t: esc(langSub()) })}
-      ${acc('cur', 'coin', t('Tiền tệ'), curs, { sub_t: esc(curSub()) })}
-      ${acc('font', 'type', t('Đổi phông chữ'), fonts, { sub_t: t('Phông chữ & cỡ chữ') })}
-      ${acc('sort', 'sort', t('Sắp xếp'), sorts, { sub_t: t('Theo giá món ăn') })}
-      ${acc('share', 'share', t('Chia sẻ'), share, { sub_t: t('Gửi trang & mã QR') })}
-    </section>
-
     <section class="sec">
       <div class="sec-h"><h2>${t('Xem gần đây')}</h2><button class="more" data-go="#/recent">${t('Xem thêm')} ${ic('right')}</button></div>
       ${recentHtml}
@@ -1240,6 +1226,150 @@ function refreshGrid() {
   g.innerHTML = gridHtml(list, UI.q);
   const c = $('#menuCount');
   if (c) c.textContent = t('{n} món', { n: list.length });
+  const hd = $('#menuHead');
+  if (hd) hd.textContent = t(UI.q.trim() ? 'Kết quả tìm kiếm' : 'Tất cả món');
+}
+
+/* ---------- Cài đặt & tiện ích (nằm trong trang Tài khoản) ---------- */
+function toolsHtml() {
+  const settings = `
+    <div class="lbl">${t('Giao diện')}</div>
+    <div class="opts">
+      ${opt('theme', 'light', t('Sáng'), S.theme === 'light', 'sun')}
+      ${opt('theme', 'dark', t('Tối'), S.theme === 'dark', 'moon')}
+      ${opt('theme', 'system', t('Hệ thống'), S.theme === 'system', 'monitor')}
+    </div>
+    <div class="lbl" style="margin-top:14px">${t('Thông báo')}</div>
+    <div class="notif-row" id="notifRow">${notifHtml()}</div>`;
+
+  const langs = `<div class="opts">${LANGS.map((l) => opt('lang', l.k, `<span class="lg-code">${l.code}</span>${esc(l.n)}`, L() === l.k, '', '', l.k)).join('')}</div>`;
+  const curs = `<div class="opts">${CURS.map((c) => opt('cur', c.k, `${c.k} (${c.s})`, curInfo().k === c.k, 'coin')).join('')}</div>
+    <div class="fs-val fx-note" id="fxNote">${fxNote()}</div>`;
+
+  const fonts = `
+    <div class="opts">${FONTS.map((f) => opt('font', f.k, esc(t(f.n)), S.font === f.k, '', `font-family:${esc(fontStack(f))}`)).join('')}</div>
+    <div class="lbl" style="margin-top:14px">${t('Đổi cỡ chữ')}</div>
+    <div class="fs-row">
+      <button class="fs-btn" data-act="fs" data-v="-1" aria-label="${esc(t('Giảm cỡ chữ'))}">-A</button>
+      <button class="fs-btn ${S.fontScale === 0 ? 'on' : ''}" data-act="fs" data-v="0">${t('Mặc định')}</button>
+      <button class="fs-btn" data-act="fs" data-v="1" aria-label="${esc(t('Tăng cỡ chữ'))}">A+</button>
+    </div>
+    <div class="fs-val" id="fsVal">${fsText()}</div>`;
+
+  const sorts = `<div class="opts">
+      ${opt('sort', 'desc', t('Sắp xếp theo giá: Cao đến Thấp'), S.sort === 'desc', 'sortDown')}
+      ${opt('sort', 'asc', t('Sắp xếp theo giá: Thấp đến Cao'), S.sort === 'asc', 'sortUp')}
+    </div>`;
+
+  const share = `
+    <div class="share-grid">
+      <button class="btn btn-red btn-sm" data-act="share">${ic('share')} ${t('Chia sẻ ngay')}</button>
+      <button class="btn btn-ghost btn-sm" data-act="copylink">${ic('link')} ${t('Sao chép link')}</button>
+    </div>
+    ${acc('qr', 'qr', t('Mã QR code'), `<div class="qr-box"><canvas id="qrMini" data-act="qrfull" title="${esc(t('Nhấn để mở toàn màn hình'))}" aria-label="${esc(t('Mã QR của trang'))}"></canvas>
+      <button class="btn btn-soft btn-sm" data-act="qrfull">${ic('qr')} ${t('Mở hình ảnh mã QR')}</button>
+      <div class="qr-link">${esc(pageUrl())}</div></div>`, { sub: true, sub_t: t('Quét để mở trang trên máy khác') })}`;
+
+  return `
+    <section class="tools">
+      ${acc('settings', 'gear', t('Cài đặt'), settings, { sub_t: t('Sáng / Tối / Hệ thống') })}
+      ${acc('lang', 'globe', t('Ngôn ngữ'), langs, { sub_t: esc(langSub()) })}
+      ${acc('cur', 'coin', t('Tiền tệ'), curs, { sub_t: esc(curSub()) })}
+      ${acc('font', 'type', t('Đổi phông chữ'), fonts, { sub_t: t('Phông chữ & cỡ chữ') })}
+      ${acc('sort', 'sort', t('Sắp xếp'), sorts, { sub_t: t('Theo giá món ăn') })}
+      ${acc('share', 'share', t('Chia sẻ'), share, { sub_t: t('Gửi trang & mã QR') })}
+    </section>`;
+}
+
+/* ---------- Trang Tìm kiếm ---------- */
+function vSearch() {
+  const list = sortList(filterQ(MENU, UI.q));
+  const sugg = MENU.slice().sort((a, b) => b.rating - a.rating).slice(0, 8);
+  return `${topbar(t('Tìm kiếm'))}
+  <div class="${pageCls()}">
+    <form class="search search-pg" id="searchForm" role="search" autocomplete="off">
+      <span class="search-ic">${ic('search')}</span>
+      <input id="q" type="search" placeholder="${esc(t('Nhập tên món, gia vị…'))}" value="${esc(UI.q)}" enterkeyhint="search" aria-label="${esc(t('Tìm kiếm món ăn'))}">
+      <button type="submit" class="search-btn">${t('Tìm kiếm')}</button>
+    </form>
+    <div class="sugg">
+      <div class="lbl">${t('Gợi ý cho bạn')}</div>
+      <div class="chips">${sugg.map((d) => `<button class="chip" data-act="sq" data-v="${esc(dName(d))}">${d.emoji} ${esc(dName(d))}</button>`).join('')}</div>
+    </div>
+    <section class="sec" id="menu">
+      <div class="sec-h"><h2 class="big-h" id="menuHead">${t(UI.q.trim() ? 'Kết quả tìm kiếm' : 'Tất cả món')}</h2><span class="muted" id="menuCount">${t('{n} món', { n: list.length })}</span></div>
+      <div class="grid" id="grid">${gridHtml(list, UI.q)}</div>
+    </section>
+  </div>
+  ${footer()}`;
+}
+
+/* ---------- Trang Tài khoản ---------- */
+function vAccount() {
+  const u = S.user;
+  const delivered = S.orders.filter((o) => stageOf(o) === 3).length;
+  const stat = (go, n, label) => `<button class="ac-st" data-go="${go}"><b>${numFmt(n)}</b><span>${label}</span></button>`;
+  return `${topbar(t('Tài khoản'))}
+  <div class="${pageCls()}">
+    <section class="acct stg">
+      ${u ? `<div class="ac-top">
+        <div class="ac-av ac-av-u">${avatarHtml(u, 'ac-img')}</div>
+        <div class="ac-who"><div class="ac-n">${esc(u.name)}</div>${u.email ? `<div class="ac-s ac-mail">${esc(u.email)}</div>` : ''}
+          <div class="ac-g">${G_LOGO}<span>${t('Đã đăng nhập bằng Google')}</span></div></div>
+      </div>` : `<div class="ac-top">
+        <div class="ac-av" aria-hidden="true">😋</div>
+        <div class="ac-who"><div class="ac-n">${t('Khách')}</div><div class="ac-s">${t('Tài khoản ảo – dữ liệu chỉ lưu trên máy này')}</div></div>
+      </div>
+      <div class="ac-login"><div id="gBtn" class="g-btn"></div><p id="gNote" class="g-note" aria-live="polite"></p></div>`}
+      <div class="ac-stats">
+        ${stat('#/orders', S.orders.length, t('Đơn hàng'))}
+        ${stat('#/orders', delivered, t('Đã giao'))}
+        ${stat('#/cart', cartCount(), t('Trong giỏ'))}
+        ${stat('#/recent', S.recent.filter((r) => byId(r.id)).length, t('Đã xem'))}
+      </div>
+      ${u ? `<button class="ac-out" data-act="gout">${ic('logout')}<span>${t('Đăng xuất')}</span></button>` : ''}
+    </section>
+    <div class="sec-h" style="margin-top:22px"><h2>${t('Cài đặt & tiện ích')}</h2></div>
+    ${toolsHtml()}
+  </div>
+  ${footer()}`;
+}
+
+/* ---------- Thanh điều hướng dưới ---------- */
+const NAV = [
+  { h: '#/', icon: 'home', n: 'Trang chủ' },
+  { h: '#/search', icon: 'search', n: 'Tìm kiếm' },
+  { h: '#/cart', icon: 'cart', n: 'Giỏ hàng', badge: 'cart' },
+  { h: '#/orders', icon: 'receipt', n: 'Đơn hàng', badge: 'act' },
+  { h: '#/account', icon: 'user', n: 'Tài khoản' }
+];
+const NAV_ROOTS = NAV.map((x) => x.h);
+function navTab(h) {
+  if (h === '#/orders' || h.startsWith('#/order/')) return '#/orders';
+  if (NAV_ROOTS.includes(h)) return h;
+  if (h.startsWith('#/cat/') || h === '#/recent') return '#/';
+  return '';
+}
+const navHidden = (h) => h.startsWith('#/dish/') || h === '#/checkout';
+let navKey = '';
+function renderNav(h) {
+  let nav = $('#bnav');
+  if (!nav) { nav = document.createElement('nav'); nav.id = 'bnav'; nav.className = 'bnav'; document.body.appendChild(nav); }
+  const hide = navHidden(h), cur = navTab(h);
+  document.body.classList.toggle('has-nav', !hide);
+  nav.hidden = hide;
+  const key = L() + '|' + cur + '|' + hide + '|' + (S.user ? S.user.sub + S.user.pic : '');
+  if (key === navKey) return;
+  navKey = key;
+  const n = cartCount(), a = activeOrders().length;
+  nav.setAttribute('aria-label', t('Điều hướng chính'));
+  nav.innerHTML = NAV.map((x) => {
+    const on = cur === x.h;
+    const badge = x.badge === 'cart' ? `<span class="badge ${n ? '' : 'hide'}" data-cartn>${n > 99 ? '99+' : n}</span>`
+      : x.badge === 'act' ? `<span class="badge ${a ? '' : 'hide'}" data-actn>${a}</span>` : '';
+    return `<button class="bn ${on ? 'on' : ''}" data-act="nav" data-v="${x.h}" ${on ? 'aria-current="page"' : ''}>
+      <span class="bn-ic">${x.h === '#/account' && S.user ? avatarHtml(S.user, 'bn-av') : ic(x.icon)}${badge}</span><span class="bn-t">${t(x.n)}</span></button>`;
+  }).join('');
 }
 
 /* ---------- Trang danh mục ---------- */
@@ -2402,11 +2532,175 @@ function confetti() {
   }
 }
 
+/* ---------- Đăng nhập bằng Google (Google Identity Services) ----------
+   Chỉ lấy tên, email và ảnh đại diện để hiển thị. Thông tin chỉ lưu trên máy này.
+   Client ID là mã công khai (không phải mật khẩu) nên để thẳng ở đây là bình thường. */
+const GOOGLE_CLIENT_ID = '947870828364-oi88vnjoen4op811mmjvk70v461hl6ek.apps.googleusercontent.com';
+const GSI_SRC = 'https://accounts.google.com/gsi/client';
+const G_LOCALE = { vi: 'vi', en: 'en', ja: 'ja', ko: 'ko', zh: 'zh_CN', th: 'th' };
+const G_LOGO = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+
+let gsiState = 'idle';          // idle | loading | ready | error
+let gsiInited = false;
+let gsiWait = [];
+let gNeedDisable = false;   /* đăng xuất khi thư viện Google chưa tải → tắt tự chọn tài khoản sau */
+
+const hasGsi = () => !!(window.google && google.accounts && google.accounts.id);
+const inAppBrowser = () => /FBAN|FBAV|FB_IAB|Instagram|Zalo|Line\/|TikTok|musical_ly|; wv\)/i.test(navigator.userAgent || '');
+
+function loadGsi() {
+  if (hasGsi()) { gsiState = 'ready'; return Promise.resolve(); }
+  return new Promise((res, rej) => {
+    gsiWait.push([res, rej]);
+    if (gsiState === 'loading') return;
+    gsiState = 'loading';
+    const s = document.createElement('script');
+    s.src = GSI_SRC; s.async = true; s.defer = true;
+    let settled = false;
+    const done = (ok) => {
+      if (settled) return; settled = true;
+      clearTimeout(timer);
+      gsiState = ok ? 'ready' : 'error';
+      if (!ok) s.remove();
+      const w = gsiWait; gsiWait = [];
+      w.forEach(([a, b]) => (ok ? a() : b()));
+    };
+    const timer = setTimeout(() => done(hasGsi()), 15000);
+    s.onload = () => done(hasGsi());
+    s.onerror = () => done(false);
+    document.head.appendChild(s);
+  });
+}
+
+function gsiInit() {
+  if (gsiInited) return;
+  google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: onGoogleCred,
+    auto_select: false,
+    ux_mode: 'popup',
+    context: 'signin'
+  });
+  gsiInited = true;
+  if (gNeedDisable) { gNeedDisable = false; try { google.accounts.id.disableAutoSelect(); } catch (e) { /* bỏ qua */ } }
+}
+
+/* Giải mã phần thân của ID token (JWT) – có xử lý tiếng Việt có dấu (UTF-8) */
+function b64urlJson(seg) {
+  const b64 = seg.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function parseIdToken(tok) {
+  try {
+    const p = String(tok || '').split('.');
+    if (p.length !== 3) return null;
+    const c = b64urlJson(p[1]);
+    if (!c || c.aud !== GOOGLE_CLIENT_ID) return null;
+    if (c.iss !== 'accounts.google.com' && c.iss !== 'https://accounts.google.com') return null;
+    if (!c.sub || !c.exp || c.exp * 1000 < Date.now() - 5 * 60 * 1000) return null;
+    return c;
+  } catch (e) { return null; }
+}
+function safePic(u) {
+  u = String(u || '');
+  if (!/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\/[^\s"'<>]*$/i.test(u)) return '';
+  return u.replace(/=s\d+(-c)?$/, '=s192-c');
+}
+function onGoogleCred(resp) {
+  const c = parseIdToken(resp && resp.credential);
+  if (!c) { toast(t('Đăng nhập không thành công, thử lại nhé'), true); return; }
+  S.user = {
+    sub: String(c.sub).slice(0, 64),
+    name: String(c.name || c.given_name || c.email || 'Google').slice(0, 80),
+    gn: String(c.given_name || '').slice(0, 40),
+    email: String(c.email || '').slice(0, 120),
+    pic: safePic(c.picture),
+    at: Date.now()
+  };
+  save();
+  navKey = '';
+  render(true);
+  toast(t('Xin chào, {n}!', { n: S.user.gn || S.user.name }));
+}
+function gSignOut() {
+  S.user = null;
+  save();
+  try { if (hasGsi() && gsiInited) google.accounts.id.disableAutoSelect(); else gNeedDisable = true; } catch (e) { /* bỏ qua */ }
+  navKey = '';
+  render(true);
+  toast(t('Đã đăng xuất'));
+}
+
+/* Ảnh đại diện: lỗi tải (mất mạng…) thì hiện chữ cái đầu */
+const userInitial = (u) => (String((u && (u.name || u.email)) || '?').trim().charAt(0) || '?').toUpperCase();
+function avatarHtml(u, cls) {
+  const ini = esc(userInitial(u));
+  if (!u || !u.pic) return `<span class="${cls} av-fb">${ini}</span>`;
+  return `<img class="${cls}" src="${esc(u.pic)}" alt="" referrerpolicy="no-referrer" decoding="async" data-fb="${ini}">`;
+}
+document.addEventListener('error', (e) => {
+  const im = e.target;
+  if (!im || im.tagName !== 'IMG' || im.dataset.fb == null) return;
+  const sp = document.createElement('span');
+  sp.className = im.className + ' av-fb';
+  sp.textContent = im.dataset.fb;
+  im.replaceWith(sp);
+}, true);
+
+/* Nút dự phòng khi chưa tải được Google (mất mạng / lỗi) */
+function gFallback(offline) {
+  return `<button class="g-fb" data-act="glogin" ${offline ? 'disabled' : ''}>${G_LOGO}<span>${t('Đăng nhập bằng Google')}</span></button>`;
+}
+function gNote(msg, warn) {
+  const n = $('#gNote');
+  if (n) { n.textContent = msg; n.classList.toggle('warn', !!warn); }
+}
+const G_NOTE_OK = () => t('Chỉ dùng tên, email và ảnh đại diện để hiển thị – không đọc Drive, Lịch hay dữ liệu khác.');
+
+/* Vẽ nút Google chính thức vào #gBtn (gọi lại sau mỗi lần vẽ trang Tài khoản) */
+function gMount() {
+  const box = $('#gBtn');
+  if (!box || S.user) return;
+  if (!navigator.onLine) {
+    box.innerHTML = gFallback(true);
+    gNote(t('Cần kết nối mạng để đăng nhập bằng Google'), true);
+    return;
+  }
+  gNote(inAppBrowser() ? t('Hãy mở trang bằng Chrome hoặc Safari để đăng nhập Google') : G_NOTE_OK(), inAppBrowser());
+  if (!hasGsi()) box.innerHTML = `<div class="g-load"><span class="g-spin"></span></div>`;
+  const lang = L();
+  loadGsi().then(() => {
+    const b = $('#gBtn');
+    if (!b || S.user) return;
+    gsiInit();
+    b.innerHTML = '';
+    const w = Math.round(Math.min(400, Math.max(200, b.clientWidth || 280)));
+    google.accounts.id.renderButton(b, {
+      type: 'standard', theme: 'outline', size: 'large', shape: 'pill',
+      text: 'continue_with', logo_alignment: 'left', width: w, locale: G_LOCALE[lang] || 'vi'
+    });
+  }).catch(() => {
+    const b = $('#gBtn');
+    if (!b || S.user) return;
+    b.innerHTML = gFallback(false);
+    gNote(t('Không tải được Google, kiểm tra mạng rồi bấm thử lại'), true);
+  });
+}
+function gRetry() {
+  if (gsiState === 'error') gsiState = 'idle';
+  gMount();
+}
+
 /* ---------- Điều hướng trang ---------- */
 const app = $('#app');
 const ROUTES = [
   [/^#\/?$/, () => vHome()],
   [/^#\/recent$/, () => vRecent()],
+  [/^#\/search$/, () => vSearch()],
+  [/^#\/account$/, () => vAccount()],
   [/^#\/orders$/, () => vOrders()],
   [/^#\/cat\/(bun|com)$/, (m) => vCat(m[1])],
   [/^#\/dish\/(\d+)$/, (m) => vDish(Number(m[1]))],
@@ -2430,6 +2724,8 @@ function render(soft = false) {
   if (html == null) html = vNotFound();
   app.innerHTML = html;
   document.body.dataset.route = (h.split('/')[1] || 'home');
+  renderNav(h);
+  if (h === '#/account') gMount();
   const prev = curRoute;
   curRoute = h;
   /* Sau khi vẽ */
@@ -2443,6 +2739,7 @@ function render(soft = false) {
   if (soft) window.scrollTo(0, keepY);
   else window.scrollTo(0, isBack && scrollMemo[h] ? scrollMemo[h] : 0);
   isBack = false;
+  if (h === '#/search' && !soft && prev !== h) { const q = $('#q'); if (q && !UI.q) { try { q.focus({ preventScroll: true }); } catch (e) { q.focus(); } } }
   const title = h === '#/' ? BRAND + ' | ' + t('Đặt Đồ Ăn Ảo – Chỉ Vui, Không Lo Gì Cả') : ($('.tb-title') ? $('.tb-title').textContent + ' – ' + BRAND : BRAND);
   document.title = title;
 }
@@ -2457,7 +2754,19 @@ function back() {
   if (history.state && history.state.d > 0) { isBack = true; history.back(); }
   else { history.replaceState({ d: 0 }, '', '#/'); isBack = true; render(); }
 }
+/* Bấm "Trang chủ" ở thanh dưới: quay hẳn về trang chủ (không chồng lịch sử) */
+let navHome = false;
+function goHome() {
+  const d = (history.state && history.state.d) || 0;
+  isBack = true;
+  if (d > 0) {
+    navHome = true;
+    history.go(-d);
+    setTimeout(() => { if (navHome) { navHome = false; history.replaceState({ d: 0 }, '', '#/'); isBack = true; render(); } }, 450);
+  } else { history.replaceState({ d: 0 }, '', '#/'); render(); }
+}
 window.addEventListener('popstate', () => {
+  if (navHome) { navHome = false; if (routeNow() !== '#/') history.replaceState({ d: 0 }, '', '#/'); }
   if (!history.state) history.replaceState({ d: 1 }, '', location.hash);
   if ($('#modal-root .mo')) closeModal(true);
   isBack = true;
@@ -2471,7 +2780,26 @@ function drawMiniQr() {
 }
 const ACT = {
   back: () => back(),
+  nav: (v) => {
+    if (!NAV_ROOTS.includes(v)) return;
+    if ($('#modal-root .mo')) closeModal(true);
+    const h = routeNow();
+    if (v === h) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (v === '#/search') { const q = $('#q'); if (q) q.focus(); }
+      return;
+    }
+    if (v === '#/') { goHome(); return; }
+    if (NAV_ROOTS.includes(h) && h !== '#/') go(v, { replace: true }); else go(v);
+  },
+  sq: (v) => {
+    UI.q = v || '';
+    const q = $('#q'); if (q) q.value = UI.q;
+    refreshGrid();
+  },
   'close-modal': () => closeModal(),
+  glogin: () => gRetry(),
+  gout: () => gSignOut(),
   acc: (v, el) => {
     const box = el.closest('.acc');
     const open = !box.classList.contains('open');
@@ -2664,6 +2992,7 @@ function tick() {
 function netChange() {
   const n = $('#netState');
   if (n) n.innerHTML = netHtml();
+  gMount();
   if (navigator.onLine) { toast(t('Đã có mạng trở lại')); refreshVisits(); refreshFx(); }
   else { visitState = 'off'; showCount(S.lastCount); toast(t('Đang ngoại tuyến – mọi chức năng vẫn chạy bình thường'), true); }
 }
