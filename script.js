@@ -9,6 +9,11 @@
 const SCRIPT_URL = "aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6UU9SZjZ5SVdyN0lxUkw0UE1OeGk5RkwySWdVS0MwcjBocFF0TVdMSlVxR2xXbEU4aDRaU2JPalZabzlTeWRsWS9leGVj";
 /* (Có thể dán link thường, hoặc link đã mã hoá Base64 nếu không muốn lộ link.) */
 
+/* ⬇️ CLIENT ID ĐĂNG NHẬP GOOGLE (loại "Ứng dụng web" / Web application) ⬇️
+   Đây là mã công khai, không phải mật khẩu. Trong Google Cloud phải thêm
+   https://logue24.github.io vào mục "Authorized JavaScript origins" của Client ID này. */
+const GOOGLE_CLIENT_ID = "27943518436-44i242akocbq8j88btrcputt1bbt6hk3.apps.googleusercontent.com";
+
 const BRAND = 'Giao Ăn Ngon';
 const APP_CACHE = '1277foods-cache-v5';
 
@@ -857,7 +862,8 @@ Object.assign(TR, {
   "Cần kết nối mạng để đăng nhập bằng Google": ["You need an internet connection to sign in with Google", "Googleでログインするにはインターネット接続が必要です", "Google로 로그인하려면 인터넷 연결이 필요해요", "需要联网才能使用 Google 登录", "ต้องเชื่อมต่ออินเทอร์เน็ตเพื่อลงชื่อเข้าใช้ด้วย Google"],
   "Hãy mở trang bằng Chrome hoặc Safari để đăng nhập Google": ["Open this page in Chrome or Safari to sign in with Google", "Googleでログインするには、ChromeかSafariでこのページを開いてください", "Google로 로그인하려면 Chrome이나 Safari에서 이 페이지를 열어 주세요", "请用 Chrome 或 Safari 打开本页以使用 Google 登录", "เปิดหน้านี้ด้วย Chrome หรือ Safari เพื่อลงชื่อเข้าใช้ Google"],
   "Không tải được Google, kiểm tra mạng rồi bấm thử lại": ["Couldn't load Google – check your connection and tap to retry", "Googleを読み込めませんでした。接続を確認して、もう一度タップしてください", "Google을 불러오지 못했어요. 연결을 확인하고 다시 눌러 주세요", "无法加载 Google，请检查网络后点击重试", "โหลด Google ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วแตะเพื่อลองใหม่"],
-  "Chỉ dùng tên, email và ảnh đại diện để hiển thị – không đọc Drive, Lịch hay dữ liệu khác.": ["Only your name, email and profile photo are used for display – no access to Drive, Calendar or other data.", "表示に使うのは名前・メール・プロフィール写真だけです。ドライブやカレンダーなどのデータは読み取りません。", "이름, 이메일, 프로필 사진만 표시에 사용해요. 드라이브, 캘린더 등 다른 데이터는 읽지 않아요.", "仅使用姓名、邮箱和头像用于显示，不会读取云端硬盘、日历或其他数据。", "ใช้เพียงชื่อ อีเมล และรูปโปรไฟล์เพื่อแสดงผลเท่านั้น ไม่อ่าน Drive ปฏิทิน หรือข้อมูลอื่น"]
+  "Chỉ dùng tên, email và ảnh đại diện để hiển thị – không đọc Drive, Lịch hay dữ liệu khác.": ["Only your name, email and profile photo are used for display – no access to Drive, Calendar or other data.", "表示に使うのは名前・メール・プロフィール写真だけです。ドライブやカレンダーなどのデータは読み取りません。", "이름, 이메일, 프로필 사진만 표시에 사용해요. 드라이브, 캘린더 등 다른 데이터는 읽지 않아요.", "仅使用姓名、邮箱和头像用于显示，不会读取云端硬盘、日历或其他数据。", "ใช้เพียงชื่อ อีเมล และรูปโปรไฟล์เพื่อแสดงผลเท่านั้น ไม่อ่าน Drive ปฏิทิน หรือข้อมูลอื่น"],
+  "Client ID Google chưa đúng – kiểm tra dòng GOOGLE_CLIENT_ID ở đầu file script.js": ["Google Client ID is invalid – check the GOOGLE_CLIENT_ID line at the top of script.js", "Google のクライアント ID が正しくありません – script.js 冒頭の GOOGLE_CLIENT_ID を確認してください", "Google 클라이언트 ID가 올바르지 않아요 – script.js 맨 위의 GOOGLE_CLIENT_ID 줄을 확인해 주세요", "Google 客户端 ID 无效 – 请检查 script.js 开头的 GOOGLE_CLIENT_ID", "Client ID ของ Google ไม่ถูกต้อง – ตรวจสอบบรรทัด GOOGLE_CLIENT_ID ที่ต้นไฟล์ script.js"]
 });
 
 /* ---------- Mã QR (tự tạo, không cần mạng) ---------- */
@@ -2534,8 +2540,9 @@ function confetti() {
 
 /* ---------- Đăng nhập bằng Google (Google Identity Services) ----------
    Chỉ lấy tên, email và ảnh đại diện để hiển thị. Thông tin chỉ lưu trên máy này.
-   Client ID là mã công khai (không phải mật khẩu) nên để thẳng ở đây là bình thường. */
-const GOOGLE_CLIENT_ID = '947870828364-oi88vnjoen4op811mmjvk70v461hl6ek.apps.googleusercontent.com';
+   Client ID nằm ở đầu file (GOOGLE_CLIENT_ID). */
+const G_CID = String(GOOGLE_CLIENT_ID || '').trim();
+const G_CID_OK = /^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(G_CID);
 const GSI_SRC = 'https://accounts.google.com/gsi/client';
 const G_LOCALE = { vi: 'vi', en: 'en', ja: 'ja', ko: 'ko', zh: 'zh_CN', th: 'th' };
 const G_LOGO = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -2575,7 +2582,7 @@ function loadGsi() {
 function gsiInit() {
   if (gsiInited) return;
   google.accounts.id.initialize({
-    client_id: GOOGLE_CLIENT_ID,
+    client_id: G_CID,
     callback: onGoogleCred,
     auto_select: false,
     ux_mode: 'popup',
@@ -2598,7 +2605,7 @@ function parseIdToken(tok) {
     const p = String(tok || '').split('.');
     if (p.length !== 3) return null;
     const c = b64urlJson(p[1]);
-    if (!c || c.aud !== GOOGLE_CLIENT_ID) return null;
+    if (!c || c.aud !== G_CID) return null;
     if (c.iss !== 'accounts.google.com' && c.iss !== 'https://accounts.google.com') return null;
     if (!c.sub || !c.exp || c.exp * 1000 < Date.now() - 5 * 60 * 1000) return null;
     return c;
@@ -2664,6 +2671,11 @@ const G_NOTE_OK = () => t('Chỉ dùng tên, email và ảnh đại diện để
 function gMount() {
   const box = $('#gBtn');
   if (!box || S.user) return;
+  if (!G_CID_OK) {
+    box.innerHTML = gFallback(true);
+    gNote(t('Client ID Google chưa đúng – kiểm tra dòng GOOGLE_CLIENT_ID ở đầu file script.js'), true);
+    return;
+  }
   if (!navigator.onLine) {
     box.innerHTML = gFallback(true);
     gNote(t('Cần kết nối mạng để đăng nhập bằng Google'), true);
