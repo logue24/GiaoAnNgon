@@ -15,7 +15,7 @@ const SCRIPT_URL = "aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6UU9S
 const GOOGLE_CLIENT_ID = "27943518436-44i242akocbq8j88btrcputt1bbt6hk3.apps.googleusercontent.com";
 
 const BRAND = 'Giao Ăn Ngon';
-const APP_CACHE = '1277foods-cache-v5';
+const APP_CACHE = '1277foods-cache-v6';
 
 if (typeof window === 'undefined') {
   /* ================= SERVICE WORKER (chạy nền, offline) ================= */
@@ -174,6 +174,395 @@ if (typeof window === 'undefined') {
 (function () {
 /* ================= ỨNG DỤNG ================= */
 
+/* ---------- Dữ liệu trò chơi: Shipper emoji, quốc kỳ, danh hiệu ---------- */
+/* Danh sách emoji Shipper (giữ nguyên thứ tự gốc; trùng lặp được lọc tự động bên dưới) */
+const SHIPPER_SRC = ['🍓','🍒','🍎','🍅','🌶️','🍉','🍑','🍊','🥕','🥭','🍍','🍌','🌽','🍋','🍋‍🟩','🍈','🍐','🫛','🥬','🫑','🍏','🥝','🥑','🫒','🥦','🥒','🫐','🍇','🍆','🍠','🫜','🥥','🥔','🍄‍🟫','🧅','🫚','🧄','🫘','🌰','🥜','🍞','🫓','🥐','🥖','🥯','🧇','🥞','🍳','🥚','🧀','🥓','🥩','🍗','🍖','🍔','🌭','🥪','🥨','🍟','🍕','🫔','🌮','🌯','🥙','🧆','🥘','🍝','🥫','🫕','🥣','🥗','🍲','🍛','🍜','🦪','🦞','🍣','🍤','🥡','🍚','🍱','🥟','🍢','🍙','🍘','🍥','🍡','🥠','🥮','🍧','🍨','🍦','🥧','🍰','🍮','🎂','🧁','🍭','🍬','🍫','🍩','🍪','🍯','🧂','🧈','🍿','🧊','🫙','🥤','🧋','🧃','🥛','🍼','🍵','☕','🫖','🧉','🍺','🍻','🥂','🍾','🍷','🥃','🫗','🍸','🍹','🍶','🥢','🍴','🥄','🔪','🍽️','🐵','🦁','🐯','🐱','🐶','🐺','🐻','🐻‍❄️','🐨','🐼','🐹','🐭','🐰','🦊','🐮','🐷','🐽','🐗','🦄','🐴','🫎','🐲','🦎','🐉','🦖','🦕','🐢','🐊','🐍','🐸','🐇','🐁','🐀','🐈','🐈‍⬛','🐩','🐕','🦮','🐕‍🦺','🐖','🐎','🫏','🐄','🐂','🐃','🦬','🐏','🐑','🐐','🦌','🦙','🦥','🦘','🦓','🐘','🦣','🦏','🦛','🦒','🐆','🐅','🐒','🦍','🦧','🐪','🐫','🐿️','🦫','🦝','🦨','🦡','🦔','🦦','🦇','🪽','🪶','🐦','🐦‍⬛','🐓','🐔','🐣','🐤','🐥','🦅','🦉','🦜','🕊️','🦤','🦢','🦆','🪿','🦩','🦚','🐦‍🔥','🦃','🐧','🦭','🦈','🫍','🐬','🐋','🐳','🐟','🐠','🐡','🦐','🦞','🦀','🦑','🐙','🪼','🦪','🪸','🫧','🦂','🕷️','🕸️','🐚','🐌','🐜','🦗','🪲','🦟','🪳','🪰','🐝','🐞','🦋','🐛','🪱','🦠','🐾'];
+
+/* Nhóm Shipper: [khóa, emoji biểu tượng, tên tiếng Việt (khóa dịch)] */
+const SHP_GROUPS = [
+  ['fr', '🍓', 'Trái cây'], ['ve', '🥕', 'Rau củ'], ['fo', '🍔', 'Đồ ăn'], ['de', '🍰', 'Bánh ngọt'],
+  ['dr', '🧋', 'Đồ uống'], ['an', '🐮', 'Động vật'], ['pe', '🐶', 'Thú cưng'], ['wi', '🦁', 'Động vật hoang dã'],
+  ['bi', '🐦', 'Chim'], ['se', '🐬', 'Sinh vật biển'], ['in', '🐝', 'Côn trùng'], ['ot', '✨', 'Các emoji khác']
+];
+
+/* emoji|nhóm|Tiếng Việt|English|日本語|한국어|中文|ภาษาไทย */
+const SHP_INFO_TXT = `
+🍓|fr|Dâu tây|Strawberry|イチゴ|딸기|草莓|สตรอว์เบอร์รี
+🍒|fr|Anh đào|Cherries|さくらんぼ|체리|樱桃|เชอร์รี
+🍎|fr|Táo đỏ|Red Apple|赤いりんご|빨간 사과|红苹果|แอปเปิลแดง
+🍉|fr|Dưa hấu|Watermelon|スイカ|수박|西瓜|แตงโม
+🍑|fr|Đào|Peach|桃|복숭아|桃子|ลูกพีช
+🍊|fr|Quýt|Tangerine|みかん|귤|橘子|ส้ม
+🥭|fr|Xoài|Mango|マンゴー|망고|芒果|มะม่วง
+🍍|fr|Dứa|Pineapple|パイナップル|파인애플|菠萝|สับปะรด
+🍌|fr|Chuối|Banana|バナナ|바나나|香蕉|กล้วย
+🍋|fr|Chanh vàng|Lemon|レモン|레몬|柠檬|เลมอน
+🍋‍🟩|fr|Chanh xanh|Lime|ライム|라임|青柠|มะนาว
+🍈|fr|Dưa lưới|Melon|メロン|멜론|甜瓜|เมลอน
+🍐|fr|Lê|Pear|洋なし|배|梨|ลูกแพร์
+🍏|fr|Táo xanh|Green Apple|青りんご|풋사과|青苹果|แอปเปิลเขียว
+🥝|fr|Kiwi|Kiwi|キウイ|키위|猕猴桃|กีวี
+🫐|fr|Việt quất|Blueberries|ブルーベリー|블루베리|蓝莓|บลูเบอร์รี
+🍇|fr|Nho|Grapes|ぶどう|포도|葡萄|องุ่น
+🥥|fr|Dừa|Coconut|ココナッツ|코코넛|椰子|มะพร้าว
+🥑|fr|Bơ|Avocado|アボカド|아보카도|牛油果|อะโวคาโด
+🫒|fr|Ô liu|Olive|オリーブ|올리브|橄榄|มะกอก
+🍅|ve|Cà chua|Tomato|トマト|토마토|番茄|มะเขือเทศ
+🌶️|ve|Ớt|Hot Pepper|唐辛子|고추|辣椒|พริก
+🥕|ve|Cà rốt|Carrot|にんじん|당근|胡萝卜|แครอท
+🌽|ve|Bắp|Corn|とうもろこし|옥수수|玉米|ข้าวโพด
+🫛|ve|Đậu Hà Lan|Pea Pod|えんどう豆|완두콩|豌豆荚|ถั่วลันเตา
+🥬|ve|Cải xanh|Leafy Green|青菜|잎채소|青菜|ผักใบเขียว
+🫑|ve|Ớt chuông|Bell Pepper|ピーマン|피망|甜椒|พริกหยวก
+🥦|ve|Bông cải xanh|Broccoli|ブロッコリー|브로콜리|西兰花|บรอกโคลี
+🥒|ve|Dưa chuột|Cucumber|きゅうり|오이|黄瓜|แตงกวา
+🍆|ve|Cà tím|Eggplant|なす|가지|茄子|มะเขือม่วง
+🍠|ve|Khoai lang|Sweet Potato|焼き芋|고구마|红薯|มันเทศ
+🫜|ve|Củ cải|Root Vegetable|根菜|뿌리채소|根茎蔬菜|ผักหัว
+🥔|ve|Khoai tây|Potato|じゃがいも|감자|土豆|มันฝรั่ง
+🍄‍🟫|ve|Nấm nâu|Brown Mushroom|ブラウンマッシュルーム|갈색 버섯|褐蘑菇|เห็ดสีน้ำตาล
+🧅|ve|Củ hành|Onion|玉ねぎ|양파|洋葱|หอมใหญ่
+🫚|ve|Gừng|Ginger|しょうが|생강|生姜|ขิง
+🧄|ve|Củ tỏi|Garlic|にんにく|마늘|大蒜|กระเทียม
+🫘|ve|Hạt đậu|Beans|豆|콩|豆子|ถั่ว
+🌰|ve|Hạt dẻ|Chestnut|栗|밤|栗子|เกาลัด
+🥜|ve|Lạc|Peanuts|ピーナッツ|땅콩|花生|ถั่วลิสง
+🍞|fo|Bánh mì gối|Bread|食パン|식빵|面包|ขนมปัง
+🫓|fo|Bánh mì dẹt|Flatbread|フラットブレッド|납작빵|扁面包|แฟลตเบรด
+🥐|fo|Bánh sừng bò|Croissant|クロワッサン|크루아상|可颂|ครัวซองต์
+🥖|fo|Bánh mì Pháp|Baguette|バゲット|바게트|法棍|บาแก็ต
+🥯|fo|Bánh vòng|Bagel|ベーグル|베이글|贝果|เบเกิล
+🧇|fo|Bánh tổ ong|Waffle|ワッフル|와플|华夫饼|วาฟเฟิล
+🥞|fo|Bánh kếp|Pancakes|パンケーキ|팬케이크|松饼|แพนเค้ก
+🍳|fo|Trứng ốp la|Fried Egg|目玉焼き|달걀프라이|煎蛋|ไข่ดาว
+🥚|fo|Quả trứng|Egg|卵|달걀|鸡蛋|ไข่
+🧀|fo|Phô mai|Cheese|チーズ|치즈|奶酪|ชีส
+🥓|fo|Thịt xông khói|Bacon|ベーコン|베이컨|培根|เบคอน
+🥩|fo|Bít tết|Steak|ステーキ|스테이크|牛排|สเต๊ก
+🍗|fo|Đùi gà|Chicken Leg|チキンレッグ|닭다리|鸡腿|น่องไก่
+🍖|fo|Thịt có xương|Meat on Bone|骨付き肉|뼈 고기|带骨肉|เนื้อติดกระดูก
+🍔|fo|Hamburger|Hamburger|ハンバーガー|햄버거|汉堡|แฮมเบอร์เกอร์
+🌭|fo|Bánh mì xúc xích|Hot Dog|ホットドッグ|핫도그|热狗|ฮอทดอก
+🥪|fo|Bánh sandwich|Sandwich|サンドイッチ|샌드위치|三明治|แซนด์วิช
+🥨|fo|Bánh xoắn|Pretzel|プレッツェル|프레첼|椒盐卷饼|เพรตเซล
+🍟|fo|Khoai tây chiên|French Fries|フライドポテト|감자튀김|薯条|เฟรนช์ฟรายส์
+🍕|fo|Pizza|Pizza|ピザ|피자|披萨|พิซซ่า
+🫔|fo|Tamale|Tamale|タマル|타말레|玉米粽|ทามาเล
+🌮|fo|Taco|Taco|タコス|타코|塔可|ทาโก้
+🌯|fo|Burrito|Burrito|ブリトー|부리토|墨西哥卷饼|เบอร์ริโต
+🥙|fo|Bánh mì pita|Stuffed Flatbread|ケバブサンド|케밥|皮塔饼|เคบับ
+🧆|fo|Falafel|Falafel|ファラフェル|팔라펠|法拉费|ฟาลาเฟล
+🥘|fo|Chảo paella|Paella|パエリア|파에야|西班牙海鲜饭|ปาเอยา
+🍝|fo|Mì Ý|Spaghetti|スパゲッティ|스파게티|意大利面|สปาเกตตี
+🥫|fo|Đồ hộp|Canned Food|缶詰|통조림|罐头|อาหารกระป๋อง
+🫕|fo|Lẩu phô mai|Fondue|フォンデュ|퐁뒤|芝士火锅|ฟองดู
+🥣|fo|Bát ngũ cốc|Cereal Bowl|シリアル|시리얼|麦片粥|ซีเรียล
+🥗|fo|Rau trộn|Green Salad|サラダ|샐러드|沙拉|สลัด
+🍲|fo|Nồi lẩu|Pot of Food|鍋料理|찌개|火锅|หม้อไฟ
+🍛|fo|Cơm cà ri|Curry Rice|カレーライス|카레라이스|咖喱饭|ข้าวแกงกะหรี่
+🍜|fo|Tô phở|Noodle Bowl|ラーメン|라면|拉面|ก๋วยเตี๋ยว
+🍣|fo|Sushi|Sushi|寿司|초밥|寿司|ซูชิ
+🍤|fo|Tôm chiên|Fried Shrimp|エビフライ|새우튀김|炸虾|กุ้งทอด
+🥡|fo|Hộp mang đi|Takeout Box|テイクアウト|테이크아웃|外卖盒|กล่องอาหาร
+🍚|fo|Bát cơm|Cooked Rice|ごはん|밥|米饭|ข้าวสวย
+🍱|fo|Cơm hộp|Bento Box|弁当|도시락|便当|ข้าวกล่องเบนโตะ
+🥟|fo|Sủi cảo|Dumpling|餃子|만두|饺子|เกี๊ยว
+🍢|fo|Xiên oden|Oden|おでん|오뎅|关东煮|โอเด้ง
+🍙|fo|Cơm nắm|Rice Ball|おにぎり|주먹밥|饭团|ข้าวปั้น
+🍘|fo|Bánh gạo|Rice Cracker|せんべい|쌀과자|米饼|ข้าวเกรียบ
+🍥|fo|Chả cá cuộn|Fish Cake|なると|어묵|鱼板|ลูกชิ้นปลา
+🍿|fo|Bắp rang|Popcorn|ポップコーン|팝콘|爆米花|ป๊อปคอร์น
+🧈|fo|Bơ lạt|Butter|バター|버터|黄油|เนย
+🍡|de|Bánh dango|Dango|団子|경단|日式团子|ดังโงะ
+🥠|de|Bánh may mắn|Fortune Cookie|フォーチュンクッキー|포춘쿠키|幸运饼干|ฟอร์จูนคุกกี้
+🥮|de|Bánh trung thu|Moon Cake|月餅|월병|月饼|ขนมไหว้พระจันทร์
+🍧|de|Đá bào|Shaved Ice|かき氷|빙수|刨冰|น้ำแข็งไส
+🍨|de|Kem ly|Ice Cream|アイスクリーム|아이스크림|冰淇淋|ไอศกรีม
+🍦|de|Kem ốc quế|Soft Ice Cream|ソフトクリーム|소프트아이스크림|甜筒|ซอฟต์ครีม
+🥧|de|Bánh pie|Pie|パイ|파이|派|พาย
+🍰|de|Bánh kem miếng|Shortcake|ショートケーキ|조각 케이크|蛋糕|เค้ก
+🍮|de|Bánh flan|Custard|プリン|푸딩|布丁|คัสตาร์ด
+🎂|de|Bánh sinh nhật|Birthday Cake|バースデーケーキ|생일 케이크|生日蛋糕|เค้กวันเกิด
+🧁|de|Bánh cupcake|Cupcake|カップケーキ|컵케이크|纸杯蛋糕|คัพเค้ก
+🍭|de|Kẹo mút|Lollipop|ペロペロキャンディ|막대사탕|棒棒糖|อมยิ้ม
+🍬|de|Viên kẹo|Candy|キャンディ|사탕|糖果|ลูกอม
+🍫|de|Sô-cô-la|Chocolate Bar|チョコレート|초콜릿|巧克力|ช็อกโกแลต
+🍩|de|Bánh donut|Doughnut|ドーナツ|도넛|甜甜圈|โดนัท
+🍪|de|Bánh quy|Cookie|クッキー|쿠키|曲奇|คุกกี้
+🍯|de|Hũ mật ong|Honey Pot|はちみつ|꿀|蜂蜜|น้ำผึ้ง
+🧊|dr|Đá viên|Ice|氷|얼음|冰块|น้ำแข็ง
+🥤|dr|Ly nước ngọt|Cup with Straw|ソフトドリンク|음료수|饮料|น้ำอัดลม
+🧋|dr|Trà sữa trân châu|Bubble Tea|タピオカティー|버블티|珍珠奶茶|ชานมไข่มุก
+🧃|dr|Hộp nước ép|Juice Box|ジュースパック|주스 팩|果汁盒|น้ำผลไม้กล่อง
+🥛|dr|Ly sữa|Glass of Milk|牛乳|우유|牛奶|นม
+🍼|dr|Bình sữa|Baby Bottle|哺乳瓶|젖병|奶瓶|ขวดนม
+🍵|dr|Trà xanh|Green Tea|お茶|녹차|绿茶|ชาเขียว
+☕|dr|Cà phê|Coffee|コーヒー|커피|咖啡|กาแฟ
+🫖|dr|Ấm trà|Teapot|ティーポット|찻주전자|茶壶|กาน้ำชา
+🧉|dr|Trà mate|Mate|マテ茶|마테차|马黛茶|ชามาเต
+🍺|dr|Cốc bia|Beer Mug|ビール|맥주|啤酒|เบียร์
+🍻|dr|Cụng ly bia|Clinking Beer Mugs|乾杯ビール|건배 맥주|干杯啤酒|ชนแก้วเบียร์
+🥂|dr|Cụng ly|Clinking Glasses|乾杯グラス|건배 잔|干杯|ชนแก้ว
+🍾|dr|Sâm panh|Champagne|シャンパン|샴페인|香槟|แชมเปญ
+🍷|dr|Rượu vang|Wine Glass|ワイン|와인|葡萄酒|ไวน์
+🥃|dr|Ly rượu mạnh|Tumbler Glass|ウイスキー|위스키|威士忌|วิสกี้
+🫗|dr|Rót nước|Pouring Liquid|注ぐ|따르기|倒饮料|รินน้ำ
+🍸|dr|Cocktail|Cocktail|カクテル|칵테일|鸡尾酒|ค็อกเทล
+🍹|dr|Nước nhiệt đới|Tropical Drink|トロピカルドリンク|트로피컬 음료|热带饮料|เครื่องดื่มทรอปิคอล
+🍶|dr|Rượu sake|Sake|日本酒|사케|清酒|สาเก
+🐮|an|Mặt bò|Cow Face|牛の顔|소 얼굴|牛头|หน้าวัว
+🐷|an|Mặt heo|Pig Face|豚の顔|돼지 얼굴|猪头|หน้าหมู
+🐽|an|Mũi heo|Pig Nose|豚の鼻|돼지 코|猪鼻子|จมูกหมู
+🐴|an|Mặt ngựa|Horse Face|馬の顔|말 얼굴|马头|หน้าม้า
+🐖|an|Heo|Pig|豚|돼지|猪|หมู
+🐎|an|Ngựa|Horse|馬|말|马|ม้า
+🫏|an|Lừa|Donkey|ロバ|당나귀|驴|ลา
+🐄|an|Bò sữa|Cow|乳牛|젖소|奶牛|วัว
+🐂|an|Bò đực|Ox|雄牛|황소|公牛|วัวตัวผู้
+🐃|an|Trâu|Water Buffalo|水牛|물소|水牛|ควาย
+🐏|an|Cừu đực|Ram|雄羊|숫양|公羊|แกะตัวผู้
+🐑|an|Cừu|Ewe|羊|양|绵羊|แกะ
+🐐|an|Dê|Goat|ヤギ|염소|山羊|แพะ
+🐪|an|Lạc đà một bướu|Camel|ラクダ|낙타|骆驼|อูฐ
+🐫|an|Lạc đà hai bướu|Two-Hump Camel|フタコブラクダ|쌍봉낙타|双峰驼|อูฐสองโหนก
+🦙|an|Lạc đà không bướu|Llama|ラマ|라마|羊驼|ลามะ
+🐀|an|Chuột cống|Rat|ドブネズミ|쥐|老鼠|หนูท่อ
+🐱|pe|Mặt mèo|Cat Face|猫の顔|고양이 얼굴|猫脸|หน้าแมว
+🐶|pe|Mặt chó|Dog Face|犬の顔|강아지 얼굴|狗脸|หน้าหมา
+🐹|pe|Chuột hamster|Hamster|ハムスター|햄스터|仓鼠|แฮมสเตอร์
+🐭|pe|Mặt chuột|Mouse Face|ネズミの顔|생쥐 얼굴|鼠脸|หน้าหนู
+🐰|pe|Mặt thỏ|Rabbit Face|ウサギの顔|토끼 얼굴|兔脸|หน้ากระต่าย
+🐇|pe|Thỏ|Rabbit|ウサギ|토끼|兔子|กระต่าย
+🐁|pe|Chuột nhắt|Mouse|ハツカネズミ|생쥐|小鼠|หนู
+🐈|pe|Mèo|Cat|猫|고양이|猫|แมว
+🐈‍⬛|pe|Mèo đen|Black Cat|黒猫|검은 고양이|黑猫|แมวดำ
+🐩|pe|Chó poodle|Poodle|プードル|푸들|贵宾犬|พุดเดิ้ล
+🐕|pe|Chó|Dog|犬|개|狗|หมา
+🦮|pe|Chó dẫn đường|Guide Dog|盲導犬|안내견|导盲犬|สุนัขนำทาง
+🐕‍🦺|pe|Chó nghiệp vụ|Service Dog|介助犬|도우미견|服务犬|สุนัขช่วยเหลือ
+🐢|pe|Rùa|Turtle|カメ|거북이|乌龟|เต่า
+🐵|wi|Mặt khỉ|Monkey Face|サルの顔|원숭이 얼굴|猴脸|หน้าลิง
+🦁|wi|Sư tử|Lion|ライオン|사자|狮子|สิงโต
+🐯|wi|Mặt hổ|Tiger Face|トラの顔|호랑이 얼굴|虎脸|หน้าเสือ
+🐺|wi|Sói|Wolf|オオカミ|늑대|狼|หมาป่า
+🐻|wi|Gấu|Bear|クマ|곰|熊|หมี
+🐻‍❄️|wi|Gấu Bắc Cực|Polar Bear|シロクマ|북극곰|北极熊|หมีขั้วโลก
+🐨|wi|Gấu túi|Koala|コアラ|코알라|考拉|โคอาลา
+🐼|wi|Gấu trúc|Panda|パンダ|판다|熊猫|แพนด้า
+🦊|wi|Cáo|Fox|キツネ|여우|狐狸|จิ้งจอก
+🐗|wi|Heo rừng|Boar|イノシシ|멧돼지|野猪|หมูป่า
+🫎|wi|Nai sừng tấm|Moose|ヘラジカ|무스|驼鹿|กวางมูส
+🦎|wi|Thằn lằn|Lizard|トカゲ|도마뱀|蜥蜴|กิ้งก่า
+🐊|wi|Cá sấu|Crocodile|ワニ|악어|鳄鱼|จระเข้
+🐍|wi|Rắn|Snake|ヘビ|뱀|蛇|งู
+🐸|wi|Ếch|Frog|カエル|개구리|青蛙|กบ
+🦌|wi|Hươu|Deer|シカ|사슴|鹿|กวาง
+🦥|wi|Con lười|Sloth|ナマケモノ|나무늘보|树懒|สลอธ
+🦘|wi|Chuột túi|Kangaroo|カンガルー|캥거루|袋鼠|จิงโจ้
+🦓|wi|Ngựa vằn|Zebra|シマウマ|얼룩말|斑马|ม้าลาย
+🐘|wi|Voi|Elephant|ゾウ|코끼리|大象|ช้าง
+🦣|wi|Voi ma mút|Mammoth|マンモス|매머드|猛犸象|แมมมอธ
+🦏|wi|Tê giác|Rhinoceros|サイ|코뿔소|犀牛|แรด
+🦛|wi|Hà mã|Hippopotamus|カバ|하마|河马|ฮิปโป
+🦒|wi|Hươu cao cổ|Giraffe|キリン|기린|长颈鹿|ยีราฟ
+🐆|wi|Báo|Leopard|ヒョウ|표범|豹|เสือดาว
+🐅|wi|Hổ|Tiger|トラ|호랑이|老虎|เสือ
+🐒|wi|Khỉ|Monkey|サル|원숭이|猴子|ลิง
+🦍|wi|Khỉ đột|Gorilla|ゴリラ|고릴라|大猩猩|กอริลลา
+🦧|wi|Đười ươi|Orangutan|オランウータン|오랑우탄|红毛猩猩|อุรังอุตัง
+🐿️|wi|Sóc|Chipmunk|リス|다람쥐|花栗鼠|กระรอก
+🦫|wi|Hải ly|Beaver|ビーバー|비버|河狸|บีเวอร์
+🦝|wi|Gấu mèo|Raccoon|アライグマ|너구리|浣熊|แรคคูน
+🦨|wi|Chồn hôi|Skunk|スカンク|스컹크|臭鼬|สกังก์
+🦡|wi|Con lửng|Badger|アナグマ|오소리|獾|แบดเจอร์
+🦔|wi|Nhím|Hedgehog|ハリネズミ|고슴도치|刺猬|เม่น
+🦦|wi|Rái cá|Otter|カワウソ|수달|水獭|นาก
+🦇|wi|Dơi|Bat|コウモリ|박쥐|蝙蝠|ค้างคาว
+🦬|wi|Bò rừng bison|Bison|バイソン|들소|野牛|ไบซัน
+🐦|bi|Chim|Bird|鳥|새|鸟|นก
+🐦‍⬛|bi|Chim đen|Black Bird|黒い鳥|검은 새|黑鸟|นกสีดำ
+🐓|bi|Gà trống|Rooster|おんどり|수탉|公鸡|ไก่ตัวผู้
+🐔|bi|Gà|Chicken|ニワトリ|닭|鸡|ไก่
+🐣|bi|Gà con nở|Hatching Chick|ふ化するひよこ|부화하는 병아리|破壳小鸡|ลูกเจี๊ยบฟักไข่
+🐤|bi|Gà con|Baby Chick|ひよこ|병아리|小鸡|ลูกเจี๊ยบ
+🐥|bi|Gà con nhìn thẳng|Front-Facing Chick|正面のひよこ|정면 병아리|正面小鸡|ลูกเจี๊ยบหน้าตรง
+🦅|bi|Đại bàng|Eagle|ワシ|독수리|鹰|นกอินทรี
+🦉|bi|Cú mèo|Owl|フクロウ|부엉이|猫头鹰|นกฮูก
+🦜|bi|Vẹt|Parrot|オウム|앵무새|鹦鹉|นกแก้ว
+🕊️|bi|Bồ câu|Dove|ハト|비둘기|鸽子|นกพิราบ
+🦤|bi|Chim dodo|Dodo|ドードー|도도새|渡渡鸟|นกโดโด
+🦢|bi|Thiên nga|Swan|白鳥|백조|天鹅|หงส์
+🦆|bi|Vịt|Duck|カモ|오리|鸭子|เป็ด
+🪿|bi|Ngỗng|Goose|ガチョウ|거위|鹅|ห่าน
+🦩|bi|Hồng hạc|Flamingo|フラミンゴ|플라밍고|火烈鸟|นกฟลามิงโก
+🦚|bi|Chim công|Peacock|クジャク|공작|孔雀|นกยูง
+🦃|bi|Gà tây|Turkey|七面鳥|칠면조|火鸡|ไก่งวง
+🐧|bi|Chim cánh cụt|Penguin|ペンギン|펭귄|企鹅|เพนกวิน
+🦪|se|Hàu|Oyster|カキ|굴|牡蛎|หอยนางรม
+🦞|se|Tôm hùm|Lobster|ロブスター|랍스터|龙虾|กุ้งมังกร
+🦭|se|Hải cẩu|Seal|アザラシ|물범|海豹|แมวน้ำ
+🦈|se|Cá mập|Shark|サメ|상어|鲨鱼|ฉลาม
+🫍|se|Cá voi sát thủ|Orca|シャチ|범고래|虎鲸|วาฬเพชฌฆาต
+🐬|se|Cá heo|Dolphin|イルカ|돌고래|海豚|โลมา
+🐋|se|Cá voi|Whale|クジラ|고래|鲸鱼|วาฬ
+🐳|se|Cá voi phun nước|Spouting Whale|潮を吹くクジラ|물 뿜는 고래|喷水鲸|วาฬพ่นน้ำ
+🐟|se|Cá|Fish|魚|물고기|鱼|ปลา
+🐠|se|Cá nhiệt đới|Tropical Fish|熱帯魚|열대어|热带鱼|ปลาเขตร้อน
+🐡|se|Cá nóc|Blowfish|フグ|복어|河豚|ปลาปักเป้า
+🦐|se|Tôm|Shrimp|エビ|새우|虾|กุ้ง
+🦀|se|Cua|Crab|カニ|게|螃蟹|ปู
+🦑|se|Mực|Squid|イカ|오징어|鱿鱼|ปลาหมึก
+🐙|se|Bạch tuộc|Octopus|タコ|문어|章鱼|ปลาหมึกยักษ์
+🪼|se|Sứa|Jellyfish|クラゲ|해파리|水母|แมงกะพรุน
+🪸|se|San hô|Coral|サンゴ|산호|珊瑚|ปะการัง
+🐚|se|Vỏ ốc biển|Spiral Shell|巻き貝|소라|海螺|เปลือกหอย
+🦂|in|Bọ cạp|Scorpion|サソリ|전갈|蝎子|แมงป่อง
+🕷️|in|Nhện|Spider|クモ|거미|蜘蛛|แมงมุม
+🕸️|in|Mạng nhện|Spider Web|クモの巣|거미줄|蜘蛛网|ใยแมงมุม
+🐌|in|Ốc sên|Snail|カタツムリ|달팽이|蜗牛|หอยทาก
+🐜|in|Kiến|Ant|アリ|개미|蚂蚁|มด
+🦗|in|Dế|Cricket|コオロギ|귀뚜라미|蟋蟀|จิ้งหรีด
+🪲|in|Bọ cánh cứng|Beetle|甲虫|딱정벌레|甲虫|ด้วง
+🦟|in|Muỗi|Mosquito|蚊|모기|蚊子|ยุง
+🪳|in|Gián|Cockroach|ゴキブリ|바퀴벌레|蟑螂|แมลงสาบ
+🪰|in|Ruồi|Fly|ハエ|파리|苍蝇|แมลงวัน
+🐝|in|Ong mật|Honeybee|ミツバチ|꿀벌|蜜蜂|ผึ้ง
+🐞|in|Bọ rùa|Lady Beetle|テントウムシ|무당벌레|瓢虫|เต่าทอง
+🦋|in|Bướm|Butterfly|チョウ|나비|蝴蝶|ผีเสื้อ
+🐛|in|Sâu bướm|Caterpillar|毛虫|애벌레|毛毛虫|หนอนผีเสื้อ
+🪱|in|Giun|Worm|ミミズ|지렁이|蚯蚓|ไส้เดือน
+🧂|ot|Muối|Salt|塩|소금|盐|เกลือ
+🫙|ot|Hũ thủy tinh|Jar|瓶|유리병|罐子|โหล
+🥢|ot|Đôi đũa|Chopsticks|箸|젓가락|筷子|ตะเกียบ
+🍴|ot|Dao nĩa|Fork and Knife|ナイフとフォーク|포크와 나이프|刀叉|ส้อมและมีด
+🥄|ot|Muỗng|Spoon|スプーン|숟가락|勺子|ช้อน
+🔪|ot|Dao bếp|Kitchen Knife|包丁|식칼|菜刀|มีดทำครัว
+🍽️|ot|Đĩa ăn|Plate with Cutlery|お皿|접시|餐盘|จานอาหาร
+🪽|ot|Đôi cánh|Wing|翼|날개|翅膀|ปีก
+🪶|ot|Lông vũ|Feather|羽根|깃털|羽毛|ขนนก
+🫧|ot|Bong bóng|Bubbles|泡|거품|泡泡|ฟองสบู่
+🦠|ot|Vi khuẩn|Microbe|微生物|미생물|微生物|จุลินทรีย์
+🐾|ot|Dấu chân|Paw Prints|足あと|발자국|爪印|รอยเท้า
+🐲|ot|Đầu rồng|Dragon Face|竜の顔|용 얼굴|龙头|หน้ามังกร
+🐉|ot|Rồng|Dragon|ドラゴン|용|龙|มังกร
+🦄|ot|Kỳ lân|Unicorn|ユニコーン|유니콘|独角兽|ยูนิคอร์น
+🐦‍🔥|ot|Phượng hoàng|Phoenix|不死鳥|불사조|凤凰|นกฟีนิกซ์
+🦖|ot|Khủng long bạo chúa|T-Rex|ティラノサウルス|티라노사우루스|霸王龙|ทีเร็กซ์
+🦕|ot|Khủng long cổ dài|Sauropod|首長竜|용각류|蜥脚类恐龙|ไดโนเสาร์คอยาว
+`;
+
+/* Quốc kỳ: mã|cờ|mốc đơn|emoji món|Tên nước ×6|Món quốc gia ×6 */
+const FLAG_TXT = `
+VN|🇻🇳|1|🍜|Việt Nam|Vietnam|ベトナム|베트남|越南|เวียดนาม|Phở|Pho|フォー|쌀국수|河粉|เฝอ
+JP|🇯🇵|2|🍣|Nhật Bản|Japan|日本|일본|日本|ญี่ปุ่น|Sushi|Sushi|寿司|스시|寿司|ซูชิ
+KR|🇰🇷|3|🥬|Hàn Quốc|South Korea|韓国|대한민국|韩国|เกาหลีใต้|Kim chi|Kimchi|キムチ|김치|泡菜|กิมจิ
+CN|🇨🇳|4|🥟|Trung Quốc|China|中国|중국|中国|จีน|Sủi cảo|Dumplings|餃子|만두|饺子|เกี๊ยว
+TH|🇹🇭|5|🍲|Thái Lan|Thailand|タイ|태국|泰国|ไทย|Tom Yum|Tom Yum|トムヤムクン|똠얌꿍|冬阴功|ต้มยำกุ้ง
+IT|🇮🇹|6|🍕|Ý|Italy|イタリア|이탈리아|意大利|อิตาลี|Pizza|Pizza|ピザ|피자|披萨|พิซซ่า
+FR|🇫🇷|8|🥐|Pháp|France|フランス|프랑스|法国|ฝรั่งเศส|Bánh sừng bò|Croissant|クロワッサン|크루아상|可颂|ครัวซองต์
+US|🇺🇸|10|🍔|Hoa Kỳ|United States|アメリカ|미국|美国|สหรัฐอเมริกา|Hamburger|Hamburger|ハンバーガー|햄버거|汉堡|แฮมเบอร์เกอร์
+MX|🇲🇽|12|🌮|Mexico|Mexico|メキシコ|멕시코|墨西哥|เม็กซิโก|Taco|Tacos|タコス|타코|塔可|ทาโก้
+IN|🇮🇳|14|🍛|Ấn Độ|India|インド|인도|印度|อินเดีย|Cà ri|Curry|カレー|커리|咖喱|แกงกะหรี่
+ES|🇪🇸|16|🥘|Tây Ban Nha|Spain|スペイン|스페인|西班牙|สเปน|Paella|Paella|パエリア|파에야|西班牙海鲜饭|ปาเอยา
+DE|🇩🇪|18|🥨|Đức|Germany|ドイツ|독일|德国|เยอรมนี|Bánh xoắn Pretzel|Pretzel|プレッツェル|프레첼|椒盐卷饼|เพรตเซล
+GB|🇬🇧|20|🍟|Vương quốc Anh|United Kingdom|イギリス|영국|英国|สหราชอาณาจักร|Cá và khoai tây chiên|Fish and Chips|フィッシュ・アンド・チップス|피시 앤드 칩스|炸鱼薯条|ฟิชแอนด์ชิปส์
+TR|🇹🇷|23|🥙|Thổ Nhĩ Kỳ|Türkiye|トルコ|튀르키예|土耳其|ตุรกี|Kebab|Kebab|ケバブ|케밥|烤肉串|เคบับ
+GR|🇬🇷|26|🥗|Hy Lạp|Greece|ギリシャ|그리스|希腊|กรีซ|Salad Hy Lạp|Greek Salad|ギリシャサラダ|그리스 샐러드|希腊沙拉|สลัดกรีก
+BR|🇧🇷|29|🥩|Brazil|Brazil|ブラジル|브라질|巴西|บราซิล|Thịt nướng Churrasco|Churrasco|シュラスコ|슈하스코|巴西烤肉|ชูร์ราสโก
+ID|🇮🇩|32|🍳|Indonesia|Indonesia|インドネシア|인도네시아|印度尼西亚|อินโดนีเซีย|Cơm chiên Nasi goreng|Nasi Goreng|ナシゴレン|나시고렝|印尼炒饭|ข้าวผัดอินโดนีเซีย
+MY|🇲🇾|35|🥥|Malaysia|Malaysia|マレーシア|말레이시아|马来西亚|มาเลเซีย|Cơm dừa Nasi lemak|Nasi Lemak|ナシレマ|나시 르막|椰浆饭|นาซิเลอมัก
+PH|🇵🇭|40|🍗|Philippines|Philippines|フィリピン|필리핀|菲律宾|ฟิลิปปินส์|Gà Adobo|Chicken Adobo|チキンアドボ|치킨 아도보|阿斗波鸡|ไก่อะโดโบ
+SG|🇸🇬|45|🦀|Singapore|Singapore|シンガポール|싱가포르|新加坡|สิงคโปร์|Cua sốt ớt|Chili Crab|チリクラブ|칠리 크랩|辣椒螃蟹|ปูผัดพริก
+KH|🇰🇭|50|🐟|Campuchia|Cambodia|カンボジア|캄보디아|柬埔寨|กัมพูชา|Cá hấp Amok|Fish Amok|フィッシュアモック|피시 아목|阿莫克鱼|ปลาอาม็อก
+LA|🇱🇦|55|🌿|Lào|Laos|ラオス|라오스|老挝|ลาว|Gỏi Larb|Larb|ラープ|랍|拉布沙拉|ลาบ
+RU|🇷🇺|60|🍲|Nga|Russia|ロシア|러시아|俄罗斯|รัสเซีย|Súp Borscht|Borscht|ボルシチ|보르시|罗宋汤|บอร์ชท์
+BE|🇧🇪|70|🧇|Bỉ|Belgium|ベルギー|벨기에|比利时|เบลเยียม|Bánh waffle|Waffles|ワッフル|와플|华夫饼|วาฟเฟิล
+CH|🇨🇭|80|🫕|Thụy Sĩ|Switzerland|スイス|스위스|瑞士|สวิตเซอร์แลนด์|Lẩu phô mai Fondue|Cheese Fondue|チーズフォンデュ|치즈 퐁뒤|芝士火锅|ชีสฟองดู
+CA|🇨🇦|90|🥞|Canada|Canada|カナダ|캐나다|加拿大|แคนาดา|Bánh kếp siro phong|Maple Pancakes|メープルパンケーキ|메이플 팬케이크|枫糖松饼|แพนเค้กเมเปิล
+AU|🇦🇺|100|🥧|Úc|Australia|オーストラリア|호주|澳大利亚|ออสเตรเลีย|Bánh nướng nhân thịt|Meat Pie|ミートパイ|미트 파이|肉派|พายเนื้อ
+EG|🇪🇬|120|🧆|Ai Cập|Egypt|エジプト|이집트|埃及|อียิปต์|Falafel|Falafel|ファラフェル|팔라펠|法拉费|ฟาลาเฟล
+AR|🇦🇷|150|🥟|Argentina|Argentina|アルゼンチン|아르헨티나|阿根廷|อาร์เจนตินา|Bánh Empanada|Empanadas|エンパナーダ|엠파나다|恩潘纳达|เอมปานาดา
+PT|🇵🇹|200|🥮|Bồ Đào Nha|Portugal|ポルトガル|포르투갈|葡萄牙|โปรตุเกส|Bánh tart trứng|Pastel de Nata|エッグタルト|에그타르트|葡式蛋挞|ทาร์ตไข่
+`;
+
+/* Danh hiệu theo cấp: [cấp, Tiếng Việt, English, 日本語, 한국어, 中文, ภาษาไทย] */
+const TITLES = [
+  [1, 'Thực khách mới', 'New Diner', '新米グルメ', '새내기 미식가', '美食新人', 'นักชิมมือใหม่'],
+  [3, 'Người thích ăn ngon', 'Food Lover', '食いしん坊', '맛집 탐험가', '吃货', 'คนรักของอร่อย'],
+  [5, 'Tín đồ ẩm thực', 'Foodie', 'グルメ通', '미식 매니아', '美食达人', 'สายกิน'],
+  [8, 'Thợ săn món ngon', 'Taste Hunter', 'おいしいハンター', '맛 사냥꾼', '美味猎人', 'นักล่าความอร่อย'],
+  [12, 'Sành ăn chuyên nghiệp', 'Gourmet', '美食家', '미식가', '美食家', 'นักชิมมืออาชีพ'],
+  [16, 'Chuyên gia ẩm thực', 'Food Expert', '料理の達人', '요리 전문가', '美食专家', 'ผู้เชี่ยวชาญด้านอาหาร'],
+  [20, 'Đại sứ ẩm thực', 'Food Ambassador', 'グルメ大使', '미식 대사', '美食大使', 'ทูตอาหาร'],
+  [25, 'Huyền thoại ẩm thực', 'Food Legend', 'グルメの伝説', '미식 전설', '美食传奇', 'ตำนานอาหาร'],
+  [30, 'Vua ẩm thực', 'Food King', 'グルメ王', '미식왕', '美食之王', 'ราชาแห่งอาหาร']
+];
+
+/* ---- Phân tích dữ liệu ---- */
+const emojiKey = (e) => String(e).replace(/️/g, '');
+const SHP_INFO = (() => {
+  const m = new Map();
+  SHP_INFO_TXT.trim().split('\n').forEach((ln) => {
+    const p = ln.split('|');
+    if (p.length >= 8) m.set(emojiKey(p[0]), { e: p[0], g: p[1], n: p.slice(2, 8) });
+  });
+  return m;
+})();
+/* Tự động lọc emoji trùng lặp, giữ lần xuất hiện đầu tiên */
+const SHIPPERS = (() => {
+  const seen = new Set(), out = [];
+  SHIPPER_SRC.forEach((e) => {
+    const k = emojiKey(e);
+    if (!k || seen.has(k)) return;
+    seen.add(k);
+    const inf = SHP_INFO.get(k) || { e, g: 'ot', n: [e, e, e, e, e, e] };
+    out.push({ e: inf.e, k, g: inf.g, n: inf.n });
+  });
+  return out;
+})();
+const SHP_BY = new Map(SHIPPERS.map((s) => [s.k, s]));
+const shpOf = (e) => SHP_BY.get(emojiKey(e)) || null;
+const FLAGS = FLAG_TXT.trim().split('\n').map((ln) => {
+  const p = ln.split('|');
+  return { c: p[0], f: p[1], m: Number(p[2]), de: p[3], n: p.slice(4, 10), dn: p.slice(10, 16) };
+}).sort((a, b) => a.m - b.m);
+const FLAG_BY = new Map(FLAGS.map((f) => [f.c, f]));
+
+/* ---- Kiểm tra & làm sạch dữ liệu trò chơi (gọi khi tải, khi gộp bản sao lưu) ---- */
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const newG = () => ({ v: 1, shp: [], flg: [], log: [], ld: [], od: [], ms: { d: '', c: 0 }, seen: {} });
+function normG(g) {
+  const out = newG();
+  if (!g || typeof g !== 'object') return out;
+  const num = (x) => (isFinite(Number(x)) ? Number(x) : 0);
+  const ks = new Set();
+  (Array.isArray(g.shp) ? g.shp : []).forEach((r) => {
+    if (!Array.isArray(r)) return;
+    const s = shpOf(r[0]);
+    if (!s || ks.has(s.k)) return;
+    ks.add(s.k); out.shp.push([s.e, num(r[1]), String(r[2] || '').slice(0, 20)]);
+  });
+  out.shp.sort((a, b) => a[1] - b[1]);
+  const fs = new Set();
+  (Array.isArray(g.flg) ? g.flg : []).forEach((r) => {
+    if (!Array.isArray(r) || !FLAG_BY.has(r[0]) || fs.has(r[0])) return;
+    fs.add(r[0]); out.flg.push([r[0], num(r[1]), String(r[2] || '').slice(0, 20), num(r[3])]);
+  });
+  out.flg.sort((a, b) => a[1] - b[1]);
+  const ids = new Set();
+  (Array.isArray(g.log) ? g.log : []).forEach((r) => {
+    if (!Array.isArray(r) || typeof r[0] !== 'string' || !r[0] || ids.has(r[0])) return;
+    ids.add(r[0]); out.log.push([r[0].slice(0, 60), Math.max(0, num(r[1])), Math.max(0, num(r[2])), num(r[3])]);
+  });
+  out.log.sort((a, b) => a[3] - b[3]);
+  ['ld', 'od'].forEach((k) => {
+    out[k] = [...new Set((Array.isArray(g[k]) ? g[k] : []).filter((d) => typeof d === 'string' && DAY_RE.test(d)))].sort().slice(-1000);
+  });
+  if (g.ms && typeof g.ms === 'object' && typeof g.ms.d === 'string') out.ms = { d: g.ms.d, c: g.ms.c ? 1 : 0 };
+  if (g.seen && typeof g.seen === 'object') ['all', 'legacy'].forEach((k) => { if (g.seen[k]) out.seen[k] = 1; });
+  return out;
+}
+
 /* ---------- Tiện ích ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -245,6 +634,7 @@ const ICONS = {
   share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
   qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20.5h.01M17.5 17.5H21V21h-3.5z"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   star: '<path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -376,7 +766,7 @@ const DEF = {
   theme: 'system', font: 'system', fontScale: 0, sort: 'none',
   cart: [], recent: [], orders: [], drafts: [], checkout: null,
   vid: '', visitDone: false, lastCount: null, ordersTab: 'coming',
-  lang: 'vi', cur: '', fx: null, user: null
+  lang: 'vi', cur: '', fx: null, user: null, g: null, mt: 0
 };
 function loadState() {
   for (const k of [KEY, KEY + '.bak']) {
@@ -391,11 +781,13 @@ function loadState() {
         if (!['vi', 'en', 'ja', 'ko', 'zh', 'th'].includes(s.lang)) s.lang = 'vi';
         if (!['', 'VND', 'USD', 'JPY', 'KRW', 'CNY', 'THB'].includes(s.cur)) s.cur = '';
         if (!s.user || typeof s.user !== 'object' || !s.user.sub) s.user = null;
+        s.gNew = !o.g;
+        s.g = normG(o.g);
         return s;
       }
     } catch (e) { /* thử bản sao lưu */ }
   }
-  return clone(DEF);
+  const s = clone(DEF); s.g = newG(); s.gNew = true; return s;
 }
 let S = loadState();
 let memOnly = false;
@@ -407,6 +799,7 @@ function save() {
   } catch (e) {
     if (!memOnly) { memOnly = true; console.warn('Không lưu được vào trình duyệt:', e); }
   }
+  syncHook();
 }
 
 /* Trạng thái tạm (không cần lưu) */
@@ -865,6 +1258,185 @@ Object.assign(TR, {
   "Chỉ dùng tên, email và ảnh đại diện để hiển thị – không đọc Drive, Lịch hay dữ liệu khác.": ["Only your name, email and profile photo are used for display – no access to Drive, Calendar or other data.", "表示に使うのは名前・メール・プロフィール写真だけです。ドライブやカレンダーなどのデータは読み取りません。", "이름, 이메일, 프로필 사진만 표시에 사용해요. 드라이브, 캘린더 등 다른 데이터는 읽지 않아요.", "仅使用姓名、邮箱和头像用于显示，不会读取云端硬盘、日历或其他数据。", "ใช้เพียงชื่อ อีเมล และรูปโปรไฟล์เพื่อแสดงผลเท่านั้น ไม่อ่าน Drive ปฏิทิน หรือข้อมูลอื่น"],
   "Client ID Google chưa đúng – kiểm tra dòng GOOGLE_CLIENT_ID ở đầu file script.js": ["Google Client ID is invalid – check the GOOGLE_CLIENT_ID line at the top of script.js", "Google のクライアント ID が正しくありません – script.js 冒頭の GOOGLE_CLIENT_ID を確認してください", "Google 클라이언트 ID가 올바르지 않아요 – script.js 맨 위의 GOOGLE_CLIENT_ID 줄을 확인해 주세요", "Google 客户端 ID 无效 – 请检查 script.js 开头的 GOOGLE_CLIENT_ID", "Client ID ของ Google ไม่ถูกต้อง – ตรวจสอบบรรทัด GOOGLE_CLIENT_ID ที่ต้นไฟล์ script.js"]
 });
+/* ---------- Từ điển: Shipper emoji, quốc kỳ, cấp độ, chuỗi ngày, nhiệm vụ, sao lưu ---------- */
+Object.assign(TR, {
+  /* Tài khoản & dữ liệu */
+  "Đăng nhập Google để tự động sao lưu – đổi máy không mất dữ liệu": ["Sign in with Google to back up automatically – switch devices without losing data", "Googleでログインすると自動バックアップ – 端末を変えてもデータは消えません", "Google로 로그인하면 자동 백업 – 기기를 바꿔도 데이터가 사라지지 않아요", "使用 Google 登录即可自动备份 – 换设备也不丢数据", "ลงชื่อเข้าใช้ด้วย Google เพื่อสำรองข้อมูลอัตโนมัติ – เปลี่ยนเครื่องข้อมูลก็ไม่หาย"],
+  "Dữ liệu": ["Data", "データ", "데이터", "数据", "ข้อมูล"],
+  "Xóa toàn bộ dữ liệu trên máy này và bản sao lưu trên tài khoản. Cần xác nhận, sau đó tự đăng xuất.": ["Delete all data on this device and the backup in your account. Requires confirmation, then signs you out.", "この端末のデータとアカウントのバックアップをすべて削除します。確認後、自動的にログアウトします。", "이 기기의 모든 데이터와 계정 백업을 삭제해요. 확인 후 자동으로 로그아웃돼요.", "删除本设备上的所有数据以及账号中的备份。需要确认，之后自动退出登录。", "ลบข้อมูลทั้งหมดในเครื่องนี้และข้อมูลสำรองในบัญชี ต้องยืนยันก่อน แล้วจะออกจากระบบอัตโนมัติ"],
+  "Xóa dữ liệu": ["Delete data", "データを削除", "데이터 삭제", "删除数据", "ลบข้อมูล"],
+  "Xóa toàn bộ dữ liệu?": ["Delete all data?", "すべてのデータを削除しますか？", "모든 데이터를 삭제할까요?", "删除全部数据？", "ลบข้อมูลทั้งหมดใช่ไหม?"],
+  "Giỏ hàng, đơn hàng, Shipper, quốc kỳ, cấp độ, Xu và chuỗi ngày sẽ bị xóa vĩnh viễn – cả bản sao lưu trên tài khoản Google. Bạn sẽ được đăng xuất.": ["Your cart, orders, Shippers, flags, level, Coins and streaks will be permanently deleted – including the backup in your Google account. You will be signed out.", "カート、注文、Shipper、国旗、レベル、コイン、連続記録が完全に削除されます（Googleアカウントのバックアップも含む）。ログアウトされます。", "장바구니, 주문, Shipper, 국기, 레벨, 코인, 연속 기록이 영구 삭제돼요 – Google 계정의 백업도 포함돼요. 로그아웃됩니다.", "购物车、订单、Shipper、国旗、等级、金币和连续记录将被永久删除 – 包括 Google 账号中的备份。你将被退出登录。", "ตะกร้า คำสั่งซื้อ Shipper ธงชาติ เลเวล เหรียญ และสถิติต่อเนื่องจะถูกลบถาวร – รวมถึงข้อมูลสำรองในบัญชี Google คุณจะถูกออกจากระบบ"],
+  "Xóa và đăng xuất": ["Delete and sign out", "削除してログアウト", "삭제 후 로그아웃", "删除并退出登录", "ลบและออกจากระบบ"],
+  "Cần kết nối mạng": ["Internet connection needed", "インターネット接続が必要です", "인터넷 연결이 필요해요", "需要网络连接", "ต้องเชื่อมต่ออินเทอร์เน็ต"],
+  "Hãy bật mạng để xóa cả bản sao lưu trên tài khoản Google.": ["Turn on the internet to also delete the backup in your Google account.", "Googleアカウントのバックアップも削除するには、インターネットに接続してください。", "Google 계정의 백업까지 삭제하려면 인터넷을 켜 주세요.", "请联网，以便同时删除 Google 账号中的备份。", "โปรดเชื่อมต่ออินเทอร์เน็ตเพื่อลบข้อมูลสำรองในบัญชี Google ด้วย"],
+  "Đang xóa…": ["Deleting…", "削除中…", "삭제 중…", "正在删除…", "กำลังลบ…"],
+  "Chưa xóa được": ["Couldn't delete", "削除できませんでした", "삭제하지 못했어요", "未能删除", "ยังลบไม่ได้"],
+  "Phiên sao lưu đã hết hạn – hãy đăng nhập Google lại rồi xóa.": ["Your backup session has expired – sign in with Google again, then delete.", "バックアップのセッションが期限切れです – Googleで再ログインしてから削除してください。", "백업 세션이 만료됐어요 – Google로 다시 로그인한 후 삭제해 주세요.", "备份会话已过期 – 请重新使用 Google 登录后再删除。", "เซสชันสำรองข้อมูลหมดอายุแล้ว – โปรดลงชื่อเข้าใช้ Google อีกครั้งแล้วจึงลบ"],
+  "Không kết nối được máy chủ sao lưu. Vui lòng thử lại sau.": ["Couldn't reach the backup server. Please try again later.", "バックアップサーバーに接続できません。後でもう一度お試しください。", "백업 서버에 연결할 수 없어요. 나중에 다시 시도해 주세요.", "无法连接备份服务器，请稍后再试。", "เชื่อมต่อเซิร์ฟเวอร์สำรองข้อมูลไม่ได้ โปรดลองใหม่ภายหลัง"],
+  "Đã xóa dữ liệu và đăng xuất": ["Data deleted and signed out", "データを削除してログアウトしました", "데이터를 삭제하고 로그아웃했어요", "已删除数据并退出登录", "ลบข้อมูลและออกจากระบบแล้ว"],
+
+  /* Sao lưu tự động */
+  "Máy chủ chưa hỗ trợ sao lưu – hãy cập nhật Code.gs": ["The server doesn't support backup yet – update Code.gs", "サーバーがまだバックアップに対応していません – Code.gs を更新してください", "서버가 아직 백업을 지원하지 않아요 – Code.gs를 업데이트하세요", "服务器尚不支持备份 – 请更新 Code.gs", "เซิร์ฟเวอร์ยังไม่รองรับการสำรองข้อมูล – โปรดอัปเดต Code.gs"],
+  "Client ID trong Code.gs chưa khớp với script.js": ["The Client ID in Code.gs doesn't match script.js", "Code.gs の Client ID が script.js と一致しません", "Code.gs의 Client ID가 script.js와 일치하지 않아요", "Code.gs 中的 Client ID 与 script.js 不一致", "Client ID ใน Code.gs ไม่ตรงกับ script.js"],
+  "Đang bật sao lưu…": ["Turning on backup…", "バックアップを有効にしています…", "백업을 켜는 중…", "正在开启备份…", "กำลังเปิดการสำรองข้อมูล…"],
+  "Đăng nhập lại để bật tự động sao lưu": ["Sign in again to turn on automatic backup", "自動バックアップを有効にするには再ログインしてください", "자동 백업을 켜려면 다시 로그인하세요", "重新登录以开启自动备份", "ลงชื่อเข้าใช้อีกครั้งเพื่อเปิดการสำรองข้อมูลอัตโนมัติ"],
+  "Đang sao lưu…": ["Backing up…", "バックアップ中…", "백업 중…", "正在备份…", "กำลังสำรองข้อมูล…"],
+  "Ngoại tuyến – sẽ tự sao lưu khi có mạng": ["Offline – will back up automatically when online", "オフライン – オンラインになると自動でバックアップします", "오프라인 – 인터넷에 연결되면 자동으로 백업해요", "离线 – 联网后将自动备份", "ออฟไลน์ – จะสำรองข้อมูลอัตโนมัติเมื่อมีอินเทอร์เน็ต"],
+  "Chưa sao lưu được – sẽ tự thử lại": ["Backup failed – will retry automatically", "バックアップできませんでした – 自動で再試行します", "백업하지 못했어요 – 자동으로 다시 시도해요", "备份未成功 – 将自动重试", "สำรองข้อมูลไม่สำเร็จ – จะลองใหม่อัตโนมัติ"],
+  "Đã sao lưu lên tài khoản lúc {t}": ["Backed up to your account at {t}", "{t} にアカウントへバックアップしました", "{t}에 계정에 백업했어요", "已于 {t} 备份到账号", "สำรองข้อมูลไปยังบัญชีแล้วเมื่อ {t}"],
+  "Tự động sao lưu đang bật": ["Automatic backup is on", "自動バックアップ: オン", "자동 백업 켜짐", "自动备份已开启", "การสำรองข้อมูลอัตโนมัติเปิดอยู่"],
+  "Đã khôi phục dữ liệu từ tài khoản Google": ["Data restored from your Google account", "Googleアカウントからデータを復元しました", "Google 계정에서 데이터를 복원했어요", "已从 Google 账号恢复数据", "กู้คืนข้อมูลจากบัญชี Google แล้ว"],
+
+  /* Thông báo & hiệu ứng */
+  "Shipper {n}": ["Shipper {n}", "Shipper {n}", "Shipper {n}", "Shipper {n}", "Shipper {n}"],
+  "Đã nhận {n} Shipper từ các đơn trước": ["Received {n} Shippers from earlier orders", "以前の注文から Shipper を {n} 人獲得しました", "이전 주문에서 Shipper {n}명을 받았어요", "已从之前的订单获得 {n} 位 Shipper", "ได้รับ Shipper {n} ตัวจากคำสั่งซื้อก่อนหน้า"],
+  "Nhận thưởng: +{x} XP · +{c} Xu": ["Reward claimed: +{x} XP · +{c} Coins", "報酬獲得: +{x} XP · +{c} コイン", "보상 받음: +{x} XP · +{c} 코인", "已领取奖励：+{x} XP · +{c} 金币", "รับรางวัลแล้ว: +{x} XP · +{c} เหรียญ"],
+  "Thành tích mới: {n}": ["New achievement: {n}", "新しい実績: {n}", "새 업적: {n}", "新成就：{n}", "ความสำเร็จใหม่: {n}"],
+  "Bộ sưu tập Shipper đã hoàn thành – không cấp lại Shipper cũ": ["Shipper collection complete – old Shippers are never given again", "Shipper コレクション完成 – 獲得済みの Shipper は再配布されません", "Shipper 컬렉션 완성 – 이미 받은 Shipper는 다시 지급하지 않아요", "Shipper 收藏已完成 – 不会重复发放已有的 Shipper", "สะสม Shipper ครบแล้ว – จะไม่ได้รับ Shipper เดิมซ้ำ"],
+  "Chuỗi đăng nhập {n} ngày 🔥": ["{n}-day login streak 🔥", "ログイン {n} 日連続 🔥", "{n}일 연속 로그인 🔥", "连续登录 {n} 天 🔥", "เข้าใช้ต่อเนื่อง {n} วัน 🔥"],
+  "Chuỗi đơn hàng {n} ngày 🔥": ["{n}-day order streak 🔥", "注文 {n} 日連続 🔥", "{n}일 연속 주문 🔥", "连续下单 {n} 天 🔥", "สั่งต่อเนื่อง {n} วัน 🔥"],
+  "Tuyệt vời!": ["Awesome!", "やったね！", "멋져요!", "太棒了！", "เยี่ยมมาก!"],
+  "Xu": ["Coins", "コイン", "코인", "金币", "เหรียญ"],
+  "Mở khóa Shipper mới!": ["New Shipper unlocked!", "新しい Shipper を解放！", "새 Shipper 잠금 해제!", "解锁新 Shipper！", "ปลดล็อก Shipper ใหม่!"],
+  "Xem bộ sưu tập": ["View collection", "コレクションを見る", "컬렉션 보기", "查看收藏", "ดูคอลเลกชัน"],
+  "Hoàn thành bộ sưu tập!": ["Collection complete!", "コレクション完成！", "컬렉션 완성!", "收藏完成！", "สะสมครบแล้ว!"],
+  "Bạn đã sở hữu toàn bộ {n} Shipper. Từ nay không cấp lại Shipper cũ.": ["You own all {n} Shippers. Old Shippers will not be given again.", "{n} 人の Shipper をすべて獲得しました。今後、獲得済みの Shipper は再配布されません。", "Shipper {n}명을 모두 모았어요. 앞으로 이미 받은 Shipper는 다시 지급하지 않아요.", "你已拥有全部 {n} 位 Shipper。今后不会重复发放已有的 Shipper。", "คุณมี Shipper ครบทั้ง {n} ตัวแล้ว จากนี้จะไม่ได้รับ Shipper เดิมซ้ำ"],
+  "Quốc kỳ mới!": ["New flag!", "新しい国旗！", "새 국기!", "新国旗！", "ธงชาติใหม่!"],
+  "Món quốc gia": ["National dish", "国民食", "국민 음식", "国民美食", "อาหารประจำชาติ"],
+  "Mốc {n} đơn": ["{n}-order milestone", "{n} 件達成", "{n}건 달성", "{n} 单里程碑", "ครบ {n} คำสั่งซื้อ"],
+  "Xem quốc kỳ": ["View flags", "国旗を見る", "국기 보기", "查看国旗", "ดูธงชาติ"],
+  "Lên cấp!": ["Level up!", "レベルアップ！", "레벨 업!", "升级了！", "เลเวลอัป!"],
+  "Cấp": ["Level", "レベル", "레벨", "等级", "เลเวล"],
+  "Danh hiệu mới": ["New title", "新しい称号", "새 칭호", "新称号", "ฉายาใหม่"],
+  "Xem cấp độ": ["View level", "レベルを見る", "레벨 보기", "查看等级", "ดูเลเวล"],
+  "{n} ngày liên tiếp!": ["{n} days in a row!", "{n} 日連続！", "{n}일 연속!", "连续 {n} 天！", "ต่อเนื่อง {n} วัน!"],
+  "Xem chuỗi ngày": ["View streaks", "連続記録を見る", "연속 기록 보기", "查看连续记录", "ดูสถิติต่อเนื่อง"],
+
+  /* Hồ sơ & thẻ tóm tắt */
+  "Bộ sưu tập Shipper": ["Shipper collection", "Shipper コレクション", "Shipper 컬렉션", "Shipper 收藏", "คอลเลกชัน Shipper"],
+  "Bộ sưu tập quốc kỳ": ["Flag collection", "国旗コレクション", "국기 컬렉션", "国旗收藏", "คอลเลกชันธงชาติ"],
+  "Cấp độ": ["Level", "レベル", "레벨", "等级", "เลเวล"],
+  "Cấp {n}": ["Level {n}", "レベル {n}", "레벨 {n}", "{n} 级", "เลเวล {n}"],
+  "Chuỗi ngày": ["Streaks", "連続記録", "연속 기록", "连续记录", "สถิติต่อเนื่อง"],
+  "{n} ngày": ["{n} days", "{n} 日", "{n}일", "{n} 天", "{n} วัน"],
+  "Nhiệm vụ & thành tích": ["Missions & achievements", "ミッションと実績", "미션 & 업적", "任务与成就", "ภารกิจและความสำเร็จ"],
+  "Hồ sơ tài khoản": ["Account profile", "アカウントプロフィール", "계정 프로필", "账号资料", "โปรไฟล์บัญชี"],
+  "Tổng {n} XP": ["{n} XP total", "合計 {n} XP", "총 {n} XP", "共 {n} XP", "รวม {n} XP"],
+  "Shipper hiện tại": ["Current Shipper", "現在の Shipper", "현재 Shipper", "当前 Shipper", "Shipper ปัจจุบัน"],
+  "Hoàn thành đơn đầu tiên để nhận Shipper": ["Complete your first order to get a Shipper", "最初の注文を完了して Shipper を獲得しよう", "첫 주문을 완료하고 Shipper를 받으세요", "完成第一笔订单即可获得 Shipper", "ทำคำสั่งซื้อแรกให้สำเร็จเพื่อรับ Shipper"],
+  "Shipper": ["Shipper", "Shipper", "Shipper", "Shipper", "Shipper"],
+  "Quốc kỳ": ["Flags", "国旗", "국기", "国旗", "ธงชาติ"],
+  "{n} nhiệm vụ đã xong – nhận thưởng": ["{n} missions done – claim rewards", "{n} 件のミッション完了 – 報酬を受け取る", "미션 {n}개 완료 – 보상 받기", "已完成 {n} 个任务 – 领取奖励", "ทำภารกิจเสร็จ {n} รายการ – รับรางวัล"],
+
+  /* Bộ sưu tập Shipper */
+  "Không tìm thấy Shipper phù hợp": ["No matching Shipper found", "該当する Shipper が見つかりません", "일치하는 Shipper가 없어요", "未找到匹配的 Shipper", "ไม่พบ Shipper ที่ตรงกัน"],
+  "Chưa có Shipper": ["No Shipper yet", "Shipper はまだいません", "아직 Shipper가 없어요", "还没有 Shipper", "ยังไม่มี Shipper"],
+  "Đã sở hữu": ["Owned", "獲得済み", "보유", "已拥有", "มีแล้ว"],
+  "Chưa sở hữu": ["Not owned", "未獲得", "미보유", "未拥有", "ยังไม่มี"],
+  "Bộ sưu tập": ["Collection", "コレクション", "컬렉션", "收藏", "คอลเลกชัน"],
+  "Chưa có Shipper nào": ["No Shippers yet", "Shipper はまだいません", "아직 Shipper가 없어요", "还没有任何 Shipper", "ยังไม่มี Shipper เลย"],
+  "Hoàn thành đơn hàng để mở khóa Shipper ngẫu nhiên.": ["Complete orders to unlock random Shippers.", "注文を完了してランダムな Shipper を解放しよう。", "주문을 완료하면 무작위 Shipper가 잠금 해제돼요.", "完成订单即可随机解锁 Shipper。", "ทำคำสั่งซื้อให้สำเร็จเพื่อปลดล็อก Shipper แบบสุ่ม"],
+  "Tìm Shipper…": ["Search Shippers…", "Shipper を検索…", "Shipper 검색…", "搜索 Shipper…", "ค้นหา Shipper…"],
+  "Mở khóa lúc {t}": ["Unlocked at {t}", "{t} に解放", "{t}에 잠금 해제", "解锁于 {t}", "ปลดล็อกเมื่อ {t}"],
+  "Đơn mở khóa": ["Unlocking order", "解放した注文", "잠금 해제한 주문", "解锁订单", "คำสั่งซื้อที่ปลดล็อก"],
+  "Chưa mở khóa – hoàn thành đơn hàng để nhận Shipper ngẫu nhiên.": ["Locked – complete orders to get random Shippers.", "未解放 – 注文を完了してランダムな Shipper を獲得しよう。", "잠김 – 주문을 완료하면 무작위 Shipper를 받아요.", "未解锁 – 完成订单即可随机获得 Shipper。", "ยังไม่ปลดล็อก – ทำคำสั่งซื้อให้สำเร็จเพื่อรับ Shipper แบบสุ่ม"],
+  "Hoàn thành bộ sưu tập": ["Complete the collection", "コレクション完成", "컬렉션 완성", "完成收藏", "สะสมให้ครบ"],
+  "còn {n}": ["{n} left", "残り {n}", "{n}개 남음", "还剩 {n}", "เหลือ {n}"],
+
+  /* Quốc kỳ */
+  "Không tìm thấy quốc kỳ phù hợp": ["No matching flag found", "該当する国旗が見つかりません", "일치하는 국기가 없어요", "未找到匹配的国旗", "ไม่พบธงชาติที่ตรงกัน"],
+  "quốc kỳ": ["flags", "国旗", "국기", "面国旗", "ธงชาติ"],
+  "Quốc kỳ hiện tại": ["Current flag", "現在の国旗", "현재 국기", "当前国旗", "ธงชาติปัจจุบัน"],
+  "Đã giao {n} đơn": ["{n} orders delivered", "{n} 件配達済み", "{n}건 배달 완료", "已送达 {n} 单", "จัดส่งแล้ว {n} คำสั่งซื้อ"],
+  "Còn {n} đơn nữa để mở khóa quốc kỳ tiếp theo": ["{n} more orders to unlock the next flag", "あと {n} 件で次の国旗を解放", "{n}건 더 주문하면 다음 국기 잠금 해제", "再完成 {n} 单即可解锁下一面国旗", "อีก {n} คำสั่งซื้อจะปลดล็อกธงชาติถัดไป"],
+  "Đã sưu tầm đủ quốc kỳ!": ["All flags collected!", "国旗をすべて集めました！", "국기를 모두 모았어요!", "已集齐所有国旗！", "สะสมธงชาติครบแล้ว!"],
+  "Chưa có quốc kỳ nào": ["No flags yet", "国旗はまだありません", "아직 국기가 없어요", "还没有任何国旗", "ยังไม่มีธงชาติเลย"],
+  "Hoàn thành đơn hàng đầu tiên để nhận quốc kỳ Việt Nam.": ["Complete your first order to get the Vietnam flag.", "最初の注文を完了してベトナム国旗を獲得しよう。", "첫 주문을 완료하면 베트남 국기를 받아요.", "完成第一笔订单即可获得越南国旗。", "ทำคำสั่งซื้อแรกให้สำเร็จเพื่อรับธงชาติเวียดนาม"],
+  "Tìm quốc gia, món ăn…": ["Search countries, dishes…", "国・料理を検索…", "국가, 음식 검색…", "搜索国家、美食…", "ค้นหาประเทศ อาหาร…"],
+  "Đã mở khóa": ["Unlocked", "解放済み", "잠금 해제됨", "已解锁", "ปลดล็อกแล้ว"],
+  "Chưa mở khóa": ["Locked", "未解放", "잠김", "未解锁", "ยังไม่ปลดล็อก"],
+  "Còn {n} đơn nữa để mở khóa": ["{n} more orders to unlock", "あと {n} 件で解放", "{n}건 더 주문하면 잠금 해제", "再完成 {n} 单即可解锁", "อีก {n} คำสั่งซื้อจะปลดล็อก"],
+  "Đơn #{c}": ["Order #{c}", "注文 #{c}", "주문 #{c}", "订单 #{c}", "คำสั่งซื้อ #{c}"],
+
+  /* Cấp độ */
+  "Nhiệm vụ": ["Missions", "ミッション", "미션", "任务", "ภารกิจ"],
+  "Thành tích": ["Achievements", "実績", "업적", "成就", "ความสำเร็จ"],
+  "Lên cấp {n}": ["Reached level {n}", "レベル {n} に到達", "레벨 {n} 달성", "升到 {n} 级", "ขึ้นเลเวล {n}"],
+  "Cần thêm {x} XP để lên cấp {n}": ["{x} more XP to reach level {n}", "レベル {n} まであと {x} XP", "레벨 {n}까지 {x} XP 남음", "还需 {x} XP 升到 {n} 级", "อีก {x} XP จะขึ้นเลเวล {n}"],
+  "Đơn đã giao": ["Orders delivered", "配達済みの注文", "배달 완료 주문", "已送达订单", "คำสั่งซื้อที่จัดส่งแล้ว"],
+  "Phần thưởng cấp tiếp theo": ["Next level reward", "次のレベルの報酬", "다음 레벨 보상", "下一级奖励", "รางวัลเลเวลถัดไป"],
+  "Danh hiệu kế tiếp: {n} (cấp {l})": ["Next title: {n} (level {l})", "次の称号: {n}（レベル {l}）", "다음 칭호: {n} (레벨 {l})", "下一个称号：{n}（{l} 级）", "ฉายาถัดไป: {n} (เลเวล {l})"],
+  "Cách nhận XP": ["How to earn XP", "XP の獲得方法", "XP 얻는 방법", "如何获得 XP", "วิธีรับ XP"],
+  "Hoàn thành đơn hàng": ["Complete an order", "注文を完了する", "주문 완료", "完成订单", "ทำคำสั่งซื้อให้สำเร็จ"],
+  "món": ["dish", "品", "메뉴", "道菜", "เมนู"],
+  "Hoàn thành nhiệm vụ": ["Complete missions", "ミッションを完了する", "미션 완료", "完成任务", "ทำภารกิจให้สำเร็จ"],
+  "Đạt thành tích": ["Earn achievements", "実績を達成する", "업적 달성", "达成成就", "ปลดล็อกความสำเร็จ"],
+  "Giữ chuỗi ngày": ["Keep your streaks", "連続記録を続ける", "연속 기록 유지", "保持连续记录", "รักษาสถิติต่อเนื่อง"],
+  "Danh hiệu": ["Titles", "称号", "칭호", "称号", "ฉายา"],
+  "Lịch sử lên cấp": ["Level-up history", "レベルアップ履歴", "레벨 업 기록", "升级记录", "ประวัติการเลเวลอัป"],
+  "Chưa lên cấp lần nào – hoàn thành đơn hàng để nhận XP nhé!": ["No level-ups yet – complete orders to earn XP!", "まだレベルアップしていません – 注文を完了して XP を獲得しよう！", "아직 레벨 업 기록이 없어요 – 주문을 완료하고 XP를 받으세요!", "还没有升级过 – 完成订单来获得 XP 吧！", "ยังไม่เคยเลเวลอัป – ทำคำสั่งซื้อให้สำเร็จเพื่อรับ XP นะ!"],
+  "Lịch sử XP & Xu": ["XP & Coins history", "XP とコインの履歴", "XP & 코인 기록", "XP 与金币记录", "ประวัติ XP และเหรียญ"],
+  "Chưa có hoạt động nào": ["No activity yet", "まだアクティビティはありません", "아직 활동이 없어요", "还没有任何动态", "ยังไม่มีกิจกรรม"],
+
+  /* Chuỗi ngày */
+  "Tháng trước": ["Previous month", "前の月", "이전 달", "上个月", "เดือนก่อน"],
+  "Tháng sau": ["Next month", "次の月", "다음 달", "下个月", "เดือนถัดไป"],
+  "Đã hoàn thành": ["Done", "達成", "완료", "已完成", "ทำแล้ว"],
+  "Chưa hoàn thành": ["Not done", "未達成", "미완료", "未完成", "ยังไม่ได้ทำ"],
+  "{n} ngày trong tháng": ["{n} days this month", "今月 {n} 日", "이번 달 {n}일", "本月 {n} 天", "{n} วันในเดือนนี้"],
+  "Chuỗi đăng nhập": ["Login streak", "ログイン連続記録", "연속 로그인", "连续登录", "เข้าใช้ต่อเนื่อง"],
+  "Chuỗi đơn hàng": ["Order streak", "注文連続記録", "연속 주문", "连续下单", "สั่งต่อเนื่อง"],
+  "ngày liên tiếp": ["days in a row", "日連続", "일 연속", "天连续", "วันติดต่อกัน"],
+  "Dài nhất: {n} ngày": ["Longest: {n} days", "最長: {n} 日", "최장: {n}일", "最长：{n} 天", "นานที่สุด: {n} วัน"],
+  "Hôm nay đã hoàn thành": ["Done for today", "今日は達成済み", "오늘 완료", "今日已完成", "วันนี้ทำแล้ว"],
+  "Hôm nay chưa điểm danh": ["Not checked in today", "今日はまだチェックインしていません", "오늘 아직 출석하지 않았어요", "今天还没签到", "วันนี้ยังไม่ได้เช็กอิน"],
+  "Hôm nay chưa có đơn giao thành công": ["No delivered order today yet", "今日はまだ配達完了の注文がありません", "오늘 아직 배달 완료된 주문이 없어요", "今天还没有送达的订单", "วันนี้ยังไม่มีคำสั่งซื้อที่จัดส่งสำเร็จ"],
+  "Phần thưởng chuỗi": ["Streak rewards", "連続記録の報酬", "연속 기록 보상", "连续奖励", "รางวัลสถิติต่อเนื่อง"],
+  "Đã nhận": ["Claimed", "受け取り済み", "받음", "已领取", "รับแล้ว"],
+  "Còn {n} ngày": ["{n} days to go", "あと {n} 日", "{n}일 남음", "还差 {n} 天", "อีก {n} วัน"],
+  "Phần thưởng tính lại từ đầu khi chuỗi bị ngắt.": ["Rewards start over when a streak breaks.", "連続記録が途切れると報酬は最初からになります。", "연속 기록이 끊기면 보상은 처음부터 다시 시작돼요.", "连续记录中断后，奖励将重新计算。", "เมื่อสถิติต่อเนื่องขาด รางวัลจะเริ่มนับใหม่"],
+
+  /* Nhiệm vụ */
+  "Nhiệm vụ hôm nay": ["Today's missions", "今日のミッション", "오늘의 미션", "今日任务", "ภารกิจวันนี้"],
+  "Làm mới lúc 0:00": ["Resets at 0:00", "0:00 にリセット", "0:00에 초기화", "0:00 刷新", "รีเซ็ตเวลา 0:00"],
+  "Nhận": ["Claim", "受け取る", "받기", "领取", "รับ"],
+  "Điểm danh hôm nay": ["Check in today", "今日のチェックイン", "오늘 출석하기", "今日签到", "เช็กอินวันนี้"],
+  "Xem {n} món khác nhau": ["View {n} different dishes", "{n} 種類の料理を見る", "서로 다른 메뉴 {n}개 보기", "浏览 {n} 道不同的菜", "ดูเมนูที่ต่างกัน {n} เมนู"],
+  "Ghé xem bộ sưu tập Shipper": ["Visit the Shipper collection", "Shipper コレクションを見る", "Shipper 컬렉션 둘러보기", "看看 Shipper 收藏", "แวะดูคอลเลกชัน Shipper"],
+  "Hoàn thành {n} đơn hàng": ["Complete {n} orders", "注文を {n} 件完了する", "주문 {n}건 완료", "完成 {n} 笔订单", "ทำคำสั่งซื้อให้สำเร็จ {n} รายการ"],
+
+  /* Thành tích */
+  "Đơn hàng đầu tiên": ["First order", "初めての注文", "첫 주문", "第一笔订单", "คำสั่งซื้อแรก"],
+  "{n} đơn hàng": ["{n} orders", "{n} 件の注文", "주문 {n}건", "{n} 笔订单", "{n} คำสั่งซื้อ"],
+  "Sưu tầm {n} Shipper": ["Collect {n} Shippers", "Shipper を {n} 人集める", "Shipper {n}명 모으기", "收集 {n} 位 Shipper", "สะสม Shipper {n} ตัว"],
+  "Sở hữu {n} Shipper": ["Own {n} Shippers", "Shipper を {n} 人所有", "Shipper {n}명 보유", "拥有 {n} 位 Shipper", "มี Shipper {n} ตัว"],
+  "Hoàn thành bộ sưu tập Shipper": ["Complete the Shipper collection", "Shipper コレクションを完成", "Shipper 컬렉션 완성", "集齐 Shipper 收藏", "สะสม Shipper ให้ครบ"],
+  "Nhận {n} quốc kỳ": ["Get {n} flags", "国旗を {n} 枚獲得", "국기 {n}개 받기", "获得 {n} 面国旗", "รับธงชาติ {n} ผืน"],
+  "Sưu tầm đủ quốc kỳ": ["Collect every flag", "国旗をすべて集める", "국기 모두 모으기", "集齐所有国旗", "สะสมธงชาติให้ครบ"],
+  "Chuỗi đăng nhập {n} ngày": ["{n}-day login streak", "ログイン {n} 日連続", "{n}일 연속 로그인", "连续登录 {n} 天", "เข้าใช้ต่อเนื่อง {n} วัน"],
+  "Đăng nhập liên tiếp {n} ngày": ["Log in {n} days in a row", "{n} 日連続でログイン", "{n}일 연속 로그인하기", "连续登录 {n} 天", "เข้าใช้ติดต่อกัน {n} วัน"],
+  "Chuỗi đơn hàng {n} ngày": ["{n}-day order streak", "注文 {n} 日連続", "{n}일 연속 주문", "连续下单 {n} 天", "สั่งต่อเนื่อง {n} วัน"],
+  "Hoàn thành đơn {n} ngày liên tiếp": ["Complete orders {n} days in a row", "{n} 日連続で注文を完了", "{n}일 연속 주문 완료", "连续 {n} 天完成订单", "ทำคำสั่งซื้อสำเร็จติดต่อกัน {n} วัน"],
+  "Nếm thử cả thực đơn": ["Taste the whole menu", "メニューを全制覇", "전 메뉴 맛보기", "尝遍整个菜单", "ชิมให้ครบทุกเมนู"],
+  "Đặt đủ {n} món khác nhau": ["Order all {n} different dishes", "{n} 種類の料理をすべて注文", "서로 다른 메뉴 {n}개 모두 주문", "点齐 {n} 道不同的菜", "สั่งครบ {n} เมนูที่ต่างกัน"],
+  "Đạt cấp {n}": ["Reach level {n}", "レベル {n} に到達", "레벨 {n} 달성", "达到 {n} 级", "ถึงเลเวล {n}"],
+  "Liên kết tài khoản Google": ["Link your Google account", "Googleアカウントを連携", "Google 계정 연결", "关联 Google 账号", "เชื่อมบัญชี Google"],
+
+  /* 12 nhóm Shipper */
+  "Trái cây": ["Fruits", "フルーツ", "과일", "水果", "ผลไม้"],
+  "Rau củ": ["Vegetables", "野菜", "채소", "蔬菜", "ผัก"],
+  "Đồ ăn": ["Food", "フード", "음식", "食物", "อาหาร"],
+  "Bánh ngọt": ["Sweets", "スイーツ", "디저트", "甜点", "ขนมหวาน"],
+  "Đồ uống": ["Drinks", "ドリンク", "음료", "饮品", "เครื่องดื่ม"],
+  "Động vật": ["Animals", "動物", "동물", "动物", "สัตว์"],
+  "Thú cưng": ["Pets", "ペット", "반려동물", "宠物", "สัตว์เลี้ยง"],
+  "Động vật hoang dã": ["Wildlife", "野生動物", "야생 동물", "野生动物", "สัตว์ป่า"],
+  "Chim": ["Birds", "鳥", "새", "鸟类", "นก"],
+  "Sinh vật biển": ["Sea life", "海の生き物", "바다 생물", "海洋生物", "สัตว์ทะเล"],
+  "Côn trùng": ["Insects", "昆虫", "곤충", "昆虫", "แมลง"],
+  "Các emoji khác": ["Other emoji", "その他の絵文字", "기타 이모지", "其他表情", "อีโมจิอื่น ๆ"]
+});
 
 /* ---------- Mã QR (tự tạo, không cần mạng) ---------- */
 const QR = (() => {
@@ -1206,6 +1778,8 @@ function vHome() {
       </div>
     </section>
 
+    ${gSumHtml(false)}
+
     <section class="quick">
       <button class="qt stg" style="--d:40ms" data-go="#/orders"><span class="qt-e">🧾</span><span>${t('Đơn hàng')}</span><span class="badge ${act ? '' : 'hide'}" data-actn>${act}</span></button>
       <button class="qt stg" style="--d:80ms" data-go="#/cat/bun"><span class="qt-e">🍜</span><span>${t('Bún, Mì, Phở')}</span></button>
@@ -1322,9 +1896,11 @@ function vAccount() {
         <div class="ac-av ac-av-u">${avatarHtml(u, 'ac-img')}</div>
         <div class="ac-who"><div class="ac-n">${esc(u.name)}</div>${u.email ? `<div class="ac-s ac-mail">${esc(u.email)}</div>` : ''}
           <div class="ac-g">${G_LOGO}<span>${t('Đã đăng nhập bằng Google')}</span></div></div>
-      </div>` : `<div class="ac-top">
+      </div>
+      ${scriptUrl() ? `<p id="syncSt" class="sync${/err|nocloud|aud/.test(syncState) ? ' warn' : ''}" aria-live="polite">${esc(syncText())}</p>` : ''}
+      ${gNeed() ? `<div class="ac-login"><div id="gBtn" class="g-btn"></div><p id="gNote" class="g-note" aria-live="polite"></p></div>` : ''}` : `<div class="ac-top">
         <div class="ac-av" aria-hidden="true">😋</div>
-        <div class="ac-who"><div class="ac-n">${t('Khách')}</div><div class="ac-s">${t('Tài khoản ảo – dữ liệu chỉ lưu trên máy này')}</div></div>
+        <div class="ac-who"><div class="ac-n">${t('Khách')}</div><div class="ac-s">${scriptUrl() ? t('Đăng nhập Google để tự động sao lưu – đổi máy không mất dữ liệu') : t('Tài khoản ảo – dữ liệu chỉ lưu trên máy này')}</div></div>
       </div>
       <div class="ac-login"><div id="gBtn" class="g-btn"></div><p id="gNote" class="g-note" aria-live="polite"></p></div>`}
       <div class="ac-stats">
@@ -1335,8 +1911,13 @@ function vAccount() {
       </div>
       ${u ? `<button class="ac-out" data-act="gout">${ic('logout')}<span>${t('Đăng xuất')}</span></button>` : ''}
     </section>
+    ${gSumHtml(true)}
     <div class="sec-h" style="margin-top:22px"><h2>${t('Cài đặt & tiện ích')}</h2></div>
     ${toolsHtml()}
+    <section class="danger stg"><h2 class="gx-h">🗑️ ${t('Dữ liệu')}</h2>
+      <p class="muted">${t('Xóa toàn bộ dữ liệu trên máy này và bản sao lưu trên tài khoản. Cần xác nhận, sau đó tự đăng xuất.')}</p>
+      <button class="btn btn-ghost danger-b" data-act="wipe">${ic('trash')} ${t('Xóa dữ liệu')}</button>
+    </section>
   </div>
   ${footer()}`;
 }
@@ -1354,6 +1935,7 @@ function navTab(h) {
   if (h === '#/orders' || h.startsWith('#/order/')) return '#/orders';
   if (NAV_ROOTS.includes(h)) return h;
   if (h.startsWith('#/cat/') || h === '#/recent') return '#/';
+  if (['#/shippers', '#/flags', '#/level', '#/streak', '#/missions'].includes(h)) return '#/account';
   return '';
 }
 const navHidden = (h) => h.startsWith('#/dish/') || h === '#/checkout';
@@ -1617,7 +2199,7 @@ function placeOrder() {
   let code;
   do { code = '1277-' + rndStr(4) + '-' + rndStr(4); } while (S.orders.some((o) => o.code === code));
   const d1 = rand(12, 25) * 1000, d2 = rand(25, 45) * 1000, d3 = rand(100, 200) * 1000;
-  const order = { code, items: snap, total, pay: c.pay || 'cod', created: now(), t1: d1, t2: d1 + d2, t3: d1 + d2 + d3, seed: rand(1, 2147483646), notified: false };
+  const order = { code, items: snap, total, pay: c.pay || 'cod', created: now(), t1: d1, t2: d1 + d2, t3: d1 + d2 + d3, seed: rand(1, 2147483646), notified: false, rider: curShipper() || '' };
   S.orders.unshift(order);
   if (c.source === 'cart') {
     const keys = new Set(items.map((l) => l.key));
@@ -1766,7 +2348,7 @@ function vTrack(code) {
         <div class="map-box stg" style="--d:80ms">
           <canvas id="mapCv" aria-label="${esc(t('Bản đồ đường đi của tài xế'))}"></canvas>
           <div class="map-chip" id="mapChip">${mapChipText(o)}</div>
-          <div class="map-legend"><span>🍜 ${t('Quán 1277')}</span><span>🛵 ${t('Tài xế')}</span><span>🏠 ${t('Nhà mình')}</span></div>
+          <div class="map-legend"><span>🍜 ${t('Quán 1277')}</span><span>${esc(o.rider || '🛵')} ${t('Tài xế')}</span><span>🏠 ${t('Nhà mình')}</span></div>
         </div>
         <div class="stack" style="padding-top:0">
           <div class="box stg" style="--d:120ms">
@@ -1797,7 +2379,7 @@ function mapChipText(o) {
   const st = stageOf(o);
   if (st === 0) return '🍜 ' + t('Quán đang xác nhận đơn…');
   if (st === 1) return '👨‍🍳 ' + t('Đang nấu – tài xế chờ lấy món');
-  if (st === 2) return '🛵 ' + t('Đang giao • còn {t}', { t: mmss(o.created + o.t3 - now()) });
+  if (st === 2) return (o.rider || '🛵') + ' ' + t('Đang giao • còn {t}', { t: mmss(o.created + o.t3 - now()) });
   return '✅ ' + t('Đã tới Nhà mình');
 }
 function orderText(o) {
@@ -2049,7 +2631,7 @@ const MapView = (() => {
     c.fillStyle = '#fff'; c.strokeStyle = P.route; c.lineWidth = 3;
     c.beginPath(); c.arc(pos[0], pos[1], 15, 0, Math.PI * 2); c.fill(); c.stroke();
     c.font = '17px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('🛵', pos[0], pos[1] + (st === 2 ? Math.sin(tm / 90) * 1 : 0));
+    c.fillText(order.rider || '🛵', pos[0], pos[1] + (st === 2 ? Math.sin(tm / 90) * 1 : 0));
     raf = requestAnimationFrame(frame);
   }
   function start(canvas, o) {
@@ -2619,20 +3201,24 @@ function safePic(u) {
 function onGoogleCred(resp) {
   const c = parseIdToken(resp && resp.credential);
   if (!c) { toast(t('Đăng nhập không thành công, thử lại nhé'), true); return; }
+  const same = S.user && S.user.sub === String(c.sub);
   S.user = {
     sub: String(c.sub).slice(0, 64),
     name: String(c.name || c.given_name || c.email || 'Google').slice(0, 80),
     gn: String(c.given_name || '').slice(0, 40),
     email: String(c.email || '').slice(0, 120),
     pic: safePic(c.picture),
-    at: Date.now()
+    at: 0
   };
   save();
   navKey = '';
   render(true);
-  toast(t('Xin chào, {n}!', { n: S.user.gn || S.user.name }));
+  if (!same) toast(t('Xin chào, {n}!', { n: S.user.gn || S.user.name }));
+  const ev = []; checkAch(ev); gFlush(ev);
+  cloudLogin(resp.credential);
 }
 function gSignOut() {
+  if (syncTimer && cloudOn()) { clearTimeout(syncTimer); cloudPush(false); }
   S.user = null;
   save();
   try { if (hasGsi() && gsiInited) google.accounts.id.disableAutoSelect(); else gNeedDisable = true; } catch (e) { /* bỏ qua */ }
@@ -2668,9 +3254,11 @@ function gNote(msg, warn) {
 const G_NOTE_OK = () => t('Chỉ dùng tên, email và ảnh đại diện để hiển thị – không đọc Drive, Lịch hay dữ liệu khác.');
 
 /* Vẽ nút Google chính thức vào #gBtn (gọi lại sau mỗi lần vẽ trang Tài khoản) */
+/* Cần nút Google: chưa đăng nhập, hoặc đã đăng nhập nhưng chưa bật được sao lưu */
+const gNeed = () => !S.user || (!S.user.key && !!scriptUrl());
 function gMount() {
   const box = $('#gBtn');
-  if (!box || S.user) return;
+  if (!box || !gNeed()) return;
   if (!G_CID_OK) {
     box.innerHTML = gFallback(true);
     gNote(t('Client ID Google chưa đúng – kiểm tra dòng GOOGLE_CLIENT_ID ở đầu file script.js'), true);
@@ -2686,7 +3274,7 @@ function gMount() {
   const lang = L();
   loadGsi().then(() => {
     const b = $('#gBtn');
-    if (!b || S.user) return;
+    if (!b || !gNeed()) return;
     gsiInit();
     b.innerHTML = '';
     const w = Math.round(Math.min(400, Math.max(200, b.clientWidth || 280)));
@@ -2696,7 +3284,7 @@ function gMount() {
     });
   }).catch(() => {
     const b = $('#gBtn');
-    if (!b || S.user) return;
+    if (!b || !gNeed()) return;
     b.innerHTML = gFallback(false);
     gNote(t('Không tải được Google, kiểm tra mạng rồi bấm thử lại'), true);
   });
@@ -2705,6 +3293,819 @@ function gRetry() {
   if (gsiState === 'error') gsiState = 'idle';
   gMount();
 }
+
+/* ---------- Bộ máy trò chơi: Shipper, quốc kỳ, XP/Level, Xu, nhiệm vụ, thành tích, chuỗi ngày ---------- */
+const XP_ORDER = 40, XP_DISH = 10, XU_ORDER = 10, XU_DISH = 2;
+const STREAK_MS = [3, 7, 14, 30, 60, 100];
+const lvNeed = (lv) => 100 + 50 * (lv - 1);
+const lvReward = (lv) => 20 * lv;
+const nx = (arr) => (arr && (arr[L() === 'vi' ? 0 : LANG_IDX[L()] + 1] || arr[0])) || '';
+
+/* Ngày theo giờ máy (YYYY-MM-DD) */
+const dayKey = (ts = now()) => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const dayDate = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const dayAdd = (k, n) => { const d = dayDate(k); d.setDate(d.getDate() + n); return dayKey(d.getTime()); };
+
+const G = () => { if (!S.g) S.g = newG(); return S.g; };
+const hasLog = (id) => G().log.some((r) => r[0] === id);
+const xpTotal = () => G().log.reduce((a, r) => a + r[1], 0);
+const xuTotal = () => G().log.reduce((a, r) => a + r[2], 0);
+const ordersDone = () => G().log.filter((r) => r[0].startsWith('o:')).length;
+const shpCount = () => G().shp.length;
+const flgCount = () => G().flg.length;
+const curShipper = () => { const s = G().shp; return s.length ? s[s.length - 1][0] : ''; };
+const curFlag = () => { const f = G().flg; return f.length ? FLAG_BY.get(f[f.length - 1][0]) : null; };
+const shpName = (s) => t('Shipper {n}', { n: nx(s.n) });
+const grpName = (k) => { const g = SHP_GROUPS.find((x) => x[0] === k); return g ? t(g[2]) : ''; };
+
+function levelInfo(xp = xpTotal()) {
+  let lv = 1, acc = 0;
+  while (lv < 999 && xp >= acc + lvNeed(lv)) { acc += lvNeed(lv); lv++; }
+  return { lv, cur: xp - acc, need: lvNeed(lv), total: xp, pct: Math.min(100, Math.round(((xp - acc) / lvNeed(lv)) * 100)) };
+}
+const titleRow = (lv) => TITLES.filter((r) => r[0] <= lv).pop() || TITLES[0];
+const titleOf = (lv) => nx(titleRow(lv).slice(1));
+const titleAt = (lv) => TITLES.find((r) => r[0] === lv) || null;
+
+/* Thêm một dòng thưởng (mỗi id chỉ một lần) và tự lên cấp */
+function addLog(id, xp, xu, ts, ev) {
+  if (hasLog(id)) return false;
+  const before = levelInfo().lv;
+  G().log.push([id, xp, xu, ts]);
+  const after = levelInfo().lv;
+  for (let lv = before + 1; lv <= after; lv++) {
+    if (hasLog('l:' + lv)) continue;
+    G().log.push(['l:' + lv, 0, lvReward(lv), ts]);
+    ev.push({ k: 'level', lv, xu: lvReward(lv) });
+  }
+  return true;
+}
+
+/* Chuỗi ngày: hiện tại (tính tới hôm nay hoặc hôm qua) và dài nhất */
+function streakOf(days, today = dayKey()) {
+  const set = new Set(days);
+  const start = set.has(today) ? today : set.has(dayAdd(today, -1)) ? dayAdd(today, -1) : null;
+  let cur = 0, runStart = null;
+  for (let d = start; d && set.has(d); d = dayAdd(d, -1)) { cur++; runStart = d; }
+  let best = 0, run = 0, prev = null;
+  [...set].sort().forEach((d) => { run = prev && dayAdd(prev, 1) === d ? run + 1 : 1; best = Math.max(best, run); prev = d; });
+  return { cur, best, runStart, done: set.has(today) };
+}
+function addDay(kind, day, ts, ev) {
+  const g = G(), arr = kind === 'l' ? g.ld : g.od;
+  if (arr.includes(day)) return;
+  arr.push(day); arr.sort();
+  if (arr.length > 1000) arr.splice(0, arr.length - 1000);
+  const s = streakOf(arr, day);
+  if (day === dayKey() && s.cur >= 2) ev.push({ k: 'streakUp', kind, n: s.cur });
+  STREAK_MS.forEach((m) => {
+    if (s.cur >= m && addLog(`s:${kind}:${s.runStart}:${m}`, m * 10, m * 5, ts, ev)) ev.push({ k: 'streak', kind, n: m, xp: m * 10, xu: m * 5 });
+  });
+}
+
+/* ---- Nhiệm vụ hằng ngày ---- */
+const viewedToday = () => { const d = dayKey(); return new Set(S.recent.filter((r) => dayKey(r.t) === d).map((r) => r.id)).size; };
+const ordersToday = () => { const d = dayKey(); return G().log.filter((r) => r[0].startsWith('o:') && dayKey(r[3]) === d).length; };
+const msDay = () => { const g = G(); if (g.ms.d !== dayKey()) g.ms = { d: dayKey(), c: 0 }; return g.ms; };
+const MISSIONS = [
+  { id: 'open', e: '📅', n: 'Điểm danh hôm nay', goal: 1, xp: 10, xu: 5, val: () => (G().ld.includes(dayKey()) ? 1 : 0) },
+  { id: 'view3', e: '👀', n: 'Xem {n} món khác nhau', goal: 3, xp: 15, xu: 5, val: viewedToday },
+  { id: 'col', e: '🧺', n: 'Ghé xem bộ sưu tập Shipper', goal: 1, xp: 10, xu: 5, val: () => msDay().c },
+  { id: 'o1', e: '🛵', n: 'Hoàn thành {n} đơn hàng', goal: 1, xp: 30, xu: 10, val: ordersToday },
+  { id: 'o3', e: '🏆', n: 'Hoàn thành {n} đơn hàng', goal: 3, xp: 60, xu: 20, val: ordersToday }
+];
+const misId = (m) => `m:${dayKey()}:${m.id}`;
+const misReady = () => MISSIONS.filter((m) => m.val() >= m.goal && !hasLog(misId(m))).length;
+
+/* ---- Thành tích ---- */
+const dishesTried = () => new Set(S.orders.filter((o) => o.rw).flatMap((o) => o.items.map((it) => it.id))).size;
+const ACHS = [
+  { id: 'o1', e: '🥇', n: 'Đơn hàng đầu tiên', d: 'Hoàn thành {n} đơn hàng', goal: 1, xp: 50, xu: 20, val: ordersDone },
+  { id: 'o10', e: '🔟', n: '{n} đơn hàng', d: 'Hoàn thành {n} đơn hàng', goal: 10, xp: 100, xu: 50, val: ordersDone },
+  { id: 'o50', e: '🎖️', n: '{n} đơn hàng', d: 'Hoàn thành {n} đơn hàng', goal: 50, xp: 300, xu: 150, val: ordersDone },
+  { id: 'o100', e: '💯', n: '{n} đơn hàng', d: 'Hoàn thành {n} đơn hàng', goal: 100, xp: 600, xu: 300, val: ordersDone },
+  { id: 's10', e: '🧺', n: 'Sưu tầm {n} Shipper', d: 'Sở hữu {n} Shipper', goal: 10, xp: 100, xu: 40, val: shpCount },
+  { id: 's50', e: '🎒', n: 'Sưu tầm {n} Shipper', d: 'Sở hữu {n} Shipper', goal: 50, xp: 300, xu: 120, val: shpCount },
+  { id: 's100', e: '🏅', n: 'Sưu tầm {n} Shipper', d: 'Sở hữu {n} Shipper', goal: 100, xp: 600, xu: 250, val: shpCount },
+  { id: 'sall', e: '👑', n: 'Hoàn thành bộ sưu tập Shipper', d: 'Sở hữu {n} Shipper', goal: SHIPPERS.length, xp: 2000, xu: 1000, val: shpCount },
+  { id: 'f5', e: '🗺️', n: 'Nhận {n} quốc kỳ', d: 'Nhận {n} quốc kỳ', goal: 5, xp: 150, xu: 60, val: flgCount },
+  { id: 'f15', e: '🌏', n: 'Nhận {n} quốc kỳ', d: 'Nhận {n} quốc kỳ', goal: 15, xp: 400, xu: 160, val: flgCount },
+  { id: 'fall', e: '🌐', n: 'Sưu tầm đủ quốc kỳ', d: 'Nhận {n} quốc kỳ', goal: FLAGS.length, xp: 1500, xu: 600, val: flgCount },
+  { id: 'l7', e: '📅', n: 'Chuỗi đăng nhập {n} ngày', d: 'Đăng nhập liên tiếp {n} ngày', goal: 7, xp: 150, xu: 60, val: () => streakOf(G().ld).best },
+  { id: 'l30', e: '🗓️', n: 'Chuỗi đăng nhập {n} ngày', d: 'Đăng nhập liên tiếp {n} ngày', goal: 30, xp: 500, xu: 200, val: () => streakOf(G().ld).best },
+  { id: 'r3', e: '🔥', n: 'Chuỗi đơn hàng {n} ngày', d: 'Hoàn thành đơn {n} ngày liên tiếp', goal: 3, xp: 100, xu: 40, val: () => streakOf(G().od).best },
+  { id: 'r7', e: '☄️', n: 'Chuỗi đơn hàng {n} ngày', d: 'Hoàn thành đơn {n} ngày liên tiếp', goal: 7, xp: 300, xu: 120, val: () => streakOf(G().od).best },
+  { id: 'menu', e: '🍽️', n: 'Nếm thử cả thực đơn', d: 'Đặt đủ {n} món khác nhau', goal: MENU.length, xp: 200, xu: 80, val: dishesTried },
+  { id: 'lv10', e: '⭐', n: 'Đạt cấp {n}', d: 'Lên cấp {n}', goal: 10, xp: 0, xu: 200, val: () => levelInfo().lv },
+  { id: 'google', e: '🔗', n: 'Liên kết tài khoản Google', d: 'Đăng nhập bằng Google', goal: 1, xp: 50, xu: 20, val: () => (S.user ? 1 : 0) }
+];
+function checkAch(ev, ts = now()) {
+  for (let pass = 0; pass < 4; pass++) {
+    let any = false;
+    ACHS.forEach((a) => {
+      if (!hasLog('a:' + a.id) && a.val() >= a.goal && addLog('a:' + a.id, a.xp, a.xu, ts, ev)) { any = true; ev.push({ k: 'ach', id: a.id }); }
+    });
+    if (!any) break;
+  }
+}
+
+/* ---- Thưởng khi đơn giao thành công ---- */
+function pickShipper() {
+  const own = new Set(G().shp.map((r) => emojiKey(r[0])));
+  const free = SHIPPERS.filter((s) => !own.has(s.k));
+  if (!free.length) return null;
+  const buf = new Uint32Array(1);
+  try { crypto.getRandomValues(buf); } catch (e) { buf[0] = Math.floor(Math.random() * 4294967295); }
+  return free[buf[0] % free.length];
+}
+function rewardOrder(o, ev) {
+  if (o.rw) return;
+  o.rw = 1;
+  const g = G(), ts = o.created + o.t3;
+  const qty = Math.min(10, o.items.reduce((a, it) => a + (it.qty || 0), 0));
+  const xp = XP_ORDER + XP_DISH * qty, xu = XU_ORDER + XU_DISH * qty;
+  const from = curShipper();
+  const pick = pickShipper();
+  if (pick) {
+    g.shp.push([pick.e, ts, o.code]);
+    o.se = pick.e;
+    ev.push({ k: 'shp', from, to: pick.e, code: o.code, xp, xu });
+    if (g.shp.length >= SHIPPERS.length) ev.push({ k: 'shpAll' });
+  } else ev.push({ k: 'shpFull', xp, xu });
+  addLog('o:' + o.code, xp, xu, ts, ev);
+  addDay('o', dayKey(ts), ts, ev);
+  const n = ordersDone();
+  FLAGS.forEach((f) => {
+    if (f.m <= n && !g.flg.some((r) => r[0] === f.c)) { g.flg.push([f.c, ts, o.code, f.m]); ev.push({ k: 'flag', c: f.c }); }
+  });
+  checkAch(ev, ts);
+}
+
+/* Kiểm tra đơn vừa giao (gọi mỗi giây từ checkOrders) */
+function gCheckOrders() {
+  const quiet = !!S.gNew;
+  if (quiet) { delete S.gNew; G().seen.legacy = 1; }
+  const due = S.orders.filter((o) => !o.rw && stageOf(o) === 3).sort((a, b) => (a.created + a.t3) - (b.created + b.t3));
+  if (!due.length) { if (quiet) save(); return false; }
+  const loud = quiet ? [] : due.slice(-3);
+  let silentShp = 0;
+  const all = [], last = {};
+  due.forEach((o) => {
+    const ev = [];
+    rewardOrder(o, ev);
+    if (loud.includes(o)) { all.push(...ev); return; }
+    ev.forEach((e) => {
+      if (e.k === 'shp') silentShp++;
+      else if (e.k === 'flag' || e.k === 'level') last[e.k] = e;
+      else if (e.k === 'streak') last['s' + e.kind] = e;
+      else all.push(e);
+    });
+  });
+  /* Nhiều đơn giao cùng lúc: chỉ chúc mừng quốc kỳ / cấp / mốc chuỗi mới nhất (không lặp hàng loạt) */
+  if (!quiet) {
+    Object.values(last).forEach((e) => {
+      const dup = all.some((x) => x.k === e.k && (e.k === 'flag' || (e.k === 'level' ? x.lv >= e.lv : x.kind === e.kind && x.n >= e.n)));
+      if (!dup) all.push(e);
+    });
+  }
+  gFlush(all);
+  if (silentShp) setTimeout(() => toast(t('Đã nhận {n} Shipper từ các đơn trước', { n: silentShp })), 2800);
+  return true;
+}
+
+/* Điểm danh mỗi ngày (mở trang) */
+let gDay = '';
+function gDaily() {
+  const d = dayKey();
+  if (d === gDay) return;
+  gDay = d;
+  const ev = [];
+  addDay('l', d, now(), ev);
+  checkAch(ev);
+  gFlush(ev);
+}
+function gMark(what) {
+  if (what === 'col') { const m = msDay(); if (!m.c) { m.c = 1; save(); } }
+}
+function claimMission(id) {
+  const m = MISSIONS.find((x) => x.id === id);
+  if (!m || m.val() < m.goal) return;
+  const ev = [];
+  if (!addLog(misId(m), m.xp, m.xu, now(), ev)) return;
+  checkAch(ev);
+  toast(t('Nhận thưởng: +{x} XP · +{c} Xu', { x: m.xp, c: m.xu }));
+  gFlush(ev, true);
+}
+
+/* ---- Hiển thị sự kiện: hiệu ứng chúc mừng & thông báo ---- */
+const CEL = [];
+let celOn = false;
+function gFlush(ev, noToast) {
+  save();
+  if (!ev.length) { gRefresh(); return; }
+  ev.forEach((e) => {
+    if (e.k === 'streakUp') {
+      if (!ev.some((x) => x.k === 'streak' && x.kind === e.kind)) setTimeout(() => toast(t(e.kind === 'l' ? 'Chuỗi đăng nhập {n} ngày 🔥' : 'Chuỗi đơn hàng {n} ngày 🔥', { n: e.n })), 400);
+    } else if (e.k === 'ach') {
+      const a = ACHS.find((x) => x.id === e.id);
+      if (a && !noToast) setTimeout(() => toast(`${a.e} ${t('Thành tích mới: {n}', { n: t(a.n, { n: a.goal }) })}`), 1200);
+    } else if (e.k === 'shpFull') {
+      if (G().seen.all) setTimeout(() => toast(t('Bộ sưu tập Shipper đã hoàn thành – không cấp lại Shipper cũ')), 600);
+      else CEL.push({ k: 'shpAll' });
+    } else if (e.k === 'shpAll') CEL.push(e);
+    else if (['shp', 'flag', 'level', 'streak'].includes(e.k)) CEL.push(e);
+  });
+  gRefresh();
+  celNext();
+}
+function celHtml(e) {
+  const btnClose = `<button class="btn btn-red" data-act="cel-next">${t('Tuyệt vời!')}</button>`;
+  const rw = (xp, xu) => `<div class="cel-rw">${xp ? `<span>+${numFmt(xp)} XP</span>` : ''}${xu ? `<span>🪙 +${numFmt(xu)} ${t('Xu')}</span>` : ''}</div>`;
+  if (e.k === 'shp') {
+    const s = shpOf(e.to), f = e.from ? shpOf(e.from) : null;
+    return `<div class="cel-k">🎉 ${t('Mở khóa Shipper mới!')}</div>
+      <div class="cel-swap">${f ? `<span class="cel-old emj">${f.e}</span><span class="cel-arr">${ic('right')}</span>` : ''}<span class="cel-new emj">${s.e}</span></div>
+      <div class="cel-n">${esc(shpName(s))}</div>
+      <div class="cel-s">${esc(grpName(s.g))} • ${t('Mã đơn #{c}', { c: esc(e.code) })}</div>
+      ${rw(e.xp, e.xu)}
+      <div class="cel-acts">${btnClose}<button class="btn btn-ghost" data-act="cel-go" data-v="#/shippers">${t('Xem bộ sưu tập')}</button></div>`;
+  }
+  if (e.k === 'shpAll') {
+    return `<div class="cel-k">👑 ${t('Hoàn thành bộ sưu tập!')}</div>
+      <div class="cel-big emj">🏆</div>
+      <div class="cel-s">${t('Bạn đã sở hữu toàn bộ {n} Shipper. Từ nay không cấp lại Shipper cũ.', { n: SHIPPERS.length })}</div>
+      <div class="cel-acts">${btnClose}</div>`;
+  }
+  if (e.k === 'flag') {
+    const f = FLAG_BY.get(e.c);
+    return `<div class="cel-k">🏁 ${t('Quốc kỳ mới!')}</div>
+      <div class="cel-big emj flag">${f.f}</div>
+      <div class="cel-n">${esc(nx(f.n))}</div>
+      <div class="cel-s">${t('Món quốc gia')}: ${f.de} ${esc(nx(f.dn))} • ${t('Mốc {n} đơn', { n: f.m })}</div>
+      <div class="cel-acts">${btnClose}<button class="btn btn-ghost" data-act="cel-go" data-v="#/flags">${t('Xem quốc kỳ')}</button></div>`;
+  }
+  if (e.k === 'level') {
+    const nt = titleAt(e.lv);
+    return `<div class="cel-k">⬆️ ${t('Lên cấp!')}</div>
+      <div class="cel-lv"><span>${t('Cấp')}</span><b>${e.lv}</b></div>
+      <div class="cel-n">${esc(titleOf(e.lv))}</div>
+      ${nt ? `<div class="cel-s">🎖️ ${t('Danh hiệu mới')}</div>` : ''}
+      ${rw(0, e.xu)}
+      <div class="cel-acts">${btnClose}<button class="btn btn-ghost" data-act="cel-go" data-v="#/level">${t('Xem cấp độ')}</button></div>`;
+  }
+  if (e.k === 'streak') {
+    return `<div class="cel-k">${t(e.kind === 'l' ? 'Chuỗi đăng nhập' : 'Chuỗi đơn hàng')}</div>
+      <div class="cel-big"><span class="fire">🔥</span></div>
+      <div class="cel-n">${t('{n} ngày liên tiếp!', { n: e.n })}</div>
+      ${rw(e.xp, e.xu)}
+      <div class="cel-acts">${btnClose}<button class="btn btn-ghost" data-act="cel-go" data-v="#/streak">${t('Xem chuỗi ngày')}</button></div>`;
+  }
+  return '';
+}
+function celNext() {
+  if (celOn) return;
+  if ($('#modal-root .mo:not(.out)')) { setTimeout(celNext, 800); return; }
+  const e = CEL.shift();
+  if (!e) return;
+  const html = celHtml(e);
+  if (!html) { celNext(); return; }
+  if (e.k === 'shpAll') { G().seen.all = 1; save(); }
+  celOn = true;
+  modal(`<div class="cel cel-${e.k}">${html}</div>`, 'cel-mo', () => { celOn = false; setTimeout(celNext, 260); });
+  if (e.k !== 'level') confetti();
+}
+
+/* Cập nhật các khối đang hiển thị (không vẽ lại cả trang) */
+function gRefresh() {
+  const r = curRoute || '';
+  if (['#/', '#/account', '#/shippers', '#/flags', '#/level', '#/streak', '#/missions'].includes(r)) {
+    const y = window.scrollY;
+    if (r === '#/' || r === '#/account') { const box = $('#gSum'); if (box) box.outerHTML = gSumHtml(r === '#/account'); }
+    else { render(true); window.scrollTo(0, y); }
+  }
+  navKey = '';
+  renderNav(r);
+}
+
+/* ---------- Giao diện trò chơi: hồ sơ, bộ sưu tập Shipper, quốc kỳ, cấp độ, chuỗi ngày, nhiệm vụ ---------- */
+Object.assign(UI, { shpTab: 'all', shpOwn: 'all', shpG: 'all', shpQ: '', flgTab: 'all', flgOwn: 'all', flgQ: '', stTab: 'l', stMon: 0 });
+const pctOf = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+const bar = (p, cls = '') => `<span class="pbar ${cls}"><i style="width:${clamp(p, 0, 100)}%"></i></span>`;
+
+/* Khối tóm tắt trên Trang chủ & hồ sơ trong Tài khoản */
+function gSumHtml(full) {
+  const lv = levelInfo(), ls = streakOf(G().ld), os = streakOf(G().od);
+  const se = curShipper(), s = se ? shpOf(se) : null, f = curFlag();
+  const ready = misReady();
+  const menu = full ? `<div class="gs-menu">
+      ${[['#/shippers', '🧺', t('Bộ sưu tập Shipper'), `${shpCount()}/${SHIPPERS.length}`],
+         ['#/flags', '🏁', t('Bộ sưu tập quốc kỳ'), `${pctOf(flgCount(), FLAGS.length)}%`],
+         ['#/level', '⭐', t('Cấp độ'), t('Cấp {n}', { n: lv.lv })],
+         ['#/streak', '🔥', t('Chuỗi ngày'), t('{n} ngày', { n: ls.cur })],
+         ['#/missions', '🎯', t('Nhiệm vụ & thành tích'), ready ? `<span class="badge">${ready}</span>` : '']]
+        .map(([h, e, n, v]) => `<button class="gs-row" data-go="${h}"><span class="gs-re">${e}</span><span class="gs-rn">${n}</span><span class="gs-rv">${v}</span>${ic('right')}</button>`).join('')}
+    </div>` : '';
+  return `<section class="gsum stg${full ? ' full' : ''}" id="gSum" style="--d:30ms">
+    ${full ? `<h2 class="gs-h">${t('Hồ sơ tài khoản')}</h2>` : ''}
+    <button class="gs-top" data-go="#/level">
+      <span class="gs-av emj${se ? '' : ' none'}">${se || '🛵'}</span>
+      <span class="gs-who">
+        <span class="gs-lv"><b>${t('Cấp {n}', { n: lv.lv })}</b> · ${esc(titleOf(lv.lv))}</span>
+        ${bar(lv.pct)}
+        <span class="gs-xp">${numFmt(lv.cur)} / ${numFmt(lv.need)} XP · ${t('Tổng {n} XP', { n: numFmt(lv.total) })}</span>
+      </span>
+    </button>
+    ${full ? `<div class="gs-cur">${s ? `${t('Shipper hiện tại')}: <b>${esc(shpName(s))}</b>` : t('Hoàn thành đơn đầu tiên để nhận Shipper')}</div>` : ''}
+    <div class="gs-chips">
+      <button class="gs-c" data-go="#/level"><b>🪙 ${numFmt(xuTotal())}</b><span>${t('Xu')}</span></button>
+      <button class="gs-c" data-go="#/streak"><b><span class="fire${ls.cur ? '' : ' off'}">🔥</span>${ls.cur}<small>/${os.cur}</small></b><span>${t('Chuỗi ngày')}</span></button>
+      <button class="gs-c" data-go="#/shippers"><b class="emj">${se || '❔'}</b><span>${t('Shipper')}</span></button>
+      <button class="gs-c" data-go="#/flags"><b class="emj">${f ? f.f : '🏳️'}</b><span>${t('Quốc kỳ')}</span></button>
+    </div>
+    ${!full && ready ? `<button class="gs-mis" data-go="#/missions">🎯 ${t('{n} nhiệm vụ đã xong – nhận thưởng', { n: ready })} ${ic('right')}</button>` : ''}
+    ${menu}
+  </section>`;
+}
+
+/* Tìm kiếm: gõ có dấu thì khớp đúng dấu ("phở" ≠ "phô"), gõ không dấu thì khớp mọi dấu */
+function qMatch(q, list) {
+  const raw = String(q || '').normalize('NFC').toLowerCase().trim();
+  if (!raw) return true;
+  const plain = norm(raw), strict = raw !== plain;
+  return list.some((x) => (strict ? String(x).normalize('NFC').toLowerCase().includes(raw) : norm(x).includes(plain)));
+}
+
+/* ---- Bộ sưu tập Shipper ---- */
+function shpOwnedMap() { const m = new Map(); G().shp.forEach((r) => m.set(emojiKey(r[0]), r)); return m; }
+function shpList() {
+  const own = shpOwnedMap(), q = UI.shpQ.trim();
+  return SHIPPERS.filter((s) => (UI.shpG === 'all' || s.g === UI.shpG)
+    && (UI.shpOwn === 'all' || (UI.shpOwn === 'own') === own.has(s.k))
+    && (qMatch(q, s.n) || (!!q && emojiKey(q) === s.k)));
+}
+function shpGridHtml() {
+  const own = shpOwnedMap(), list = shpList(), cur = emojiKey(curShipper());
+  if (!list.length) return `<div class="empty-mini">${t('Không tìm thấy Shipper phù hợp')}</div>`;
+  return `<div class="shp-grid">${list.map((s, i) => {
+    const o = own.get(s.k);
+    return `<button class="shp${o ? ' own' : ''}${s.k === cur ? ' cur' : ''}" data-act="shp-open" data-v="${esc(s.k)}" style="--d:${Math.min(i, 24) * 18}ms" aria-label="${esc(shpName(s))}">
+      <span class="shp-e emj">${s.e}</span><span class="shp-n">${esc(nx(s.n))}</span>${o ? '' : `<span class="shp-lock">${ic('lock')}</span>`}
+    </button>`;
+  }).join('')}</div>`;
+}
+function vShippers() {
+  const own = shpOwnedMap(), n = own.size, tot = SHIPPERS.length;
+  const se = curShipper(), s = se ? shpOf(se) : null;
+  const gChips = [['all', '✨', t('Tất cả'), n, tot]].concat(SHP_GROUPS.map((g) => {
+    const all = SHIPPERS.filter((x) => x.g === g[0]);
+    return [g[0], g[1], t(g[2]), all.filter((x) => own.has(x.k)).length, all.length];
+  }));
+  const hist = G().shp.slice().reverse();
+  return `${topbar(t('Bộ sưu tập Shipper'))}
+  <div class="${pageCls()}">
+    <section class="gx-hero">
+      <div class="gx-big emj${s ? '' : ' none'}">${s ? s.e : '🛵'}</div>
+      <div class="gx-info">
+        <div class="gx-k">${t('Shipper hiện tại')}</div>
+        <div class="gx-n">${s ? esc(shpName(s)) : t('Chưa có Shipper')}</div>
+        ${bar(pctOf(n, tot))}
+        <div class="gx-st"><span>✅ ${t('Đã sở hữu')}: <b>${n}</b></span><span>🔒 ${t('Chưa sở hữu')}: <b>${tot - n}</b></span><span>${pctOf(n, tot)}%</span></div>
+      </div>
+    </section>
+    <div class="seg" role="tablist">
+      <button class="seg-b ${UI.shpTab === 'all' ? 'on' : ''}" data-act="shp-tab" data-v="all">${t('Bộ sưu tập')}</button>
+      <button class="seg-b ${UI.shpTab === 'hist' ? 'on' : ''}" data-act="shp-tab" data-v="hist">${t('Lịch sử')} <span class="n">${hist.length}</span></button>
+    </div>
+    ${UI.shpTab === 'hist' ? (hist.length ? `<div class="hist">${hist.map((r, i) => {
+      const x = shpOf(r[0]), prev = G().shp[G().shp.length - 2 - i];
+      return `<div class="hrow"><span class="h-sw emj">${prev ? `<span class="h-old">${prev[0]}</span>${ic('right')}` : ''}<b>${x.e}</b></span>
+        <span class="h-b"><b>${esc(shpName(x))}</b><small>${dateTime(r[1])} • ${r[2] ? `<a data-go="#/order/${esc(r[2])}">#${esc(r[2])}</a>` : ''}</small></span></div>`;
+    }).join('')}</div>` : emptyBox('🛵', t('Chưa có Shipper nào'), t('Hoàn thành đơn hàng để mở khóa Shipper ngẫu nhiên.')))
+    : `<form class="search search-pg gx-search" id="shpForm" role="search" autocomplete="off">
+        <span class="search-ic">${ic('search')}</span>
+        <input id="shpQ" type="search" placeholder="${esc(t('Tìm Shipper…'))}" value="${esc(UI.shpQ)}" aria-label="${esc(t('Tìm Shipper…'))}">
+      </form>
+      <div class="chips-row">${[['all', t('Tất cả')], ['own', t('Đã sở hữu')], ['lock', t('Chưa sở hữu')]].map(([k, l]) => `<button class="chip ${UI.shpOwn === k ? 'on' : ''}" data-act="shp-own" data-v="${k}">${l}</button>`).join('')}</div>
+      <div class="chips-row">${gChips.map(([k, e, l, a, b]) => `<button class="chip ${UI.shpG === k ? 'on' : ''}" data-act="shp-g" data-v="${k}">${e} ${l} <small>${a}/${b}</small></button>`).join('')}</div>
+      <div id="shpGrid">${shpGridHtml()}</div>`}
+  </div>${footer()}`;
+}
+function openShipper(k) {
+  const s = SHP_BY.get(k);
+  if (!s) return;
+  const r = shpOwnedMap().get(k);
+  modal(`<button class="m-x" data-act="close-modal" aria-label="${esc(t('Đóng'))}">${ic('x')}</button>
+    <div class="det ${r ? '' : 'lock'}"><div class="det-e emj">${s.e}</div>
+      <div class="det-n">${esc(shpName(s))}</div><div class="det-g">${esc(grpName(s.g))}</div>
+      ${r ? `<div class="det-i">🔓 ${t('Mở khóa lúc {t}', { t: dateTime(r[1]) })}</div>${r[2] ? `<div class="det-i">🧾 ${t('Đơn mở khóa')}: <a data-act="cel-go" data-v="#/order/${esc(r[2])}">#${esc(r[2])}</a></div>` : ''}${emojiKey(curShipper()) === k ? `<div class="det-tag">⭐ ${t('Shipper hiện tại')}</div>` : ''}`
+        : `<div class="det-i">🔒 ${t('Chưa mở khóa – hoàn thành đơn hàng để nhận Shipper ngẫu nhiên.')}</div>`}
+    </div>`);
+}
+
+/* ---- Bộ sưu tập quốc kỳ ---- */
+function flgOwnedMap() { const m = new Map(); G().flg.forEach((r) => m.set(r[0], r)); return m; }
+function flgList() {
+  const own = flgOwnedMap(), q = UI.flgQ.trim();
+  return FLAGS.filter((f) => (UI.flgOwn === 'all' || (UI.flgOwn === 'own') === own.has(f.c))
+    && (qMatch(q, f.n.concat(f.dn)) || f.c.toLowerCase() === q.toLowerCase() || (!!q && q === f.f)));
+}
+function flgGridHtml() {
+  const own = flgOwnedMap(), list = flgList(), n = ordersDone();
+  if (!list.length) return `<div class="empty-mini">${t('Không tìm thấy quốc kỳ phù hợp')}</div>`;
+  return `<div class="flg-grid">${list.map((f, i) => {
+    const o = own.get(f.c);
+    return `<button class="flg${o ? ' own' : ''}" data-act="flg-open" data-v="${f.c}" style="--d:${Math.min(i, 20) * 22}ms">
+      <span class="flg-f emj">${f.f}</span>
+      <span class="flg-b"><b>${esc(nx(f.n))}</b><small>${f.de} ${esc(nx(f.dn))}</small>
+      <small class="flg-m">${o ? `🔓 ${dateTime(o[1])}` : `🔒 ${t('Mốc {n} đơn', { n: f.m })} · ${t('còn {n}', { n: Math.max(0, f.m - n) })}`}</small></span>
+    </button>`;
+  }).join('')}</div>`;
+}
+function vFlags() {
+  const own = flgOwnedMap(), n = own.size, tot = FLAGS.length, done = ordersDone();
+  const next = FLAGS.find((f) => !own.has(f.c)), cf = curFlag();
+  const hist = G().flg.slice().reverse();
+  return `${topbar(t('Bộ sưu tập quốc kỳ'))}
+  <div class="${pageCls()}">
+    <section class="gx-hero">
+      <div class="gx-ring" style="--p:${pctOf(n, tot)}"><span>${pctOf(n, tot)}%</span></div>
+      <div class="gx-info">
+        <div class="gx-k">${t('Hoàn thành bộ sưu tập')}</div>
+        <div class="gx-n">${n} / ${tot} ${t('quốc kỳ')}</div>
+        <div class="gx-st"><span>${t('Quốc kỳ hiện tại')}: <b class="emj">${cf ? cf.f : '—'}</b></span><span>🧾 ${t('Đã giao {n} đơn', { n: done })}</span></div>
+        ${next ? `<div class="gx-next"><span class="emj gray">${next.f}</span> ${t('Còn {n} đơn nữa để mở khóa quốc kỳ tiếp theo', { n: Math.max(0, next.m - done) })}</div>` : `<div class="gx-next">🌐 ${t('Đã sưu tầm đủ quốc kỳ!')}</div>`}
+      </div>
+    </section>
+    <div class="seg" role="tablist">
+      <button class="seg-b ${UI.flgTab === 'all' ? 'on' : ''}" data-act="flg-tab" data-v="all">${t('Bộ sưu tập')}</button>
+      <button class="seg-b ${UI.flgTab === 'hist' ? 'on' : ''}" data-act="flg-tab" data-v="hist">${t('Lịch sử')} <span class="n">${hist.length}</span></button>
+    </div>
+    ${UI.flgTab === 'hist' ? (hist.length ? `<div class="hist">${hist.map((r) => { const f = FLAG_BY.get(r[0]); return `<div class="hrow"><span class="h-sw emj"><b>${f.f}</b></span>
+        <span class="h-b"><b>${esc(nx(f.n))}</b><small>${dateTime(r[1])} • ${t('Mốc {n} đơn', { n: f.m })}${r[2] ? ` • <a data-go="#/order/${esc(r[2])}">#${esc(r[2])}</a>` : ''}</small></span></div>`; }).join('')}</div>`
+      : emptyBox('🏁', t('Chưa có quốc kỳ nào'), t('Hoàn thành đơn hàng đầu tiên để nhận quốc kỳ Việt Nam.')))
+    : `<form class="search search-pg gx-search" id="flgForm" role="search" autocomplete="off">
+        <span class="search-ic">${ic('search')}</span>
+        <input id="flgQ" type="search" placeholder="${esc(t('Tìm quốc gia, món ăn…'))}" value="${esc(UI.flgQ)}" aria-label="${esc(t('Tìm quốc gia, món ăn…'))}">
+      </form>
+      <div class="chips-row">${[['all', t('Tất cả')], ['own', t('Đã mở khóa')], ['lock', t('Chưa mở khóa')]].map(([k, l]) => `<button class="chip ${UI.flgOwn === k ? 'on' : ''}" data-act="flg-own" data-v="${k}">${l}</button>`).join('')}</div>
+      <div id="flgGrid">${flgGridHtml()}</div>`}
+  </div>${footer()}`;
+}
+function openFlag(c) {
+  const f = FLAG_BY.get(c);
+  if (!f) return;
+  const r = flgOwnedMap().get(c), done = ordersDone();
+  modal(`<button class="m-x" data-act="close-modal" aria-label="${esc(t('Đóng'))}">${ic('x')}</button>
+    <div class="det ${r ? '' : 'lock'}"><div class="det-e emj">${f.f}</div>
+      <div class="det-n">${esc(nx(f.n))}</div><div class="det-g">${t('Món quốc gia')}: ${f.de} ${esc(nx(f.dn))}</div>
+      ${r ? `<div class="det-i">🔓 ${t('Mở khóa lúc {t}', { t: dateTime(r[1]) })}</div><div class="det-i">🎯 ${t('Mốc {n} đơn', { n: f.m })}${r[2] ? ` • <a data-act="cel-go" data-v="#/order/${esc(r[2])}">#${esc(r[2])}</a>` : ''}</div>`
+        : `<div class="det-i">🔒 ${t('Mốc {n} đơn', { n: f.m })} · ${t('Còn {n} đơn nữa để mở khóa', { n: Math.max(0, f.m - done) })}</div>${bar(pctOf(Math.min(done, f.m), f.m))}`}
+    </div>`);
+}
+
+/* ---- Cấp độ ---- */
+function logLabel(r) {
+  const [id] = r, p = id.split(':');
+  if (p[0] === 'o') return `🛵 ${t('Đơn #{c}', { c: esc(p.slice(1).join(':')) })}`;
+  if (p[0] === 'm') { const m = MISSIONS.find((x) => x.id === p[2]); return `${m ? m.e : '🎯'} ${t('Nhiệm vụ')}: ${m ? t(m.n, { n: m.goal }) : ''}`; }
+  if (p[0] === 'a') { const a = ACHS.find((x) => x.id === p[1]); return `${a ? a.e : '🏅'} ${t('Thành tích')}: ${a ? t(a.n, { n: a.goal }) : ''}`; }
+  if (p[0] === 's') return `🔥 ${t(p[1] === 'l' ? 'Chuỗi đăng nhập {n} ngày' : 'Chuỗi đơn hàng {n} ngày', { n: p[3] })}`;
+  if (p[0] === 'l') return `⬆️ ${t('Lên cấp {n}', { n: p[1] })}`;
+  return esc(id);
+}
+function vLevel() {
+  const lv = levelInfo(), nt = TITLES.find((r) => r[0] > lv.lv);
+  const ups = G().log.filter((r) => r[0].startsWith('l:')).slice().reverse();
+  const recent = G().log.slice(-30).reverse();
+  return `${topbar(t('Cấp độ'))}
+  <div class="${pageCls()}">
+    <section class="lv-card">
+      <div class="lv-badge"><span>${t('Cấp')}</span><b>${lv.lv}</b></div>
+      <div class="lv-t">${esc(titleOf(lv.lv))}</div>
+      ${bar(lv.pct, 'big')}
+      <div class="lv-x"><span>${numFmt(lv.cur)} / ${numFmt(lv.need)} XP</span><span>${t('Tổng {n} XP', { n: numFmt(lv.total) })}</span></div>
+      <div class="lv-need">${t('Cần thêm {x} XP để lên cấp {n}', { x: numFmt(lv.need - lv.cur), n: lv.lv + 1 })}</div>
+      <div class="lv-stats"><div><b>🪙 ${numFmt(xuTotal())}</b><span>${t('Xu')}</span></div><div><b>${numFmt(lv.total)}</b><span>XP</span></div><div><b>${ordersDone()}</b><span>${t('Đơn đã giao')}</span></div></div>
+    </section>
+    <section class="sec"><h2 class="gx-h">🎁 ${t('Phần thưởng cấp tiếp theo')}</h2>
+      <div class="rw-card"><span class="rw-lv">${t('Cấp {n}', { n: lv.lv + 1 })}</span><span class="rw-it">🪙 +${numFmt(lvReward(lv.lv + 1))} ${t('Xu')}</span>${titleAt(lv.lv + 1) ? `<span class="rw-it">🎖️ ${esc(nx(titleAt(lv.lv + 1).slice(1)))}</span>` : ''}</div>
+      ${nt ? `<p class="muted gx-p">${t('Danh hiệu kế tiếp: {n} (cấp {l})', { n: esc(nx(nt.slice(1))), l: nt[0] })}</p>` : ''}
+    </section>
+    <section class="sec"><h2 class="gx-h">⚡ ${t('Cách nhận XP')}</h2>
+      <div class="how">
+        <div><b>🛵 ${t('Hoàn thành đơn hàng')}</b><span>+${XP_ORDER} XP + ${XP_DISH} XP/${t('món')} · 🪙 +${XU_ORDER}</span></div>
+        <div><b>🎯 ${t('Hoàn thành nhiệm vụ')}</b><span>+10 – 60 XP</span></div>
+        <div><b>🏅 ${t('Đạt thành tích')}</b><span>+50 – 2.000 XP</span></div>
+        <div><b>🔥 ${t('Giữ chuỗi ngày')}</b><span>+30 – 1.000 XP</span></div>
+      </div>
+    </section>
+    <section class="sec"><h2 class="gx-h">🎖️ ${t('Danh hiệu')}</h2>
+      <div class="titles">${TITLES.map((r) => `<div class="ttl${r[0] <= lv.lv ? ' on' : ''}"><span>${t('Cấp {n}', { n: r[0] })}</span><b>${esc(nx(r.slice(1)))}</b>${r[0] <= lv.lv ? ic('check') : ''}</div>`).join('')}</div>
+    </section>
+    <section class="sec"><h2 class="gx-h">📈 ${t('Lịch sử lên cấp')}</h2>
+      ${ups.length ? `<div class="hist">${ups.map((r) => `<div class="hrow"><span class="h-sw"><b class="lvb">${r[0].slice(2)}</b></span><span class="h-b"><b>${t('Lên cấp {n}', { n: r[0].slice(2) })} · ${esc(titleOf(Number(r[0].slice(2))))}</b><small>${dateTime(r[3])} • 🪙 +${numFmt(r[2])} ${t('Xu')}</small></span></div>`).join('')}</div>`
+        : `<div class="empty-mini">${t('Chưa lên cấp lần nào – hoàn thành đơn hàng để nhận XP nhé!')}</div>`}
+    </section>
+    <section class="sec"><h2 class="gx-h">🧾 ${t('Lịch sử XP & Xu')}</h2>
+      ${recent.length ? `<div class="xlog">${recent.map((r) => `<div class="xl"><span>${logLabel(r)}</span><span class="xl-v">${r[1] ? `+${numFmt(r[1])} XP` : ''}${r[1] && r[2] ? ' · ' : ''}${r[2] ? `+${numFmt(r[2])} ${t('Xu')}` : ''}</span><small>${dateTime(r[3])}</small></div>`).join('')}</div>`
+        : `<div class="empty-mini">${t('Chưa có hoạt động nào')}</div>`}
+    </section>
+  </div>${footer()}`;
+}
+
+/* ---- Chuỗi ngày ---- */
+function calHtml(days, off) {
+  const set = new Set(days), today = dayKey();
+  const base = new Date(); base.setDate(1); base.setMonth(base.getMonth() + off);
+  const y = base.getFullYear(), m = base.getMonth();
+  let title = `${m + 1}/${y}`, wd = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  try {
+    title = new Intl.DateTimeFormat(loc(), { month: 'long', year: 'numeric' }).format(base);
+    const f = new Intl.DateTimeFormat(loc(), { weekday: 'narrow' });
+    wd = [...Array(7)].map((_, i) => f.format(new Date(2024, 0, 1 + i)));
+  } catch (e) { /* dùng mặc định */ }
+  const first = (new Date(y, m, 1).getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate();
+  let cells = '';
+  for (let i = 0; i < first; i++) cells += '<span class="cd e"></span>';
+  let cnt = 0;
+  for (let d = 1; d <= nd; d++) {
+    const k = dayKey(new Date(y, m, d, 12).getTime()), on = set.has(k);
+    if (on) cnt++;
+    cells += `<span class="cd${on ? ' on' : ''}${k === today ? ' today' : ''}${k > today ? ' fut' : ''}" title="${k}">${on ? '<i>🔥</i>' : ''}<b>${d}</b></span>`;
+  }
+  return `<div class="cal">
+    <div class="cal-h"><button class="cal-nav" data-act="st-mon" data-v="-1" aria-label="${esc(t('Tháng trước'))}">${ic('back')}</button>
+      <b>${esc(title)}</b>
+      <button class="cal-nav" data-act="st-mon" data-v="1" ${off >= 0 ? 'disabled' : ''} aria-label="${esc(t('Tháng sau'))}">${ic('right')}</button></div>
+    <div class="cal-w">${wd.map((w) => `<span>${esc(w)}</span>`).join('')}</div>
+    <div class="cal-g">${cells}</div>
+    <div class="cal-f"><span><i class="lg on"></i> ${t('Đã hoàn thành')}</span><span><i class="lg"></i> ${t('Chưa hoàn thành')}</span><span>${t('{n} ngày trong tháng', { n: cnt })}</span></div>
+  </div>`;
+}
+function vStreak() {
+  const k = UI.stTab, days = k === 'l' ? G().ld : G().od, s = streakOf(days);
+  const lbl = k === 'l' ? 'Chuỗi đăng nhập' : 'Chuỗi đơn hàng';
+  return `${topbar(t('Chuỗi ngày'))}
+  <div class="${pageCls()}">
+    <div class="seg" role="tablist">
+      <button class="seg-b ${k === 'l' ? 'on' : ''}" data-act="st-tab" data-v="l">📅 ${t('Chuỗi đăng nhập')}</button>
+      <button class="seg-b ${k === 'o' ? 'on' : ''}" data-act="st-tab" data-v="o">🛵 ${t('Chuỗi đơn hàng')}</button>
+    </div>
+    <section class="st-hero${s.cur ? ' lit' : ''}">
+      <div class="st-fire"><span class="fire${s.cur ? '' : ' off'}">🔥</span></div>
+      <div class="st-n"><b>${s.cur}</b><span>${t('ngày liên tiếp')}</span></div>
+      <div class="st-sub">${t(lbl)} · ${t('Dài nhất: {n} ngày', { n: s.best })}</div>
+      <div class="st-today ${s.done ? 'ok' : ''}">${s.done ? `✅ ${t('Hôm nay đã hoàn thành')}` : `⏳ ${t(k === 'l' ? 'Hôm nay chưa điểm danh' : 'Hôm nay chưa có đơn giao thành công')}`}</div>
+    </section>
+    ${calHtml(days, UI.stMon)}
+    <section class="sec"><h2 class="gx-h">🎁 ${t('Phần thưởng chuỗi')}</h2>
+      <div class="srw">${STREAK_MS.map((m) => {
+        const got = s.runStart && hasLog(`s:${k}:${s.runStart}:${m}`);
+        return `<div class="sr${got ? ' got' : ''}"><span class="sr-d">🔥 ${t('{n} ngày', { n: m })}</span><span class="sr-r">+${m * 10} XP · 🪙 +${m * 5}</span><span class="sr-s">${got ? `${ic('check')} ${t('Đã nhận')}` : t('Còn {n} ngày', { n: Math.max(0, m - s.cur) })}</span></div>`;
+      }).join('')}</div>
+      <p class="muted gx-p">${t('Phần thưởng tính lại từ đầu khi chuỗi bị ngắt.')}</p>
+    </section>
+  </div>${footer()}`;
+}
+
+/* ---- Nhiệm vụ & thành tích ---- */
+function vMissions() {
+  const done = ACHS.filter((a) => hasLog('a:' + a.id)).length;
+  return `${topbar(t('Nhiệm vụ & thành tích'))}
+  <div class="${pageCls()}">
+    <section class="sec" style="margin-top:16px"><div class="sec-h"><h2 class="gx-h">🎯 ${t('Nhiệm vụ hôm nay')}</h2><span class="muted">${t('Làm mới lúc 0:00')}</span></div>
+      <div class="mis">${MISSIONS.map((m) => {
+        const v = Math.min(m.val(), m.goal), claimed = hasLog(misId(m)), ok = v >= m.goal;
+        return `<div class="mi${claimed ? ' got' : ok ? ' ready' : ''}"><span class="mi-e">${m.e}</span>
+          <span class="mi-b"><b>${t(m.n, { n: m.goal })}</b>${bar(pctOf(v, m.goal))}<small>${v}/${m.goal} · +${m.xp} XP · 🪙 +${m.xu}</small></span>
+          ${claimed ? `<span class="mi-ok">${ic('check')} ${t('Đã nhận')}</span>` : `<button class="btn btn-sm ${ok ? 'btn-red' : 'btn-soft'}" data-act="mis-claim" data-v="${m.id}" ${ok ? '' : 'disabled'}>${t('Nhận')}</button>`}</div>`;
+      }).join('')}</div>
+    </section>
+    <section class="sec"><div class="sec-h"><h2 class="gx-h">🏅 ${t('Thành tích')}</h2><span class="muted">${done}/${ACHS.length}</span></div>
+      <div class="achs">${ACHS.map((a) => {
+        const r = G().log.find((x) => x[0] === 'a:' + a.id), v = Math.min(a.val(), a.goal);
+        return `<div class="ach${r ? ' got' : ''}"><span class="ach-e">${a.e}</span>
+          <span class="ach-b"><b>${t(a.n, { n: a.goal })}</b><small>${t(a.d, { n: a.goal })}</small>
+          ${r ? `<small class="ach-d">🔓 ${dateTime(r[3])}</small>` : `${bar(pctOf(v, a.goal))}<small>${v}/${a.goal}</small>`}</span>
+          <span class="ach-r">${a.xp ? `+${numFmt(a.xp)} XP` : ''}<small>🪙 +${numFmt(a.xu)}</small></span></div>`;
+      }).join('')}</div>
+    </section>
+  </div>${footer()}`;
+}
+
+/* ---- Xóa dữ liệu (xác nhận, tự đăng xuất) ---- */
+function askWipe() {
+  alertBox(t('Xóa toàn bộ dữ liệu?'),
+    esc(t('Giỏ hàng, đơn hàng, Shipper, quốc kỳ, cấp độ, Xu và chuỗi ngày sẽ bị xóa vĩnh viễn – cả bản sao lưu trên tài khoản Google. Bạn sẽ được đăng xuất.')),
+    `<button class="btn btn-soft" data-act="close-modal">${t('Hủy')}</button><button class="btn btn-red" data-act="wipe-yes">${ic('trash')} ${t('Xóa và đăng xuất')}</button>`);
+}
+async function doWipe() {
+  if (S.user && S.user.key && scriptUrl()) {
+    if (!navigator.onLine) { alertBox(t('Cần kết nối mạng'), esc(t('Hãy bật mạng để xóa cả bản sao lưu trên tài khoản Google.'))); return; }
+    const btn = $('[data-act="wipe-yes"]'); if (btn) { btn.disabled = true; btn.textContent = t('Đang xóa…'); }
+    const r = await cloudCall({ a: 'wipe', sub: S.user.sub, key: S.user.key });
+    if (r && r.err === 'auth') { closeModal(true); S.user.key = ''; save(); setSync('relogin'); render(true); alertBox(t('Chưa xóa được'), esc(t('Phiên sao lưu đã hết hạn – hãy đăng nhập Google lại rồi xóa.'))); return; }
+    if (!r || !r.ok) { closeModal(true); alertBox(t('Chưa xóa được'), esc(t('Không kết nối được máy chủ sao lưu. Vui lòng thử lại sau.'))); return; }
+  }
+  clearTimeout(syncTimer);
+  closeModal(true);
+  const keep = { vid: S.vid, visitDone: S.visitDone, lastCount: S.lastCount };
+  try { if (hasGsi()) google.accounts.id.disableAutoSelect(); } catch (e) { /* bỏ qua */ }
+  try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '.bak'); } catch (e) { /* bỏ qua */ }
+  S = Object.assign(clone(DEF), keep);
+  S.g = newG();
+  CEL.length = 0; celOn = false; UI.q = ''; gDay = '';
+  save();
+  try { writeData('__orders.json', []); writeData('__generic.json', null); } catch (e) { /* bỏ qua */ }
+  syncSwData();
+  navKey = '';
+  gDaily();
+  goHome();
+  updateBadges();
+  setTimeout(() => toast(t('Đã xóa dữ liệu và đăng xuất')), 300);
+}
+
+/* Tìm kiếm trong bộ sưu tập: lọc ngay khi gõ, giữ con trỏ trong ô */
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'shpQ') { UI.shpQ = e.target.value; const g = $('#shpGrid'); if (g) g.innerHTML = shpGridHtml(); }
+  if (e.target.id === 'flgQ') { UI.flgQ = e.target.value; const g = $('#flgGrid'); if (g) g.innerHTML = flgGridHtml(); }
+});
+document.addEventListener('submit', (e) => {
+  if (e.target.id === 'shpForm' || e.target.id === 'flgForm') { e.preventDefault(); const i = e.target.querySelector('input'); if (i) i.blur(); }
+});
+
+/* ---------- Tự động sao lưu theo tài khoản Google (Apps Script + Google Sheets) ----------
+   Đăng nhập Google → máy chủ xác minh ID token → cấp khóa riêng cho tài khoản.
+   Mỗi khi dữ liệu đổi: tự lưu lên trang tính "TaiKhoan" (nén gzip). Mở trên máy khác: tự tải về & gộp. */
+var SYNC_KEYS = ['theme', 'font', 'fontScale', 'sort', 'cart', 'recent', 'orders', 'drafts', 'ordersTab', 'lang', 'cur', 'g'];
+var syncTimer = 0, syncBusy = false, syncAgain = false, syncState = '';
+
+const syncPayload = () => { const o = {}; SYNC_KEYS.forEach((k) => { o[k] = S[k]; }); return o; };
+function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + '.' + s.length; }
+const cloudOn = () => !!(S.user && S.user.key && scriptUrl());
+
+async function cloudCall(body) {
+  const u = scriptUrl();
+  if (!u) return null;
+  const ctl = 'AbortController' in window ? new AbortController() : null;
+  const to = setTimeout(() => ctl && ctl.abort(), 25000);
+  try {
+    const res = await fetch(u, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', cache: 'no-store', signal: ctl ? ctl.signal : undefined });
+    const txt = await res.text();
+    try { return JSON.parse(txt); } catch (e) { return /doPost/i.test(txt) ? { ok: false, err: 'nocloud' } : null; }
+  } catch (e) { return null; } finally { clearTimeout(to); }
+}
+
+/* Trạng thái hiển thị trong thẻ Tài khoản */
+function syncText() {
+  if (!S.user || !scriptUrl()) return '';
+  if (!S.user.key) return syncState === 'nocloud' ? `⚠️ ${t('Máy chủ chưa hỗ trợ sao lưu – hãy cập nhật Code.gs')}`
+    : syncState === 'aud' ? `⚠️ ${t('Client ID trong Code.gs chưa khớp với script.js')}`
+    : syncState === 'saving' ? `☁️ ${t('Đang bật sao lưu…')}` : `☁️ ${t('Đăng nhập lại để bật tự động sao lưu')}`;
+  if (syncState === 'saving') return `☁️ ${t('Đang sao lưu…')}`;
+  if (!navigator.onLine || syncState === 'off') return `☁️ ${t('Ngoại tuyến – sẽ tự sao lưu khi có mạng')}`;
+  if (syncState === 'err') return `⚠️ ${t('Chưa sao lưu được – sẽ tự thử lại')}`;
+  return S.user.at ? `☁️ ${t('Đã sao lưu lên tài khoản lúc {t}', { t: dateTime(S.user.at) })}` : `☁️ ${t('Tự động sao lưu đang bật')}`;
+}
+function setSync(st) {
+  syncState = st;
+  const el = $('#syncSt');
+  if (el) { el.textContent = syncText(); el.className = 'sync' + (/err|nocloud|aud/.test(st) ? ' warn' : ''); }
+}
+
+/* Gộp dữ liệu: không mất đơn hàng, Shipper, quốc kỳ, XP, chuỗi ngày ở cả hai phía */
+const okOrder = (o) => o && typeof o.code === 'string' && Array.isArray(o.items) && isFinite(o.created) && isFinite(o.t3);
+function applyRemote(rem, replace) {
+  if (!rem || typeof rem !== 'object') return;
+  const a = G(), b = normG(rem.g);
+  const byT = (x, y) => x[1] - y[1];
+  S.g = replace ? b : normG({
+    shp: a.shp.concat(b.shp).sort(byT), flg: a.flg.concat(b.flg).sort(byT),
+    log: a.log.concat(b.log).sort((x, y) => x[3] - y[3]), ld: a.ld.concat(b.ld), od: a.od.concat(b.od),
+    ms: (b.ms.d > a.ms.d) ? b.ms : a.ms, seen: Object.assign({}, b.seen, a.seen)
+  });
+  const ro = (Array.isArray(rem.orders) ? rem.orders : []).filter(okOrder);
+  if (replace) S.orders = ro;
+  else {
+    const map = new Map(S.orders.map((o) => [o.code, o]));
+    ro.forEach((o) => {
+      const l = map.get(o.code);
+      if (!l) { map.set(o.code, o); return; }
+      ['rw', 'notified', 'pushed'].forEach((k) => { if (o[k]) l[k] = o[k]; });
+      if (!l.se && o.se) l.se = o.se;
+      if (!l.rider && o.rider) l.rider = o.rider;
+    });
+    S.orders = [...map.values()].sort((x, y) => y.created - x.created);
+  }
+  const rr = (Array.isArray(rem.recent) ? rem.recent : []).filter((r) => r && byId(r.id) && isFinite(r.t));
+  const rec = new Map((replace ? [] : S.recent).map((r) => [r.id, r]));
+  rr.forEach((r) => { const l = rec.get(r.id); if (!l || r.t > l.t) rec.set(r.id, r); });
+  S.recent = [...rec.values()].sort((x, y) => y.t - x.t).slice(0, 40);
+  const rd = (Array.isArray(rem.drafts) ? rem.drafts : []).filter((d) => d && d.id);
+  const dm = new Map((replace ? [] : S.drafts).map((d) => [d.id, d]));
+  rd.forEach((d) => { if (!dm.has(d.id)) dm.set(d.id, d); });
+  S.drafts = [...dm.values()];
+  const rc = (Array.isArray(rem.cart) ? rem.cart : []).filter((l) => l && l.key && byId(l.id) && l.qty > 0);
+  if (replace) S.cart = rc;
+  else {
+    const cm = new Map(S.cart.map((l) => [l.key, l]));
+    rc.forEach((l) => { const x = cm.get(l.key); if (!x) cm.set(l.key, l); else x.qty = Math.max(x.qty, l.qty); });
+    S.cart = [...cm.values()];
+  }
+  if (replace) {
+    ['theme', 'font', 'sort', 'ordersTab', 'lang', 'cur'].forEach((k) => { if (typeof rem[k] === 'string') S[k] = rem[k]; });
+    if (isFinite(rem.fontScale)) S.fontScale = clamp(Number(rem.fontScale), -2, 3);
+    if (!['vi', 'en', 'ja', 'ko', 'zh', 'th'].includes(S.lang)) S.lang = 'vi';
+    if (!['', 'VND', 'USD', 'JPY', 'KRW', 'CNY', 'THB'].includes(S.cur)) S.cur = '';
+  }
+}
+function afterRemote() {
+  gDay = '';
+  save();
+  applyLang(); applyTheme(); applyFont(); applyFs();
+  updateBadges(); syncSwData();
+  navKey = '';
+  render(true);
+  gCheckOrders(); gDaily();
+}
+
+/* Đăng nhập Google xong → bật sao lưu, tải dữ liệu tài khoản về và gộp với dữ liệu trên máy */
+async function cloudLogin(idt) {
+  if (!scriptUrl() || !S.user) return;
+  if (!navigator.onLine) { setSync('off'); return; }
+  setSync('saving');
+  const r = await cloudCall({ a: 'login', idt });
+  if (!S.user) return;
+  if (!r || !r.ok) { setSync(r && (r.err === 'nocloud' || r.err === 'aud') ? r.err : 'err'); return; }
+  if (r.sub !== S.user.sub) { setSync('err'); return; }
+  S.user.key = String(r.key || '');
+  S.user.rev = Number(r.rev) || 0;
+  if (r.data) {
+    try { applyRemote(JSON.parse(r.data), false); } catch (e) { /* dữ liệu hỏng thì giữ dữ liệu máy */ }
+    afterRemote();
+    toast(t('Đã khôi phục dữ liệu từ tài khoản Google'));
+  }
+  S.user.h = '';
+  save();
+  if (curRoute === '#/account') render(true);  /* ẩn nút Google, hiện trạng thái sao lưu */
+  await cloudPush(true);
+}
+
+/* Lưu lên tài khoản (tự gọi sau mỗi thay đổi, có chờ 2,5 giây để gom) */
+async function cloudPush(force) {
+  if (!cloudOn()) return;
+  if (!navigator.onLine) { setSync('off'); return; }
+  if (syncBusy) { syncAgain = true; return; }
+  let js = JSON.stringify(syncPayload()), h = hashStr(js);
+  if (!force && h === S.user.h) { if (syncState !== 'ok') setSync('ok'); return; }
+  syncBusy = true;
+  setSync('saving');
+  try {
+    let r = await cloudCall({ a: 'save', sub: S.user.sub, key: S.user.key, base: S.user.rev || 0, data: js });
+    if (r && r.conflict && S.user) {
+      /* Máy khác vừa lưu bản mới hơn → gộp rồi lưu lại */
+      if (r.data) { try { applyRemote(JSON.parse(r.data), false); } catch (e) { /* bỏ qua */ } afterRemote(); }
+      S.user.rev = Number(r.rev) || 0;
+      js = JSON.stringify(syncPayload()); h = hashStr(js);
+      r = await cloudCall({ a: 'save', sub: S.user.sub, key: S.user.key, base: S.user.rev, data: js });
+    }
+    if (!S.user) return;
+    if (r && r.ok) { S.user.rev = Number(r.rev) || 0; S.user.h = h; S.user.at = now(); save(); setSync('ok'); }
+    else if (r && r.err === 'auth') { S.user.key = ''; save(); setSync('relogin'); if (curRoute === '#/account') render(true); }
+    else setSync(r && r.err === 'nocloud' ? 'nocloud' : 'err');
+  } finally {
+    syncBusy = false;
+    if (syncAgain) { syncAgain = false; syncSoon(); }
+  }
+}
+/* Tải bản mới hơn từ máy khác (khi mở trang / quay lại tab) */
+async function cloudPull() {
+  if (!cloudOn() || !navigator.onLine || syncBusy) return;
+  const r = await cloudCall({ a: 'load', sub: S.user.sub, key: S.user.key, rev: S.user.rev || 0 });
+  if (!S.user || syncBusy) return;
+  if (r && r.ok && r.data && Number(r.rev) > (S.user.rev || 0)) {
+    const clean = hashStr(JSON.stringify(syncPayload())) === S.user.h;
+    try { applyRemote(JSON.parse(r.data), clean); } catch (e) { return; }
+    S.user.rev = Number(r.rev);
+    S.user.h = clean ? hashStr(JSON.stringify(syncPayload())) : '';
+    afterRemote();
+    if (!clean) syncSoon();
+  } else if (r && r.err === 'auth') { S.user.key = ''; save(); setSync('relogin'); }
+}
+function syncSoon(ms = 2500) {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => cloudPush(false), ms);
+}
+/* Gọi từ save(): có thay đổi thì hẹn giờ sao lưu */
+function syncHook() {
+  try { if (S && S.user && S.user.key && !syncBusy) syncSoon(); } catch (e) { /* chưa sẵn sàng */ }
+}
+window.addEventListener('online', () => { if (cloudOn()) { cloudPull().then(() => cloudPush(false)); } });
+document.addEventListener('visibilitychange', () => {
+  if (!cloudOn()) return;
+  if (document.visibilityState === 'visible') cloudPull();
+  else if (syncTimer) { clearTimeout(syncTimer); cloudPush(false); }
+});
 
 /* ---------- Điều hướng trang ---------- */
 const app = $('#app');
@@ -2718,7 +4119,12 @@ const ROUTES = [
   [/^#\/dish\/(\d+)$/, (m) => vDish(Number(m[1]))],
   [/^#\/cart$/, () => vCart()],
   [/^#\/checkout$/, () => vCheckout()],
-  [/^#\/order\/([A-Z0-9-]{4,40})$/, (m) => vTrack(m[1])]
+  [/^#\/order\/([A-Z0-9-]{4,40})$/, (m) => vTrack(m[1])],
+  [/^#\/shippers$/, () => vShippers()],
+  [/^#\/flags$/, () => vFlags()],
+  [/^#\/level$/, () => vLevel()],
+  [/^#\/streak$/, () => vStreak()],
+  [/^#\/missions$/, () => vMissions()]
 ];
 let curRoute = null, isBack = false;
 const scrollMemo = {};
@@ -2738,6 +4144,7 @@ function render(soft = false) {
   document.body.dataset.route = (h.split('/')[1] || 'home');
   renderNav(h);
   if (h === '#/account') gMount();
+  if (h === '#/shippers' && !msDay().c) { gMark('col'); }
   const prev = curRoute;
   curRoute = h;
   /* Sau khi vẽ */
@@ -2792,6 +4199,20 @@ function drawMiniQr() {
 }
 const ACT = {
   back: () => back(),
+  'cel-next': () => closeModal(),
+  'cel-go': (v) => { closeModal(true); go(v); },
+  'shp-tab': (v) => { UI.shpTab = v; render(true); },
+  'shp-own': (v) => { UI.shpOwn = v; render(true); },
+  'shp-g': (v) => { UI.shpG = v; render(true); },
+  'shp-open': (v) => openShipper(v),
+  'flg-tab': (v) => { UI.flgTab = v; render(true); },
+  'flg-own': (v) => { UI.flgOwn = v; render(true); },
+  'flg-open': (v) => openFlag(v),
+  'st-tab': (v) => { UI.stTab = v === 'o' ? 'o' : 'l'; UI.stMon = 0; render(true); },
+  'st-mon': (v) => { UI.stMon = Math.min(0, UI.stMon + (Number(v) || 0)); render(true); },
+  'mis-claim': (v) => claimMission(v),
+  wipe: () => askWipe(),
+  'wipe-yes': () => doWipe(),
   nav: (v) => {
     if (!NAV_ROOTS.includes(v)) return;
     if ($('#modal-root .mo')) closeModal(true);
@@ -2963,11 +4384,13 @@ function checkOrders() {
     }
   });
   if (changed) { save(); updateBadges(); syncSwData(); }
+  gCheckOrders();
 }
 function pushPending() {
   activeOrders().filter((o) => !o.pushed && o.created + o.t3 - now() > 8000).forEach((o) => schedulePush(o));
 }
 function tick() {
+  gDaily();
   $$('[data-ago]').forEach((el) => { el.textContent = ago(Number(el.dataset.ago)); });
   checkOrders();
   const r = curRoute || '';
@@ -3015,10 +4438,14 @@ function init() {
     if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f);
   }
   history.replaceState({ d: 0 }, '', routeNow());
+  gCheckOrders();
+  gDaily();
   render();
   setInterval(tick, 1000);
   startVisits();
   refreshFx();
+  /* Đã đăng nhập Google: tải bản mới từ máy khác rồi sao lưu thay đổi khi ngoại tuyến */
+  setTimeout(() => { if (cloudOn()) cloudPull().then(() => cloudPush(false)); }, 1500);
   window.addEventListener('online', netChange);
   window.addEventListener('offline', netChange);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { tick(); refreshVisits(); } });
