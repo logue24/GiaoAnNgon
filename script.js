@@ -1277,16 +1277,11 @@ Object.assign(TR, {
   "Đã xóa dữ liệu và đăng xuất": ["Data deleted and signed out", "データを削除してログアウトしました", "데이터를 삭제하고 로그아웃했어요", "已删除数据并退出登录", "ลบข้อมูลและออกจากระบบแล้ว"],
 
   /* Sao lưu tự động */
-  "Máy chủ chưa hỗ trợ sao lưu – hãy cập nhật Code.gs": ["The server doesn't support backup yet – update Code.gs", "サーバーがまだバックアップに対応していません – Code.gs を更新してください", "서버가 아직 백업을 지원하지 않아요 – Code.gs를 업데이트하세요", "服务器尚不支持备份 – 请更新 Code.gs", "เซิร์ฟเวอร์ยังไม่รองรับการสำรองข้อมูล – โปรดอัปเดต Code.gs"],
-  "Client ID trong Code.gs chưa khớp với script.js": ["The Client ID in Code.gs doesn't match script.js", "Code.gs の Client ID が script.js と一致しません", "Code.gs의 Client ID가 script.js와 일치하지 않아요", "Code.gs 中的 Client ID 与 script.js 不一致", "Client ID ใน Code.gs ไม่ตรงกับ script.js"],
-  "Đang bật tự động sao lưu…": ["Turning on automatic backup…", "自動バックアップを有効にしています…", "자동 백업을 켜는 중…", "正在开启自动备份…", "กำลังเปิดการสำรองข้อมูลอัตโนมัติ…"],
-  "Chưa bật được sao lưu – sẽ tự thử lại": ["Backup isn't on yet – will retry automatically", "まだバックアップを有効にできません – 自動で再試行します", "아직 백업을 켜지 못했어요 – 자동으로 다시 시도해요", "备份尚未开启 – 将自动重试", "ยังเปิดการสำรองข้อมูลไม่ได้ – จะลองใหม่อัตโนมัติ"],
   "Bản sao lưu đã bị xóa từ thiết bị khác": ["The backup was deleted from another device", "バックアップは別の端末で削除されました", "다른 기기에서 백업이 삭제됐어요", "备份已在其他设备上删除", "ข้อมูลสำรองถูกลบจากอุปกรณ์อื่นแล้ว"],
+  "Đã gộp dữ liệu từ thiết bị khác": ["Merged data from your other device", "別の端末のデータを統合しました", "다른 기기의 데이터를 합쳤어요", "已合并来自其他设备的数据", "รวมข้อมูลจากอุปกรณ์อื่นแล้ว"],
   "Bật lại sao lưu": ["Turn backup back on", "バックアップを再開", "백업 다시 켜기", "重新开启备份", "เปิดการสำรองข้อมูลอีกครั้ง"],
-  "Thử lại": ["Retry", "再試行", "다시 시도", "重试", "ลองใหม่"],
   "Đang sao lưu…": ["Backing up…", "バックアップ中…", "백업 중…", "正在备份…", "กำลังสำรองข้อมูล…"],
   "Ngoại tuyến – sẽ tự sao lưu khi có mạng": ["Offline – will back up automatically when online", "オフライン – オンラインになると自動でバックアップします", "오프라인 – 인터넷에 연결되면 자동으로 백업해요", "离线 – 联网后将自动备份", "ออฟไลน์ – จะสำรองข้อมูลอัตโนมัติเมื่อมีอินเทอร์เน็ต"],
-  "Chưa sao lưu được – sẽ tự thử lại": ["Backup failed – will retry automatically", "バックアップできませんでした – 自動で再試行します", "백업하지 못했어요 – 자동으로 다시 시도해요", "备份未成功 – 将自动重试", "สำรองข้อมูลไม่สำเร็จ – จะลองใหม่อัตโนมัติ"],
   "Đã sao lưu lên tài khoản lúc {t}": ["Backed up to your account at {t}", "{t} にアカウントへバックアップしました", "{t}에 계정에 백업했어요", "已于 {t} 备份到账号", "สำรองข้อมูลไปยังบัญชีแล้วเมื่อ {t}"],
   "Tự động sao lưu đang bật": ["Automatic backup is on", "自動バックアップ: オン", "자동 백업 켜짐", "自动备份已开启", "การสำรองข้อมูลอัตโนมัติเปิดอยู่"],
   "Đã khôi phục dữ liệu từ tài khoản Google": ["Data restored from your Google account", "Googleアカウントからデータを復元しました", "Google 계정에서 데이터를 복원했어요", "已从 Google 账号恢复数据", "กู้คืนข้อมูลจากบัญชี Google แล้ว"],
@@ -3224,36 +3219,42 @@ function onGoogleCred(resp) {
   /* Giữ khóa sao lưu đang có; luôn giữ token mới nhất (máy chủ nhận trong 30 ngày) để tự bật lại sao lưu khi cần */
   if (prev && prev.key) ['key', 'rev', 'h', 'at', 'src'].forEach((k) => { if (prev[k] != null) S.user[k] = prev[k]; });
   S.user.it = String(resp.credential); S.user.ie = Number(c.exp) * 1000;
+  if (prev) ['dh', 'da', 'dclr'].forEach((k) => { if (prev[k] != null) S.user[k] = prev[k]; });
   clearTimeout(gSilentTimer);
   save();
   navKey = '';
   render(true);
   if (!same) toast(t('Xin chào, {n}!', { n: S.user.gn || S.user.name }));
   const ev = []; checkAch(ev); gFlush(ev);
-  if (!S.user.key) cloudLogin(resp.credential);
+  if (!S.user.key) cloudLogin(resp.credential).then((ok) => { if (!ok) depSoon(800); });
 }
 
 /* Đã đăng nhập Google nhưng chưa có khóa sao lưu (đăng nhập lúc máy chủ chưa sẵn sàng, từ bản cũ, mất mạng…)
-   → tự lấy khóa, KHÔNG bắt đăng nhập lại:
-   1) Gửi lại token của lần đăng nhập gần nhất (máy chủ kiểm tra chữ ký Google, nhận trong 30 ngày).
-   2) Không có token → nhờ Google tự xác nhận ngầm (auto sign-in). Không được thì chỉ báo nhẹ và tự thử lại sau. */
-const TOKEN_KEEP = 29 * 864e5;
-var gSilentAt = 0;
-function gSilent(force) {
-  if (!S.user || S.user.key || !scriptUrl() || !G_CID_OK || !navigator.onLine) return;
+   → tự lấy khóa, KHÔNG bắt đăng nhập lại, KHÔNG hiện thông báo lỗi:
+   1) Gửi lại token của lần đăng nhập gần nhất (máy chủ kiểm tra chữ ký Google, nhận trong 400 ngày).
+   2) Nhờ Google tự xác nhận ngầm (auto sign-in), tối đa 1 lần mỗi lần mở trang.
+   3) Vẫn chưa được → tự gửi dữ liệu lên tài khoản (chỉ ghi) để máy khác cùng tài khoản gộp vào. */
+const TOKEN_KEEP = 400 * 864e5;
+var gSilentAt = 0, gPromptDone = false;
+async function gSilent(force) {
+  if (!S.user || S.user.key || !scriptUrl() || !navigator.onLine) return;
   if (S.user.gone && !force) return;
   if (gSilentTried && !force) return;
   gSilentTried = true;
   gSilentAt = Date.now();
-  if (force && S.user.gone) { delete S.user.gone; save(); }
-  if (S.user.it && S.user.ie > Date.now() - TOKEN_KEEP) { cloudLogin(S.user.it); return; }
-  gSilentPrompt();
+  if (force && S.user.gone) { delete S.user.gone; S.user.lai = 1; save(); }
+  const hasTok = !!(S.user.it && S.user.ie > Date.now() - TOKEN_KEEP);
+  cloudLoginErr = '';
+  if (hasTok && await cloudLogin(S.user.it)) return;
+  if (!S.user || S.user.key) return;
+  depSoon(600);
+  /* Máy chủ/mạng lỗi → chỉ chờ thử lại; chỉ nhờ Google khi không có token hoặc token bị từ chối */
+  if (hasTok && cloudLoginErr !== 'token') return;
+  if (G_CID_OK && !gPromptDone) { gPromptDone = true; gSilentPrompt(); }
 }
 function gSilentPrompt() {
-  if (!S.user || S.user.key) return;
-  if (inAppBrowser()) { setSync('need'); return; }
-  setSync('saving');
-  const fail = () => { clearTimeout(gSilentTimer); if (S.user && !S.user.key && syncState === 'saving') setSync('need'); };
+  if (!S.user || S.user.key || inAppBrowser()) return;
+  const fail = () => { clearTimeout(gSilentTimer); if (S.user && !S.user.key) depSoon(300); };
   loadGsi().then(() => {
     if (!S.user || S.user.key) return;
     gsiInit();
@@ -3264,11 +3265,11 @@ function gSilentPrompt() {
     });
     clearTimeout(gSilentTimer);
     gSilentTimer = setTimeout(fail, 30000);
-  }).catch(() => { if (S.user && !S.user.key) setSync('err'); });
+  }).catch(fail);
 }
 function gSignOut() {
   if (syncTimer && cloudOn()) { clearTimeout(syncTimer); cloudPush(false); }
-  clearTimeout(gSilentTimer);
+  clearTimeout(gSilentTimer); clearTimeout(depTimer);
   S.user = null;
   save();
   try { if (hasGsi() && gsiInited) google.accounts.id.disableAutoSelect(); else gNeedDisable = true; } catch (e) { /* bỏ qua */ }
@@ -3956,7 +3957,12 @@ async function doWipe() {
     const r = await cloudCall({ a: 'wipe', sub: S.user.sub, key: S.user.key });
     if (r && r.err === 'auth') { closeModal(true); syncLost(false); alertBox(t('Chưa xóa được'), esc(t('Đang kết nối lại bản sao lưu của tài khoản – vui lòng thử lại sau giây lát.'))); return; }
     if (!r || (!r.ok && r.err !== 'gone')) { closeModal(true); alertBox(t('Chưa xóa được'), esc(t('Không kết nối được máy chủ sao lưu. Vui lòng thử lại sau.'))); return; }
+  } else if (S.user && (S.user.dh || S.user.da) && S.vid && scriptUrl() && navigator.onLine) {
+    /* Máy chưa có khóa nhưng đã gửi dữ liệu chờ gộp → xoá phần đã gửi */
+    clearTimeout(depTimer);
+    await cloudCall({ a: 'gui', sub: S.user.sub, did: S.vid, xoa: 1 });
   }
+  clearTimeout(depTimer);
   clearTimeout(syncTimer);
   closeModal(true);
   const keep = { vid: S.vid, visitDone: S.visitDone, lastCount: S.lastCount };
@@ -3988,7 +3994,8 @@ document.addEventListener('submit', (e) => {
    Đăng nhập Google → máy chủ xác minh ID token → cấp khóa riêng cho tài khoản.
    Mỗi khi dữ liệu đổi: tự lưu lên trang tính "TaiKhoan" (nén gzip). Mở trên máy khác: tự tải về & gộp. */
 var SYNC_KEYS = ['theme', 'font', 'fontScale', 'sort', 'cart', 'recent', 'orders', 'drafts', 'ordersTab', 'lang', 'cur', 'g'];
-var syncTimer = 0, syncBusy = false, syncAgain = false, syncState = '';
+var syncTimer = 0, syncBusy = false, syncAgain = false, syncState = '', syncFail = 0;
+var depTimer = 0, depBusy = false, cloudLoginErr = '';
 
 const syncPayload = () => { const o = {}; SYNC_KEYS.forEach((k) => { o[k] = S[k]; }); return o; };
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + '.' + s.length; }
@@ -4006,39 +4013,70 @@ async function cloudCall(body) {
   } catch (e) { return null; } finally { clearTimeout(to); }
 }
 
-/* Trạng thái hiển thị trong thẻ Tài khoản */
+/* Trạng thái hiển thị trong thẻ Tài khoản: chỉ hiện khi ĐÃ sao lưu được.
+   Đang kết nối / lỗi tạm thời → không hiện chữ gì, tự thử lại ngầm. */
 function syncText() {
   if (!S.user || !scriptUrl()) return '';
   if (!S.user.key) {
-    if (syncState === 'nocloud') return `⚠️ ${t('Máy chủ chưa hỗ trợ sao lưu – hãy cập nhật Code.gs')}`;
-    if (syncState === 'aud') return `⚠️ ${t('Client ID trong Code.gs chưa khớp với script.js')}`;
     if (S.user.gone) return `☁️ ${t('Bản sao lưu đã bị xóa từ thiết bị khác')}`;
-    if (!navigator.onLine || syncState === 'off') return `☁️ ${t('Ngoại tuyến – sẽ tự sao lưu khi có mạng')}`;
-    if (syncState === 'need' || syncState === 'err') return `☁️ ${t('Chưa bật được sao lưu – sẽ tự thử lại')}`;
-    return `☁️ ${t('Đang bật tự động sao lưu…')}`;
+    return S.user.da ? `☁️ ${t('Đã sao lưu lên tài khoản lúc {t}', { t: dateTime(S.user.da) })}` : '';
   }
   if (syncState === 'saving') return `☁️ ${t('Đang sao lưu…')}`;
   if (!navigator.onLine || syncState === 'off') return `☁️ ${t('Ngoại tuyến – sẽ tự sao lưu khi có mạng')}`;
-  if (syncState === 'err') return `⚠️ ${t('Chưa sao lưu được – sẽ tự thử lại')}`;
   return S.user.at ? `☁️ ${t('Đã sao lưu lên tài khoản lúc {t}', { t: dateTime(S.user.at) })}` : `☁️ ${t('Tự động sao lưu đang bật')}`;
 }
-/* Nút nhỏ "Thử lại" / "Bật lại sao lưu" — chỉ hiện khi tự bật không thành công */
+/* Nút nhỏ "Bật lại sao lưu" — chỉ khi bản sao lưu bị xóa từ thiết bị khác */
 function syncBtnText() {
-  if (!S.user || S.user.key || !navigator.onLine) return '';
-  if (S.user.gone) return t('Bật lại sao lưu');
-  return /need|err|nocloud|aud/.test(syncState) ? t('Thử lại') : '';
+  return S.user && !S.user.key && S.user.gone && navigator.onLine ? t('Bật lại sao lưu') : '';
 }
 function syncBoxHtml() {
   if (!S.user || !scriptUrl()) return '';
-  const b = syncBtnText();
-  return `<div id="syncBox" class="sync${/err|nocloud|aud/.test(syncState) ? ' warn' : ''}" aria-live="polite"><span id="syncSt">${esc(syncText())}</span><button id="syncBtn" class="sync-r" data-act="sync-retry"${b ? '' : ' hidden'}>${esc(b)}</button></div>`;
+  const s = syncText(), b = syncBtnText();
+  return `<div id="syncBox" class="sync" aria-live="polite"${s ? '' : ' hidden'}><span id="syncSt">${esc(s)}</span><button id="syncBtn" class="sync-r" data-act="sync-retry"${b ? '' : ' hidden'}>${esc(b)}</button></div>`;
 }
 function setSync(st) {
   syncState = st;
   const box = $('#syncBox'), el = $('#syncSt'), b = $('#syncBtn');
-  if (el) el.textContent = syncText();
-  if (box) box.className = 'sync' + (/err|nocloud|aud/.test(st) ? ' warn' : '');
+  const s = syncText();
+  if (el) el.textContent = s;
+  if (box) box.hidden = !s;
   if (b) { const x = syncBtnText(); b.textContent = x; b.hidden = !x; }
+}
+const devId = () => { if (!S.vid) { S.vid = uid(); save(); } return S.vid; };
+
+/* Dữ liệu máy khác gửi lên khi chưa có khóa (trang tính "ChoGop") → gộp vào, báo máy chủ xoá sau khi lưu */
+function takeDeps(dep) {
+  if (!Array.isArray(dep) || !dep.length || !S.user) return 0;
+  let n = 0;
+  const ids = [];
+  dep.forEach((d) => {
+    if (!d || typeof d.id !== 'string' || !/^[0-9a-f]{8,32}$/.test(d.id)) return;
+    ids.push(d.id);
+    if (d.did && d.did === S.vid) return;          /* bản của chính máy này */
+    try { applyRemote(JSON.parse(d.data), false); n++; } catch (e) { /* bản hỏng thì bỏ */ }
+  });
+  if (ids.length) S.user.dclr = [...new Set((S.user.dclr || []).concat(ids))].slice(-20);
+  if (n) S.user.h = '';
+  return n;
+}
+/* Đã đăng nhập Google nhưng chưa lấy được khóa → vẫn tự gửi dữ liệu lên tài khoản (chỉ ghi),
+   máy nào mở bằng tài khoản này sẽ tự gộp vào. Không cần đăng nhập lại. */
+function depSoon(ms = 4000) {
+  clearTimeout(depTimer);
+  depTimer = setTimeout(depPush, ms);
+}
+async function depPush() {
+  if (!S.user || S.user.key || !scriptUrl() || !navigator.onLine || depBusy || !S.user.email) return;
+  if (S.user.gone && !S.user.lai) return;
+  const js = JSON.stringify(syncPayload()), h = hashStr(js);
+  if (h === S.user.dh && !S.user.lai) return;
+  depBusy = true;
+  try {
+    const r = await cloudCall({ a: 'gui', sub: S.user.sub, email: S.user.email, did: devId(), data: js, lai: S.user.lai ? 1 : 0 });
+    if (!S.user || S.user.key) return;
+    if (r && r.ok) { S.user.dh = h; S.user.da = now(); delete S.user.lai; delete S.user.gone; save(); setSync('dep'); }
+    else if (r && r.err === 'gone') { S.user.gone = 1; delete S.user.lai; save(); setSync('gone'); }
+  } finally { depBusy = false; }
 }
 /* Mất khóa sao lưu: tự lấy khóa mới ngầm (không bắt đăng nhập lại) */
 function syncLost(gone) {
@@ -4108,37 +4146,32 @@ function afterRemote() {
 
 /* Đăng nhập Google xong → bật sao lưu, tải dữ liệu tài khoản về và gộp với dữ liệu trên máy */
 async function cloudLogin(idt) {
-  if (!scriptUrl() || !S.user) return;
-  if (!navigator.onLine) { setSync('off'); return; }
-  setSync('saving');
+  if (!scriptUrl() || !S.user || !idt) return false;
+  if (S.user.key) return true;
+  if (!navigator.onLine) { setSync('off'); return false; }
   const r = await cloudCall({ a: 'login', idt });
-  if (!S.user) return;
-  if (!r) {
-    /* POST lỗi nhưng GET vẫn chạy → Apps Script chưa có doPost (chưa dán/triển khai Code.gs mới) */
-    const probe = navigator.onLine ? await callScript({ action: 'count' }) : null;
-    setSync(probe ? 'nocloud' : 'err');
-    return;
+  if (!S.user) return false;
+  if (S.user.key) return true;
+  if (!r || !r.ok || r.sub !== S.user.sub) {
+    /* Không báo gì trên giao diện; GIỮ token (máy chủ có thể chỉ tạm chưa sẵn sàng) và tự thử lại sau */
+    try { console.warn('[Giao Ăn Ngon] Chưa bật được sao lưu:', r ? (r.err || '') + ' ' + (r.why || r.error || '') : 'không kết nối được'); } catch (e) { /* bỏ qua */ }
+    cloudLoginErr = r && r.err === 'token' ? 'token' : 'fail';
+    setSync('err');
+    return false;
   }
-  if (!r.ok) {
-    /* Token cũ quá hạn / không kiểm tra được → bỏ, nhờ Google tự xác nhận ngầm */
-    if (r.err === 'token' && idt === S.user.it) { delete S.user.it; delete S.user.ie; save(); gSilentPrompt(); return; }
-    setSync(r.err === 'nocloud' || r.err === 'aud' ? r.err : 'err');
-    return;
-  }
-  if (r.sub !== S.user.sub) { setSync('err'); return; }
   S.user.key = String(r.key || '');
   S.user.rev = Number(r.rev) || 0;
   S.user.src = scriptUrl();
-  delete S.user.gone;  /* giữ token lần đăng nhập gần nhất (≤ 29 ngày) để đổi link Script vẫn không phải đăng nhập lại */
-  if (r.data) {
-    try { applyRemote(JSON.parse(r.data), false); } catch (e) { /* dữ liệu hỏng thì giữ dữ liệu máy */ }
-    afterRemote();
-    toast(t('Đã khôi phục dữ liệu từ tài khoản Google'));
-  }
+  delete S.user.gone; delete S.user.lai;  /* giữ token lần đăng nhập gần nhất để sau này không phải đăng nhập lại */
+  let got = false;
+  if (r.data) { try { applyRemote(JSON.parse(r.data), false); } catch (e) { /* dữ liệu hỏng thì giữ dữ liệu máy */ } got = true; }
+  if (takeDeps(r.dep)) got = true;
+  if (got) { afterRemote(); toast(t('Đã khôi phục dữ liệu từ tài khoản Google')); }
   S.user.h = '';
   save();
   if (curRoute === '#/account') render(true);  /* ẩn nút Google, hiện trạng thái sao lưu */
   await cloudPush(true);
+  return true;
 }
 
 /* Lưu lên tài khoản (tự gọi sau mỗi thay đổi, có chờ 2,5 giây để gom) */
@@ -4147,22 +4180,32 @@ async function cloudPush(force) {
   if (!navigator.onLine) { setSync('off'); return; }
   if (syncBusy) { syncAgain = true; return; }
   let js = JSON.stringify(syncPayload()), h = hashStr(js);
-  if (!force && h === S.user.h) { if (syncState !== 'ok') setSync('ok'); return; }
+  const dclr = Array.isArray(S.user.dclr) && S.user.dclr.length ? S.user.dclr.slice() : null;
+  if (!force && h === S.user.h && !dclr) { if (syncState !== 'ok') setSync('ok'); return; }
   syncBusy = true;
   setSync('saving');
   try {
-    let r = await cloudCall({ a: 'save', sub: S.user.sub, key: S.user.key, base: S.user.rev || 0, data: js });
+    let r = await cloudCall({ a: 'save', sub: S.user.sub, key: S.user.key, base: S.user.rev || 0, data: js, dclr });
     if (r && r.conflict && S.user) {
       /* Máy khác vừa lưu bản mới hơn → gộp rồi lưu lại */
       if (r.data) { try { applyRemote(JSON.parse(r.data), false); } catch (e) { /* bỏ qua */ } afterRemote(); }
       S.user.rev = Number(r.rev) || 0;
       js = JSON.stringify(syncPayload()); h = hashStr(js);
-      r = await cloudCall({ a: 'save', sub: S.user.sub, key: S.user.key, base: S.user.rev, data: js });
+      r = await cloudCall({ a: 'save', sub: S.user.sub, key: S.user.key, base: S.user.rev, data: js, dclr });
     }
     if (!S.user) return;
-    if (r && r.ok) { S.user.rev = Number(r.rev) || 0; S.user.h = h; S.user.at = now(); save(); setSync('ok'); }
-    else if (r && (r.err === 'auth' || r.err === 'gone')) syncLost(r.err === 'gone');
-    else setSync(r && r.err === 'nocloud' ? 'nocloud' : 'err');
+    if (r && r.ok) {
+      S.user.rev = Number(r.rev) || 0; S.user.h = h; S.user.at = now();
+      if (dclr && S.user.dclr) { S.user.dclr = S.user.dclr.filter((x) => !dclr.includes(x)); if (!S.user.dclr.length) delete S.user.dclr; }
+      syncFail = 0; save(); setSync('ok');
+    } else if (r && (r.err === 'auth' || r.err === 'gone')) syncLost(r.err === 'gone');
+    else {
+      /* Lỗi tạm thời: không báo, tự thử lại (15 giây → tối đa 5 phút) */
+      setSync('err');
+      syncFail = Math.min(syncFail + 1, 6);
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => cloudPush(false), Math.min(300000, 15000 * Math.pow(2, syncFail - 1)));
+    }
   } finally {
     syncBusy = false;
     if (syncAgain) { syncAgain = false; syncSoon(); }
@@ -4173,13 +4216,20 @@ async function cloudPull() {
   if (!cloudOn() || !navigator.onLine || syncBusy) return;
   const r = await cloudCall({ a: 'load', sub: S.user.sub, key: S.user.key, rev: S.user.rev || 0 });
   if (!S.user || syncBusy) return;
-  if (r && r.ok && r.data && Number(r.rev) > (S.user.rev || 0)) {
-    const clean = hashStr(JSON.stringify(syncPayload())) === S.user.h;
-    try { applyRemote(JSON.parse(r.data), clean); } catch (e) { return; }
-    S.user.rev = Number(r.rev);
-    S.user.h = clean ? hashStr(JSON.stringify(syncPayload())) : '';
-    afterRemote();
-    if (!clean) syncSoon();
+  if (r && r.ok) {
+    let changed = false, dirty = false;
+    if (r.data && Number(r.rev) > (S.user.rev || 0)) {
+      const clean = hashStr(JSON.stringify(syncPayload())) === S.user.h;
+      try { applyRemote(JSON.parse(r.data), clean); } catch (e) { return; }
+      S.user.rev = Number(r.rev);
+      S.user.h = clean ? hashStr(JSON.stringify(syncPayload())) : '';
+      changed = true; dirty = !clean;
+    }
+    const nd = takeDeps(r.dep);
+    if (nd) { changed = true; dirty = true; }
+    if (changed) afterRemote(); else if (S.user.dclr) save();
+    if (nd) toast(t('Đã gộp dữ liệu từ thiết bị khác'));
+    if (dirty || S.user.dclr) syncSoon(dirty ? 2500 : 600);
   } else if (r && (r.err === 'auth' || r.err === 'gone')) syncLost(r.err === 'gone');
 }
 /* Đổi link Apps Script (triển khai mới): khóa cũ thuộc link cũ → bỏ, tự lấy khóa mới ngầm, không bắt đăng nhập lại */
@@ -4197,7 +4247,11 @@ function syncSoon(ms = 2500) {
 }
 /* Gọi từ save(): có thay đổi thì hẹn giờ sao lưu */
 function syncHook() {
-  try { if (S && S.user && S.user.key && !syncBusy) syncSoon(); } catch (e) { /* chưa sẵn sàng */ }
+  try {
+    if (!S || !S.user) return;
+    if (S.user.key) { if (!syncBusy) syncSoon(); }
+    else if (S.user.dh || S.user.da || gSilentTried) depSoon();
+  } catch (e) { /* chưa sẵn sàng */ }
 }
 window.addEventListener('online', () => {
   if (cloudOn()) cloudPull().then(() => cloudPush(false));

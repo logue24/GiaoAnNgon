@@ -946,4 +946,4 @@ body[data-route="account"] .tools { margin-top: 0; }
 .sync #syncSt { flex: 1 1 180px; min-width: 0; }
 .sync-r { flex: none; padding: 6px 14px; border-radius: 999px; background: #fff; color: var(--red); font-weight: 800; font-size: .8rem; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); transition: transform .15s; }
 .sync-r:active { transform: scale(.95); }
-.sync-r[hidden] { display: none; }
+.sync-r[hidden], .sync[hidden] { display: none; }
