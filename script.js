@@ -1272,15 +1272,20 @@ Object.assign(TR, {
   "Hãy bật mạng để xóa cả bản sao lưu trên tài khoản Google.": ["Turn on the internet to also delete the backup in your Google account.", "Googleアカウントのバックアップも削除するには、インターネットに接続してください。", "Google 계정의 백업까지 삭제하려면 인터넷을 켜 주세요.", "请联网，以便同时删除 Google 账号中的备份。", "โปรดเชื่อมต่ออินเทอร์เน็ตเพื่อลบข้อมูลสำรองในบัญชี Google ด้วย"],
   "Đang xóa…": ["Deleting…", "削除中…", "삭제 중…", "正在删除…", "กำลังลบ…"],
   "Chưa xóa được": ["Couldn't delete", "削除できませんでした", "삭제하지 못했어요", "未能删除", "ยังลบไม่ได้"],
-  "Phiên sao lưu đã hết hạn – hãy đăng nhập Google lại rồi xóa.": ["Your backup session has expired – sign in with Google again, then delete.", "バックアップのセッションが期限切れです – Googleで再ログインしてから削除してください。", "백업 세션이 만료됐어요 – Google로 다시 로그인한 후 삭제해 주세요.", "备份会话已过期 – 请重新使用 Google 登录后再删除。", "เซสชันสำรองข้อมูลหมดอายุแล้ว – โปรดลงชื่อเข้าใช้ Google อีกครั้งแล้วจึงลบ"],
+  "Đang kết nối lại bản sao lưu của tài khoản – vui lòng thử lại sau giây lát.": ["Reconnecting your account backup – please try again in a moment.", "アカウントのバックアップに再接続しています – 少し待ってからもう一度お試しください。", "계정 백업에 다시 연결하는 중이에요 – 잠시 후 다시 시도해 주세요.", "正在重新连接账号备份 – 请稍后再试。", "กำลังเชื่อมต่อข้อมูลสำรองของบัญชีอีกครั้ง – โปรดลองใหม่ในอีกสักครู่"],
   "Không kết nối được máy chủ sao lưu. Vui lòng thử lại sau.": ["Couldn't reach the backup server. Please try again later.", "バックアップサーバーに接続できません。後でもう一度お試しください。", "백업 서버에 연결할 수 없어요. 나중에 다시 시도해 주세요.", "无法连接备份服务器，请稍后再试。", "เชื่อมต่อเซิร์ฟเวอร์สำรองข้อมูลไม่ได้ โปรดลองใหม่ภายหลัง"],
   "Đã xóa dữ liệu và đăng xuất": ["Data deleted and signed out", "データを削除してログアウトしました", "데이터를 삭제하고 로그아웃했어요", "已删除数据并退出登录", "ลบข้อมูลและออกจากระบบแล้ว"],
 
   /* Sao lưu tự động */
   "Máy chủ chưa hỗ trợ sao lưu – hãy cập nhật Code.gs": ["The server doesn't support backup yet – update Code.gs", "サーバーがまだバックアップに対応していません – Code.gs を更新してください", "서버가 아직 백업을 지원하지 않아요 – Code.gs를 업데이트하세요", "服务器尚不支持备份 – 请更新 Code.gs", "เซิร์ฟเวอร์ยังไม่รองรับการสำรองข้อมูล – โปรดอัปเดต Code.gs"],
   "Client ID trong Code.gs chưa khớp với script.js": ["The Client ID in Code.gs doesn't match script.js", "Code.gs の Client ID が script.js と一致しません", "Code.gs의 Client ID가 script.js와 일치하지 않아요", "Code.gs 中的 Client ID 与 script.js 不一致", "Client ID ใน Code.gs ไม่ตรงกับ script.js"],
-  "Đang bật sao lưu…": ["Turning on backup…", "バックアップを有効にしています…", "백업을 켜는 중…", "正在开启备份…", "กำลังเปิดการสำรองข้อมูล…"],
-  "Đăng nhập lại để bật tự động sao lưu": ["Sign in again to turn on automatic backup", "自動バックアップを有効にするには再ログインしてください", "자동 백업을 켜려면 다시 로그인하세요", "重新登录以开启自动备份", "ลงชื่อเข้าใช้อีกครั้งเพื่อเปิดการสำรองข้อมูลอัตโนมัติ"],
+  "Đang bật tự động sao lưu…": ["Turning on automatic backup…", "自動バックアップを有効にしています…", "자동 백업을 켜는 중…", "正在开启自动备份…", "กำลังเปิดการสำรองข้อมูลอัตโนมัติ…"],
+  "Chưa bật được sao lưu – sẽ tự thử lại": ["Backup isn't on yet – will retry automatically", "まだバックアップを有効にできません – 自動で再試行します", "아직 백업을 켜지 못했어요 – 자동으로 다시 시도해요", "备份尚未开启 – 将自动重试", "ยังเปิดการสำรองข้อมูลไม่ได้ – จะลองใหม่อัตโนมัติ"],
+  "Bản sao lưu đã bị xóa từ thiết bị khác": ["The backup was deleted from another device", "バックアップは別の端末で削除されました", "다른 기기에서 백업이 삭제됐어요", "备份已在其他设备上删除", "ข้อมูลสำรองถูกลบจากอุปกรณ์อื่นแล้ว"],
+  "Bật lại sao lưu": ["Turn backup back on", "バックアップを再開", "백업 다시 켜기", "重新开启备份", "เปิดการสำรองข้อมูลอีกครั้ง"],
+  "Thử lại": ["Retry", "再試行", "다시 시도", "重试", "ลองใหม่"],
+  "Bật tự động sao lưu": ["Turn on automatic backup", "自動バックアップを有効にする", "자동 백업 켜기", "开启自动备份", "เปิดการสำรองข้อมูลอัตโนมัติ"],
+  "Chạm vào tài khoản Google của bạn để bật sao lưu.": ["Tap your Google account to turn on backup.", "Googleアカウントをタップしてバックアップを有効にしてください。", "Google 계정을 탭하면 백업이 켜져요.", "点按你的 Google 账号即可开启备份。", "แตะบัญชี Google ของคุณเพื่อเปิดการสำรองข้อมูล"],
   "Đang sao lưu…": ["Backing up…", "バックアップ中…", "백업 중…", "正在备份…", "กำลังสำรองข้อมูล…"],
   "Ngoại tuyến – sẽ tự sao lưu khi có mạng": ["Offline – will back up automatically when online", "オフライン – オンラインになると自動でバックアップします", "오프라인 – 인터넷에 연결되면 자동으로 백업해요", "离线 – 联网后将自动备份", "ออฟไลน์ – จะสำรองข้อมูลอัตโนมัติเมื่อมีอินเทอร์เน็ต"],
   "Chưa sao lưu được – sẽ tự thử lại": ["Backup failed – will retry automatically", "バックアップできませんでした – 自動で再試行します", "백업하지 못했어요 – 자동으로 다시 시도해요", "备份未成功 – 将自动重试", "สำรองข้อมูลไม่สำเร็จ – จะลองใหม่อัตโนมัติ"],
@@ -1897,8 +1902,7 @@ function vAccount() {
         <div class="ac-who"><div class="ac-n">${esc(u.name)}</div>${u.email ? `<div class="ac-s ac-mail">${esc(u.email)}</div>` : ''}
           <div class="ac-g">${G_LOGO}<span>${t('Đã đăng nhập bằng Google')}</span></div></div>
       </div>
-      ${scriptUrl() ? `<p id="syncSt" class="sync${/err|nocloud|aud/.test(syncState) ? ' warn' : ''}" aria-live="polite">${esc(syncText())}</p>` : ''}
-      ${gNeed() ? `<div class="ac-login"><div id="gBtn" class="g-btn"></div><p id="gNote" class="g-note" aria-live="polite"></p></div>` : ''}` : `<div class="ac-top">
+      ${syncBoxHtml()}` : `<div class="ac-top">
         <div class="ac-av" aria-hidden="true">😋</div>
         <div class="ac-who"><div class="ac-n">${t('Khách')}</div><div class="ac-s">${scriptUrl() ? t('Đăng nhập Google để tự động sao lưu – đổi máy không mất dữ liệu') : t('Tài khoản ảo – dữ liệu chỉ lưu trên máy này')}</div></div>
       </div>
@@ -3133,6 +3137,8 @@ let gsiState = 'idle';          // idle | loading | ready | error
 let gsiInited = false;
 let gsiWait = [];
 let gNeedDisable = false;   /* đăng xuất khi thư viện Google chưa tải → tắt tự chọn tài khoản sau */
+let gsiAuto = null;         /* đã khởi tạo với auto_select = ? */
+var gSilentTried = false, gSilentTimer = 0, gSilentForce = false;
 
 const hasGsi = () => !!(window.google && google.accounts && google.accounts.id);
 const inAppBrowser = () => /FBAN|FBAV|FB_IAB|Instagram|Zalo|Line\/|TikTok|musical_ly|; wv\)/i.test(navigator.userAgent || '');
@@ -3162,15 +3168,21 @@ function loadGsi() {
 }
 
 function gsiInit() {
-  if (gsiInited) return;
+  /* Đang đăng nhập trong trang → cho Google tự xác nhận lại ngầm (không cần bấm) */
+  const auto = !!S.user;
+  if (gsiInited && gsiAuto === auto) return;
   google.accounts.id.initialize({
     client_id: G_CID,
     callback: onGoogleCred,
-    auto_select: false,
+    auto_select: auto,
+    cancel_on_tap_outside: false,
+    itp_support: true,
+    use_fedcm_for_prompt: true,
     ux_mode: 'popup',
     context: 'signin'
   });
   gsiInited = true;
+  gsiAuto = auto;
   if (gNeedDisable) { gNeedDisable = false; try { google.accounts.id.disableAutoSelect(); } catch (e) { /* bỏ qua */ } }
 }
 
@@ -3201,7 +3213,8 @@ function safePic(u) {
 function onGoogleCred(resp) {
   const c = parseIdToken(resp && resp.credential);
   if (!c) { toast(t('Đăng nhập không thành công, thử lại nhé'), true); return; }
-  const same = S.user && S.user.sub === String(c.sub);
+  const prev = S.user && S.user.sub === String(c.sub) ? S.user : null;
+  const same = !!prev;
   S.user = {
     sub: String(c.sub).slice(0, 64),
     name: String(c.name || c.given_name || c.email || 'Google').slice(0, 80),
@@ -3210,12 +3223,64 @@ function onGoogleCred(resp) {
     pic: safePic(c.picture),
     at: 0
   };
+  /* Giữ khóa sao lưu đang có; giữ ID token tối đa 1 giờ để tự thử lại nếu lúc này mất mạng */
+  if (prev && prev.key) ['key', 'rev', 'h', 'at'].forEach((k) => { if (prev[k] != null) S.user[k] = prev[k]; });
+  else { S.user.it = String(resp.credential); S.user.ie = Number(c.exp) * 1000; }
+  clearTimeout(gSilentTimer);
+  if ($('#gBtn2')) closeModal(true);
   save();
   navKey = '';
   render(true);
   if (!same) toast(t('Xin chào, {n}!', { n: S.user.gn || S.user.name }));
   const ev = []; checkAch(ev); gFlush(ev);
-  cloudLogin(resp.credential);
+  if (!S.user.key) cloudLogin(resp.credential);
+}
+
+/* Đã đăng nhập Google nhưng chưa có khóa sao lưu (đăng nhập từ bản cũ, mất mạng lúc đăng nhập…)
+   → tự lấy khóa ngầm: dùng lại token còn hạn, hoặc nhờ Google tự xác nhận tài khoản (auto sign-in). */
+function gSilent(force) {
+  if (!S.user || S.user.key || !scriptUrl() || !G_CID_OK || !navigator.onLine) return;
+  if (S.user.gone && !force) return;
+  if (gSilentTried && !force) return;
+  gSilentTried = true;
+  gSilentForce = !!force;
+  if (force) delete S.user.gone;
+  if (S.user.it && S.user.ie > Date.now() + 60000) { cloudLogin(S.user.it); return; }
+  if (inAppBrowser()) { setSync('need'); return; }
+  setSync('saving');
+  const fail = () => {
+    clearTimeout(gSilentTimer);
+    if (!S.user || S.user.key) return;
+    if (syncState === 'saving') setSync('need');
+    if (gSilentForce) gConfirmModal();
+  };
+  loadGsi().then(() => {
+    if (!S.user || S.user.key) return;
+    gsiInit();
+    google.accounts.id.prompt((n) => {
+      try {
+        if ((n.isNotDisplayed && n.isNotDisplayed()) || (n.isSkippedMoment && n.isSkippedMoment()) || (n.isDismissedMoment && n.isDismissedMoment() && n.getDismissedReason && n.getDismissedReason() !== 'credential_returned')) fail();
+      } catch (e) { /* bỏ qua */ }
+    });
+    clearTimeout(gSilentTimer);
+    gSilentTimer = setTimeout(() => { if (S.user && !S.user.key && syncState === 'saving') setSync('need'); }, 30000);
+  }).catch(() => { if (S.user && !S.user.key) setSync('err'); });
+}
+/* Dự phòng khi bấm "Thử lại" mà Google không tự xác nhận được: chạm 1 lần vào tài khoản */
+function gConfirmModal() {
+  if (!hasGsi() || !S.user || S.user.key) return;
+  modal(`<button class="m-x" data-act="close-modal" aria-label="${esc(t('Đóng'))}">${ic('x')}</button>
+    <div class="alert-ic">${ic('refresh')}</div>
+    <div class="alert-t">${t('Bật tự động sao lưu')}</div>
+    <div class="alert-s">${esc(t('Chạm vào tài khoản Google của bạn để bật sao lưu.'))}</div>
+    <div id="gBtn2" class="g-btn g-btn2"></div>`);
+  const b = $('#gBtn2');
+  if (!b) return;
+  gsiInit();
+  google.accounts.id.renderButton(b, {
+    type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with',
+    logo_alignment: 'left', width: Math.round(Math.min(360, Math.max(200, b.clientWidth || 260))), locale: G_LOCALE[L()] || 'vi'
+  });
 }
 function gSignOut() {
   if (syncTimer && cloudOn()) { clearTimeout(syncTimer); cloudPush(false); }
@@ -3254,8 +3319,8 @@ function gNote(msg, warn) {
 const G_NOTE_OK = () => t('Chỉ dùng tên, email và ảnh đại diện để hiển thị – không đọc Drive, Lịch hay dữ liệu khác.');
 
 /* Vẽ nút Google chính thức vào #gBtn (gọi lại sau mỗi lần vẽ trang Tài khoản) */
-/* Cần nút Google: chưa đăng nhập, hoặc đã đăng nhập nhưng chưa bật được sao lưu */
-const gNeed = () => !S.user || (!S.user.key && !!scriptUrl());
+/* Nút Google chỉ hiện khi chưa đăng nhập */
+const gNeed = () => !S.user;
 function gMount() {
   const box = $('#gBtn');
   if (!box || !gNeed()) return;
@@ -3904,8 +3969,8 @@ async function doWipe() {
     if (!navigator.onLine) { alertBox(t('Cần kết nối mạng'), esc(t('Hãy bật mạng để xóa cả bản sao lưu trên tài khoản Google.'))); return; }
     const btn = $('[data-act="wipe-yes"]'); if (btn) { btn.disabled = true; btn.textContent = t('Đang xóa…'); }
     const r = await cloudCall({ a: 'wipe', sub: S.user.sub, key: S.user.key });
-    if (r && r.err === 'auth') { closeModal(true); S.user.key = ''; save(); setSync('relogin'); render(true); alertBox(t('Chưa xóa được'), esc(t('Phiên sao lưu đã hết hạn – hãy đăng nhập Google lại rồi xóa.'))); return; }
-    if (!r || !r.ok) { closeModal(true); alertBox(t('Chưa xóa được'), esc(t('Không kết nối được máy chủ sao lưu. Vui lòng thử lại sau.'))); return; }
+    if (r && r.err === 'auth') { closeModal(true); syncLost(false); alertBox(t('Chưa xóa được'), esc(t('Đang kết nối lại bản sao lưu của tài khoản – vui lòng thử lại sau giây lát.'))); return; }
+    if (!r || (!r.ok && r.err !== 'gone')) { closeModal(true); alertBox(t('Chưa xóa được'), esc(t('Không kết nối được máy chủ sao lưu. Vui lòng thử lại sau.'))); return; }
   }
   clearTimeout(syncTimer);
   closeModal(true);
@@ -3959,18 +4024,45 @@ async function cloudCall(body) {
 /* Trạng thái hiển thị trong thẻ Tài khoản */
 function syncText() {
   if (!S.user || !scriptUrl()) return '';
-  if (!S.user.key) return syncState === 'nocloud' ? `⚠️ ${t('Máy chủ chưa hỗ trợ sao lưu – hãy cập nhật Code.gs')}`
-    : syncState === 'aud' ? `⚠️ ${t('Client ID trong Code.gs chưa khớp với script.js')}`
-    : syncState === 'saving' ? `☁️ ${t('Đang bật sao lưu…')}` : `☁️ ${t('Đăng nhập lại để bật tự động sao lưu')}`;
+  if (!S.user.key) {
+    if (syncState === 'nocloud') return `⚠️ ${t('Máy chủ chưa hỗ trợ sao lưu – hãy cập nhật Code.gs')}`;
+    if (syncState === 'aud') return `⚠️ ${t('Client ID trong Code.gs chưa khớp với script.js')}`;
+    if (S.user.gone) return `☁️ ${t('Bản sao lưu đã bị xóa từ thiết bị khác')}`;
+    if (!navigator.onLine || syncState === 'off') return `☁️ ${t('Ngoại tuyến – sẽ tự sao lưu khi có mạng')}`;
+    if (syncState === 'need' || syncState === 'err') return `☁️ ${t('Chưa bật được sao lưu – sẽ tự thử lại')}`;
+    return `☁️ ${t('Đang bật tự động sao lưu…')}`;
+  }
   if (syncState === 'saving') return `☁️ ${t('Đang sao lưu…')}`;
   if (!navigator.onLine || syncState === 'off') return `☁️ ${t('Ngoại tuyến – sẽ tự sao lưu khi có mạng')}`;
   if (syncState === 'err') return `⚠️ ${t('Chưa sao lưu được – sẽ tự thử lại')}`;
   return S.user.at ? `☁️ ${t('Đã sao lưu lên tài khoản lúc {t}', { t: dateTime(S.user.at) })}` : `☁️ ${t('Tự động sao lưu đang bật')}`;
 }
+/* Nút nhỏ "Thử lại" / "Bật lại sao lưu" — chỉ hiện khi tự bật không thành công */
+function syncBtnText() {
+  if (!S.user || S.user.key || !navigator.onLine) return '';
+  if (S.user.gone) return t('Bật lại sao lưu');
+  return /need|err|nocloud|aud/.test(syncState) ? t('Thử lại') : '';
+}
+function syncBoxHtml() {
+  if (!S.user || !scriptUrl()) return '';
+  const b = syncBtnText();
+  return `<div id="syncBox" class="sync${/err|nocloud|aud/.test(syncState) ? ' warn' : ''}" aria-live="polite"><span id="syncSt">${esc(syncText())}</span><button id="syncBtn" class="sync-r" data-act="sync-retry"${b ? '' : ' hidden'}>${esc(b)}</button></div>`;
+}
 function setSync(st) {
   syncState = st;
-  const el = $('#syncSt');
-  if (el) { el.textContent = syncText(); el.className = 'sync' + (/err|nocloud|aud/.test(st) ? ' warn' : ''); }
+  const box = $('#syncBox'), el = $('#syncSt'), b = $('#syncBtn');
+  if (el) el.textContent = syncText();
+  if (box) box.className = 'sync' + (/err|nocloud|aud/.test(st) ? ' warn' : '');
+  if (b) { const x = syncBtnText(); b.textContent = x; b.hidden = !x; }
+}
+/* Mất khóa sao lưu: tự lấy khóa mới ngầm (không bắt đăng nhập lại) */
+function syncLost(gone) {
+  if (!S.user) return;
+  S.user.key = '';
+  if (gone) S.user.gone = 1;
+  save();
+  if (gone) setSync('gone');
+  else { gSilentTried = false; gSilent(); }
 }
 
 /* Gộp dữ liệu: không mất đơn hàng, Shipper, quốc kỳ, XP, chuỗi ngày ở cả hai phía */
@@ -4036,10 +4128,17 @@ async function cloudLogin(idt) {
   setSync('saving');
   const r = await cloudCall({ a: 'login', idt });
   if (!S.user) return;
-  if (!r || !r.ok) { setSync(r && (r.err === 'nocloud' || r.err === 'aud') ? r.err : 'err'); return; }
+  if (!r) {
+    /* POST lỗi nhưng GET vẫn chạy → Apps Script chưa có doPost (chưa dán/triển khai Code.gs mới) */
+    const probe = navigator.onLine ? await callScript({ action: 'count' }) : null;
+    setSync(probe ? 'nocloud' : 'err');
+    return;
+  }
+  if (!r.ok) { setSync(r.err === 'nocloud' || r.err === 'aud' ? r.err : 'err'); return; }
   if (r.sub !== S.user.sub) { setSync('err'); return; }
   S.user.key = String(r.key || '');
   S.user.rev = Number(r.rev) || 0;
+  delete S.user.it; delete S.user.ie; delete S.user.gone;
   if (r.data) {
     try { applyRemote(JSON.parse(r.data), false); } catch (e) { /* dữ liệu hỏng thì giữ dữ liệu máy */ }
     afterRemote();
@@ -4071,7 +4170,7 @@ async function cloudPush(force) {
     }
     if (!S.user) return;
     if (r && r.ok) { S.user.rev = Number(r.rev) || 0; S.user.h = h; S.user.at = now(); save(); setSync('ok'); }
-    else if (r && r.err === 'auth') { S.user.key = ''; save(); setSync('relogin'); if (curRoute === '#/account') render(true); }
+    else if (r && (r.err === 'auth' || r.err === 'gone')) syncLost(r.err === 'gone');
     else setSync(r && r.err === 'nocloud' ? 'nocloud' : 'err');
   } finally {
     syncBusy = false;
@@ -4090,7 +4189,7 @@ async function cloudPull() {
     S.user.h = clean ? hashStr(JSON.stringify(syncPayload())) : '';
     afterRemote();
     if (!clean) syncSoon();
-  } else if (r && r.err === 'auth') { S.user.key = ''; save(); setSync('relogin'); }
+  } else if (r && (r.err === 'auth' || r.err === 'gone')) syncLost(r.err === 'gone');
 }
 function syncSoon(ms = 2500) {
   clearTimeout(syncTimer);
@@ -4100,7 +4199,10 @@ function syncSoon(ms = 2500) {
 function syncHook() {
   try { if (S && S.user && S.user.key && !syncBusy) syncSoon(); } catch (e) { /* chưa sẵn sàng */ }
 }
-window.addEventListener('online', () => { if (cloudOn()) { cloudPull().then(() => cloudPush(false)); } });
+window.addEventListener('online', () => {
+  if (cloudOn()) cloudPull().then(() => cloudPush(false));
+  else if (S.user && !S.user.key) { gSilentTried = false; gSilent(); }
+});
 document.addEventListener('visibilitychange', () => {
   if (!cloudOn()) return;
   if (document.visibilityState === 'visible') cloudPull();
@@ -4232,6 +4334,7 @@ const ACT = {
   },
   'close-modal': () => closeModal(),
   glogin: () => gRetry(),
+  'sync-retry': () => { gSilentTried = false; gSilent(true); },
   gout: () => gSignOut(),
   acc: (v, el) => {
     const box = el.closest('.acc');
@@ -4445,7 +4548,7 @@ function init() {
   startVisits();
   refreshFx();
   /* Đã đăng nhập Google: tải bản mới từ máy khác rồi sao lưu thay đổi khi ngoại tuyến */
-  setTimeout(() => { if (cloudOn()) cloudPull().then(() => cloudPush(false)); }, 1500);
+  setTimeout(() => { if (cloudOn()) cloudPull().then(() => cloudPush(false)); else gSilent(); }, 1500);
   window.addEventListener('online', netChange);
   window.addEventListener('offline', netChange);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { tick(); refreshVisits(); } });

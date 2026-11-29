@@ -942,3 +942,9 @@ body[data-route="account"] .tools { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   .fire, .gs-av, .gx-big, .gs-mis, .shp, .flg, .det-e, .cel-k, .cel-old, .cel-arr, .cel-new, .cel-big, .cel-lv, .cel-n, .cel-s, .cel-rw, .cel-acts { animation: none !important; }
 }
+.sync { display: flex; align-items: center; justify-content: space-between; gap: 8px 10px; flex-wrap: wrap; }
+.sync #syncSt { flex: 1 1 180px; min-width: 0; }
+.sync-r { flex: none; padding: 6px 14px; border-radius: 999px; background: #fff; color: var(--red); font-weight: 800; font-size: .8rem; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); transition: transform .15s; }
+.sync-r:active { transform: scale(.95); }
+.sync-r[hidden] { display: none; }
+.g-btn2 { display: flex; justify-content: center; min-height: 44px; margin-top: 16px; }
