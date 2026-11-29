@@ -9,18 +9,13 @@
 const SCRIPT_URL = "aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J3RDhmNDE5RVdnb2FjRmJlbnF1QmtIZmF1dzBDbURjOV94a2lWU0wycjF5V0FYR0ZkNFBjQ0M2VDRHSWxYcHpTTHYvZXhlYw==";
 /* (Có thể dán link thường, hoặc link đã mã hoá Base64 nếu không muốn lộ link.) */
 
-/* ⬇️ CLIENT ID ĐĂNG NHẬP GOOGLE (loại "Ứng dụng web" / Web application) ⬇️
-   Đây là mã công khai, không phải mật khẩu. Trong Google Cloud phải thêm
-   https://logue24.github.io vào mục "Authorized JavaScript origins" của Client ID này. */
-const GOOGLE_CLIENT_ID = "27943518436-44i242akocbq8j88btrcputt1bbt6hk3.apps.googleusercontent.com";
-
 const BRAND = 'Giao Ăn Ngon';
-const APP_CACHE = '1277foods-cache-v6';
+const APP_CACHE = '1277foods-cache-v7';
 
 if (typeof window === 'undefined') {
   /* ================= SERVICE WORKER (chạy nền, offline) ================= */
   const CORE = ['./', './index.html', './style.css', './script.js'];
-  const CDN_HOSTS = ['i.ibb.co', 'fonts.googleapis.com', 'fonts.gstatic.com', 'lh3.googleusercontent.com'];
+  const CDN_HOSTS = ['i.ibb.co', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
   self.addEventListener('install', (e) => {
     e.waitUntil(
@@ -530,11 +525,12 @@ const FLAG_BY = new Map(FLAGS.map((f) => [f.c, f]));
 
 /* ---- Kiểm tra & làm sạch dữ liệu trò chơi (gọi khi tải, khi gộp bản sao lưu) ---- */
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
-const newG = () => ({ v: 1, shp: [], flg: [], log: [], ld: [], od: [], ms: { d: '', c: 0 }, seen: {} });
+const newG = () => ({ v: 2, shp: [], flg: [], log: [], ld: [], od: [], ms: { d: '', c: 0 }, seen: {} });
 function normG(g) {
   const out = newG();
   if (!g || typeof g !== 'object') return out;
   const num = (x) => (isFinite(Number(x)) ? Number(x) : 0);
+  out.v = num(g.v) >= 2 ? 2 : 1;
   const ks = new Set();
   (Array.isArray(g.shp) ? g.shp : []).forEach((r) => {
     if (!Array.isArray(r)) return;
@@ -724,6 +720,9 @@ const MENU = [
     giavi: [['Chanh', 2000], ['Ớt tươi', 1000], ['Nước mắm', 2000], ['Tiêu', 2000]],
     ankem: [['Rau thơm', 3000], ['Giá đỗ', 5000], ['Bắp chuối bào', 5000], ['Rau muống bào', 5000]] }
 ];
+/* Mỗi món thuộc một quốc gia (mã như bộ sưu tập quốc kỳ: VN, JP, KR…). Món chưa ghi → Việt Nam.
+   Thêm món nước khác: ghi co: 'JP' … → nước đó tự hiện món, đặt món sẽ mở khóa quốc kỳ nước đó. */
+MENU.forEach((d) => { if (!d.co) d.co = 'VN'; });
 const byId = (id) => MENU.find((d) => d.id === Number(id));
 
 const CATS = {
@@ -766,7 +765,7 @@ const DEF = {
   theme: 'system', font: 'system', fontScale: 0, sort: 'none',
   cart: [], recent: [], orders: [], drafts: [], checkout: null,
   vid: '', visitDone: false, lastCount: null, ordersTab: 'coming',
-  lang: 'vi', cur: '', fx: null, user: null, g: null, mt: 0
+  lang: 'vi', cur: '', fx: null, co: 'VN', g: null, mt: 0
 };
 function loadState() {
   for (const k of [KEY, KEY + '.bak']) {
@@ -780,7 +779,9 @@ function loadState() {
         s.cart = s.cart.filter((l) => l && byId(l.id) && l.qty > 0);
         if (!['vi', 'en', 'ja', 'ko', 'zh', 'th'].includes(s.lang)) s.lang = 'vi';
         if (!['', 'VND', 'USD', 'JPY', 'KRW', 'CNY', 'THB'].includes(s.cur)) s.cur = '';
-        if (!s.user || typeof s.user !== 'object' || !s.user.sub) s.user = null;
+        /* Đã bỏ đăng nhập Google: dọn thông tin tài khoản cũ */
+        delete s.user;
+        if (typeof s.co !== 'string' || !/^[A-Z]{2}$/.test(s.co)) s.co = 'VN';
         s.gNew = !o.g;
         s.g = normG(o.g);
         return s;
@@ -799,7 +800,6 @@ function save() {
   } catch (e) {
     if (!memOnly) { memOnly = true; console.warn('Không lưu được vào trình duyệt:', e); }
   }
-  syncHook();
 }
 
 /* Trạng thái tạm (không cần lưu) */
@@ -974,8 +974,6 @@ Object.assign(TR, {
   "Giảm cỡ chữ": ["Smaller text", "文字を小さく", "글자 작게", "缩小字号", "ลดขนาดตัวอักษร"],
   "Mặc định": ["Default", "標準", "기본", "默认", "ค่าเริ่มต้น"],
   "Tăng cỡ chữ": ["Larger text", "文字を大きく", "글자 크게", "放大字号", "เพิ่มขนาดตัวอักษร"],
-  "Sắp xếp theo giá: Cao đến Thấp": ["Sort by price: High to Low", "価格順：高い順", "가격순: 높은 순", "按价格：从高到低", "เรียงตามราคา: สูงไปต่ำ"],
-  "Sắp xếp theo giá: Thấp đến Cao": ["Sort by price: Low to High", "価格順：安い順", "가격순: 낮은 순", "按价格：从低到高", "เรียงตามราคา: ต่ำไปสูง"],
   "Chia sẻ ngay": ["Share now", "今すぐシェア", "지금 공유", "立即分享", "แชร์เลย"],
   "Sao chép link": ["Copy link", "リンクをコピー", "링크 복사", "复制链接", "คัดลอกลิงก์"],
   "Mã QR code": ["QR code", "QRコード", "QR 코드", "二维码", "คิวอาร์โค้ด"],
@@ -999,7 +997,6 @@ Object.assign(TR, {
   "Cơm": ["Rice", "ご飯もの", "밥", "米饭", "ข้าว"],
   "Bún/Mì/Phở": ["Noodles/Phở", "麺/フォー", "국수/쌀국수", "米线/面/河粉", "ก๋วยเตี๋ยว/เฝอ"],
   "Chọn ngẫu nhiên": ["Random pick", "ランダムに選ぶ", "랜덤 선택", "随机挑选", "สุ่มเลือก"],
-  "Cài đặt": ["Settings", "設定", "설정", "设置", "การตั้งค่า"],
   "Sáng / Tối / Hệ thống": ["Light / Dark / System", "ライト / ダーク / システム", "라이트 / 다크 / 시스템", "浅色 / 深色 / 跟随系统", "สว่าง / มืด / ตามระบบ"],
   "Ngôn ngữ": ["Language", "言語", "언어", "语言", "ภาษา"],
   "Tiền tệ": ["Currency", "通貨", "통화", "货币", "สกุลเงิน"],
@@ -1007,12 +1004,10 @@ Object.assign(TR, {
   "Phông chữ & cỡ chữ": ["Font & text size", "フォントと文字サイズ", "글꼴 및 글자 크기", "字体和字号", "ฟอนต์และขนาดตัวอักษร"],
   "Phông chữ hệ thống": ["System font", "システムフォント", "시스템 글꼴", "系统字体", "ฟอนต์ของระบบ"],
   "Sắp xếp": ["Sort", "並べ替え", "정렬", "排序", "เรียงลำดับ"],
-  "Theo giá món ăn": ["By dish price", "料理の価格順", "메뉴 가격순", "按菜品价格", "ตามราคาอาหาร"],
   "Chia sẻ": ["Share", "シェア", "공유", "分享", "แชร์"],
   "Gửi trang & mã QR": ["Send link & QR code", "リンクとQRコードを送る", "링크 및 QR 코드 보내기", "发送链接和二维码", "ส่งลิงก์และคิวอาร์โค้ด"],
   "Xem gần đây": ["Recently viewed", "最近見た料理", "최근 본 메뉴", "最近浏览", "ดูล่าสุด"],
   "Xem thêm": ["See more", "もっと見る", "더 보기", "查看更多", "ดูเพิ่มเติม"],
-  "Món ăn Việt Nam": ["Vietnamese dishes", "ベトナム料理", "베트남 요리", "越南美食", "อาหารเวียดนาม"],
   "{n} món": ["{n} items", "{n}品", "{n}개", "{n}道", "{n} รายการ"],
   "Giá: Cao đến Thấp": ["Price: High to Low", "価格：高い順", "가격: 높은 순", "价格：从高到低", "ราคา: สูงไปต่ำ"],
   "Giá: Thấp đến Cao": ["Price: Low to High", "価格：安い順", "가격: 낮은 순", "价格：从低到高", "ราคา: ต่ำไปสูง"],
@@ -1236,8 +1231,6 @@ Object.assign(TR, {
   "Gợi ý cho bạn": ["Suggested for you", "おすすめ", "추천 메뉴", "为你推荐", "แนะนำสำหรับคุณ"],
   "Kết quả tìm kiếm": ["Search results", "検索結果", "검색 결과", "搜索结果", "ผลการค้นหา"],
   "Tất cả món": ["All dishes", "すべての料理", "전체 메뉴", "全部菜品", "เมนูทั้งหมด"],
-  "Khách": ["Guest", "ゲスト", "게스트", "访客", "ผู้เยี่ยมชม"],
-  "Tài khoản ảo – dữ liệu chỉ lưu trên máy này": ["Virtual account – data stays on this device only", "仮想アカウント – データはこの端末にのみ保存されます", "가상 계정 – 데이터는 이 기기에만 저장돼요", "虚拟账户 – 数据仅保存在本设备上", "บัญชีเสมือน – ข้อมูลเก็บไว้ในเครื่องนี้เท่านั้น"],
   "Đã giao": ["Delivered", "配達済み", "배달 완료", "已送达", "จัดส่งแล้ว"],
   "Trong giỏ": ["In cart", "カート内", "장바구니", "购物车中", "ในตะกร้า"],
   "Đã xem": ["Viewed", "閲覧済み", "본 메뉴", "已浏览", "ดูแล้ว"],
@@ -1247,8 +1240,6 @@ Object.assign(TR, {
 /* ---------- Từ điển: đăng nhập bằng Google ---------- */
 Object.assign(TR, {
   "Đăng nhập bằng Google": ["Sign in with Google", "Googleでログイン", "Google로 로그인", "使用 Google 登录", "ลงชื่อเข้าใช้ด้วย Google"],
-  "Đã đăng nhập bằng Google": ["Signed in with Google", "Googleでログイン中", "Google로 로그인됨", "已通过 Google 登录", "ลงชื่อเข้าใช้ด้วย Google แล้ว"],
-  "Đăng xuất": ["Sign out", "ログアウト", "로그아웃", "退出登录", "ออกจากระบบ"],
   "Đã đăng xuất": ["Signed out", "ログアウトしました", "로그아웃했어요", "已退出登录", "ออกจากระบบแล้ว"],
   "Xin chào, {n}!": ["Hi, {n}!", "こんにちは、{n}さん！", "안녕하세요, {n}님!", "你好，{n}！", "สวัสดี {n}!"],
   "Đăng nhập không thành công, thử lại nhé": ["Sign-in failed, please try again", "ログインできませんでした。もう一度お試しください", "로그인하지 못했어요. 다시 시도해 주세요", "登录失败，请重试", "ลงชื่อเข้าใช้ไม่สำเร็จ ลองอีกครั้งนะ"],
@@ -1261,20 +1252,9 @@ Object.assign(TR, {
 /* ---------- Từ điển: Shipper emoji, quốc kỳ, cấp độ, chuỗi ngày, nhiệm vụ, sao lưu ---------- */
 Object.assign(TR, {
   /* Tài khoản & dữ liệu */
-  "Đăng nhập Google để tự động sao lưu – đổi máy không mất dữ liệu": ["Sign in with Google to back up automatically – switch devices without losing data", "Googleでログインすると自動バックアップ – 端末を変えてもデータは消えません", "Google로 로그인하면 자동 백업 – 기기를 바꿔도 데이터가 사라지지 않아요", "使用 Google 登录即可自动备份 – 换设备也不丢数据", "ลงชื่อเข้าใช้ด้วย Google เพื่อสำรองข้อมูลอัตโนมัติ – เปลี่ยนเครื่องข้อมูลก็ไม่หาย"],
   "Dữ liệu": ["Data", "データ", "데이터", "数据", "ข้อมูล"],
-  "Xóa toàn bộ dữ liệu trên máy này và bản sao lưu trên tài khoản. Cần xác nhận, sau đó tự đăng xuất.": ["Delete all data on this device and the backup in your account. Requires confirmation, then signs you out.", "この端末のデータとアカウントのバックアップをすべて削除します。確認後、自動的にログアウトします。", "이 기기의 모든 데이터와 계정 백업을 삭제해요. 확인 후 자동으로 로그아웃돼요.", "删除本设备上的所有数据以及账号中的备份。需要确认，之后自动退出登录。", "ลบข้อมูลทั้งหมดในเครื่องนี้และข้อมูลสำรองในบัญชี ต้องยืนยันก่อน แล้วจะออกจากระบบอัตโนมัติ"],
   "Xóa dữ liệu": ["Delete data", "データを削除", "데이터 삭제", "删除数据", "ลบข้อมูล"],
   "Xóa toàn bộ dữ liệu?": ["Delete all data?", "すべてのデータを削除しますか？", "모든 데이터를 삭제할까요?", "删除全部数据？", "ลบข้อมูลทั้งหมดใช่ไหม?"],
-  "Giỏ hàng, đơn hàng, Shipper, quốc kỳ, cấp độ, Xu và chuỗi ngày sẽ bị xóa vĩnh viễn – cả bản sao lưu trên tài khoản Google. Bạn sẽ được đăng xuất.": ["Your cart, orders, Shippers, flags, level, Coins and streaks will be permanently deleted – including the backup in your Google account. You will be signed out.", "カート、注文、Shipper、国旗、レベル、コイン、連続記録が完全に削除されます（Googleアカウントのバックアップも含む）。ログアウトされます。", "장바구니, 주문, Shipper, 국기, 레벨, 코인, 연속 기록이 영구 삭제돼요 – Google 계정의 백업도 포함돼요. 로그아웃됩니다.", "购物车、订单、Shipper、国旗、等级、金币和连续记录将被永久删除 – 包括 Google 账号中的备份。你将被退出登录。", "ตะกร้า คำสั่งซื้อ Shipper ธงชาติ เลเวล เหรียญ และสถิติต่อเนื่องจะถูกลบถาวร – รวมถึงข้อมูลสำรองในบัญชี Google คุณจะถูกออกจากระบบ"],
-  "Xóa và đăng xuất": ["Delete and sign out", "削除してログアウト", "삭제 후 로그아웃", "删除并退出登录", "ลบและออกจากระบบ"],
-  "Cần kết nối mạng": ["Internet connection needed", "インターネット接続が必要です", "인터넷 연결이 필요해요", "需要网络连接", "ต้องเชื่อมต่ออินเทอร์เน็ต"],
-  "Hãy bật mạng để xóa cả bản sao lưu trên tài khoản Google.": ["Turn on the internet to also delete the backup in your Google account.", "Googleアカウントのバックアップも削除するには、インターネットに接続してください。", "Google 계정의 백업까지 삭제하려면 인터넷을 켜 주세요.", "请联网，以便同时删除 Google 账号中的备份。", "โปรดเชื่อมต่ออินเทอร์เน็ตเพื่อลบข้อมูลสำรองในบัญชี Google ด้วย"],
-  "Đang xóa…": ["Deleting…", "削除中…", "삭제 중…", "正在删除…", "กำลังลบ…"],
-  "Chưa xóa được": ["Couldn't delete", "削除できませんでした", "삭제하지 못했어요", "未能删除", "ยังลบไม่ได้"],
-  "Đang kết nối lại bản sao lưu của tài khoản – vui lòng thử lại sau giây lát.": ["Reconnecting your account backup – please try again in a moment.", "アカウントのバックアップに再接続しています – 少し待ってからもう一度お試しください。", "계정 백업에 다시 연결하는 중이에요 – 잠시 후 다시 시도해 주세요.", "正在重新连接账号备份 – 请稍后再试。", "กำลังเชื่อมต่อข้อมูลสำรองของบัญชีอีกครั้ง – โปรดลองใหม่ในอีกสักครู่"],
-  "Không kết nối được máy chủ sao lưu. Vui lòng thử lại sau.": ["Couldn't reach the backup server. Please try again later.", "バックアップサーバーに接続できません。後でもう一度お試しください。", "백업 서버에 연결할 수 없어요. 나중에 다시 시도해 주세요.", "无法连接备份服务器，请稍后再试。", "เชื่อมต่อเซิร์ฟเวอร์สำรองข้อมูลไม่ได้ โปรดลองใหม่ภายหลัง"],
-  "Đã xóa dữ liệu và đăng xuất": ["Data deleted and signed out", "データを削除してログアウトしました", "데이터를 삭제하고 로그아웃했어요", "已删除数据并退出登录", "ลบข้อมูลและออกจากระบบแล้ว"],
 
   /* Sao lưu tự động */
   "Bản sao lưu đã bị xóa từ thiết bị khác": ["The backup was deleted from another device", "バックアップは別の端末で削除されました", "다른 기기에서 백업이 삭제됐어요", "备份已在其他设备上删除", "ข้อมูลสำรองถูกลบจากอุปกรณ์อื่นแล้ว"],
@@ -1301,8 +1281,6 @@ Object.assign(TR, {
   "Hoàn thành bộ sưu tập!": ["Collection complete!", "コレクション完成！", "컬렉션 완성!", "收藏完成！", "สะสมครบแล้ว!"],
   "Bạn đã sở hữu toàn bộ {n} Shipper. Từ nay không cấp lại Shipper cũ.": ["You own all {n} Shippers. Old Shippers will not be given again.", "{n} 人の Shipper をすべて獲得しました。今後、獲得済みの Shipper は再配布されません。", "Shipper {n}명을 모두 모았어요. 앞으로 이미 받은 Shipper는 다시 지급하지 않아요.", "你已拥有全部 {n} 位 Shipper。今后不会重复发放已有的 Shipper。", "คุณมี Shipper ครบทั้ง {n} ตัวแล้ว จากนี้จะไม่ได้รับ Shipper เดิมซ้ำ"],
   "Quốc kỳ mới!": ["New flag!", "新しい国旗！", "새 국기!", "新国旗！", "ธงชาติใหม่!"],
-  "Món quốc gia": ["National dish", "国民食", "국민 음식", "国民美食", "อาหารประจำชาติ"],
-  "Mốc {n} đơn": ["{n}-order milestone", "{n} 件達成", "{n}건 달성", "{n} 单里程碑", "ครบ {n} คำสั่งซื้อ"],
   "Xem quốc kỳ": ["View flags", "国旗を見る", "국기 보기", "查看国旗", "ดูธงชาติ"],
   "Lên cấp!": ["Level up!", "レベルアップ！", "레벨 업!", "升级了！", "เลเวลอัป!"],
   "Cấp": ["Level", "レベル", "레벨", "等级", "เลเวล"],
@@ -1340,21 +1318,16 @@ Object.assign(TR, {
   "Đơn mở khóa": ["Unlocking order", "解放した注文", "잠금 해제한 주문", "解锁订单", "คำสั่งซื้อที่ปลดล็อก"],
   "Chưa mở khóa – hoàn thành đơn hàng để nhận Shipper ngẫu nhiên.": ["Locked – complete orders to get random Shippers.", "未解放 – 注文を完了してランダムな Shipper を獲得しよう。", "잠김 – 주문을 완료하면 무작위 Shipper를 받아요.", "未解锁 – 完成订单即可随机获得 Shipper。", "ยังไม่ปลดล็อก – ทำคำสั่งซื้อให้สำเร็จเพื่อรับ Shipper แบบสุ่ม"],
   "Hoàn thành bộ sưu tập": ["Complete the collection", "コレクション完成", "컬렉션 완성", "完成收藏", "สะสมให้ครบ"],
-  "còn {n}": ["{n} left", "残り {n}", "{n}개 남음", "还剩 {n}", "เหลือ {n}"],
 
   /* Quốc kỳ */
   "Không tìm thấy quốc kỳ phù hợp": ["No matching flag found", "該当する国旗が見つかりません", "일치하는 국기가 없어요", "未找到匹配的国旗", "ไม่พบธงชาติที่ตรงกัน"],
   "quốc kỳ": ["flags", "国旗", "국기", "面国旗", "ธงชาติ"],
   "Quốc kỳ hiện tại": ["Current flag", "現在の国旗", "현재 국기", "当前国旗", "ธงชาติปัจจุบัน"],
-  "Đã giao {n} đơn": ["{n} orders delivered", "{n} 件配達済み", "{n}건 배달 완료", "已送达 {n} 单", "จัดส่งแล้ว {n} คำสั่งซื้อ"],
-  "Còn {n} đơn nữa để mở khóa quốc kỳ tiếp theo": ["{n} more orders to unlock the next flag", "あと {n} 件で次の国旗を解放", "{n}건 더 주문하면 다음 국기 잠금 해제", "再完成 {n} 单即可解锁下一面国旗", "อีก {n} คำสั่งซื้อจะปลดล็อกธงชาติถัดไป"],
   "Đã sưu tầm đủ quốc kỳ!": ["All flags collected!", "国旗をすべて集めました！", "국기를 모두 모았어요!", "已集齐所有国旗！", "สะสมธงชาติครบแล้ว!"],
   "Chưa có quốc kỳ nào": ["No flags yet", "国旗はまだありません", "아직 국기가 없어요", "还没有任何国旗", "ยังไม่มีธงชาติเลย"],
-  "Hoàn thành đơn hàng đầu tiên để nhận quốc kỳ Việt Nam.": ["Complete your first order to get the Vietnam flag.", "最初の注文を完了してベトナム国旗を獲得しよう。", "첫 주문을 완료하면 베트남 국기를 받아요.", "完成第一笔订单即可获得越南国旗。", "ทำคำสั่งซื้อแรกให้สำเร็จเพื่อรับธงชาติเวียดนาม"],
   "Tìm quốc gia, món ăn…": ["Search countries, dishes…", "国・料理を検索…", "국가, 음식 검색…", "搜索国家、美食…", "ค้นหาประเทศ อาหาร…"],
   "Đã mở khóa": ["Unlocked", "解放済み", "잠금 해제됨", "已解锁", "ปลดล็อกแล้ว"],
   "Chưa mở khóa": ["Locked", "未解放", "잠김", "未解锁", "ยังไม่ปลดล็อก"],
-  "Còn {n} đơn nữa để mở khóa": ["{n} more orders to unlock", "あと {n} 件で解放", "{n}건 더 주문하면 잠금 해제", "再完成 {n} 单即可解锁", "อีก {n} คำสั่งซื้อจะปลดล็อก"],
   "Đơn #{c}": ["Order #{c}", "注文 #{c}", "주문 #{c}", "订单 #{c}", "คำสั่งซื้อ #{c}"],
 
   /* Cấp độ */
@@ -1419,7 +1392,6 @@ Object.assign(TR, {
   "Nếm thử cả thực đơn": ["Taste the whole menu", "メニューを全制覇", "전 메뉴 맛보기", "尝遍整个菜单", "ชิมให้ครบทุกเมนู"],
   "Đặt đủ {n} món khác nhau": ["Order all {n} different dishes", "{n} 種類の料理をすべて注文", "서로 다른 메뉴 {n}개 모두 주문", "点齐 {n} 道不同的菜", "สั่งครบ {n} เมนูที่ต่างกัน"],
   "Đạt cấp {n}": ["Reach level {n}", "レベル {n} に到達", "레벨 {n} 달성", "达到 {n} 级", "ถึงเลเวล {n}"],
-  "Liên kết tài khoản Google": ["Link your Google account", "Googleアカウントを連携", "Google 계정 연결", "关联 Google 账号", "เชื่อมบัญชี Google"],
 
   /* 12 nhóm Shipper */
   "Trái cây": ["Fruits", "フルーツ", "과일", "水果", "ผลไม้"],
@@ -1433,7 +1405,27 @@ Object.assign(TR, {
   "Chim": ["Birds", "鳥", "새", "鸟类", "นก"],
   "Sinh vật biển": ["Sea life", "海の生き物", "바다 생물", "海洋生物", "สัตว์ทะเล"],
   "Côn trùng": ["Insects", "昆虫", "곤충", "昆虫", "แมลง"],
-  "Các emoji khác": ["Other emoji", "その他の絵文字", "기타 이모지", "其他表情", "อีโมจิอื่น ๆ"]
+  "Các emoji khác": ["Other emoji", "その他の絵文字", "기타 이모지", "其他表情", "อีโมจิอื่น ๆ"],
+  "Chọn quốc gia": ["Choose a country", "国を選ぶ", "국가 선택", "选择国家", "เลือกประเทศ"],
+  "Đang cập nhật": ["Coming soon", "準備中", "업데이트 중", "更新中", "กำลังอัปเดต"],
+  "Món ăn {c}": ["{c} dishes", "{c}の料理", "{c} 요리", "{c}美食", "อาหาร{c}"],
+  "Món ăn {c} đang được cập nhật. Trong lúc chờ, bạn thử món Việt Nam nhé!": ["{c} dishes are coming soon. Meanwhile, try some Vietnamese food!", "{c}の料理は準備中です。それまでベトナム料理をどうぞ!", "{c} 요리는 준비 중이에요. 그동안 베트남 요리를 맛보세요!", "{c}美食正在更新中。等待期间,先尝尝越南菜吧!", "อาหาร{c}กำลังอัปเดต ระหว่างนี้ลองอาหารเวียดนามก่อนนะ!"],
+  "Xem món Việt Nam": ["See Vietnamese dishes", "ベトナム料理を見る", "베트남 요리 보기", "查看越南菜", "ดูอาหารเวียดนาม"],
+  "Ngôn ngữ & tiền tệ": ["Language & currency", "言語と通貨", "언어 및 통화", "语言和货币", "ภาษาและสกุลเงิน"],
+  "Vuốt ngang để xem thêm": ["Swipe for more", "横にスワイプ", "옆으로 밀어 더 보기", "左右滑动查看更多", "ปัดเพื่อดูเพิ่ม"],
+  "Giao diện & thông báo": ["Appearance & notifications", "外観と通知", "화면 및 알림", "外观和通知", "หน้าตาและการแจ้งเตือน"],
+  "Cá nhân": ["Me", "マイページ", "내 정보", "我的", "ของฉัน"],
+  "Thành tích & bộ sưu tập": ["Achievements & collections", "実績とコレクション", "업적 및 컬렉션", "成就与收藏", "ความสำเร็จและคอลเลกชัน"],
+  "Dữ liệu được tự động lưu trên máy này. Xóa dữ liệu cần xác nhận và không thể hoàn tác.": ["Your data is saved automatically on this device. Deleting it needs confirmation and can't be undone.", "データはこの端末に自動保存されます。削除には確認が必要で、元に戻せません。", "데이터는 이 기기에 자동 저장돼요. 삭제하려면 확인이 필요하며 되돌릴 수 없어요.", "数据会自动保存在此设备上。删除需要确认,且无法撤销。", "ข้อมูลถูกบันทึกอัตโนมัติในเครื่องนี้ การลบต้องยืนยันและย้อนกลับไม่ได้"],
+  "Mở khóa nhờ món {d}": ["Unlocked by {d}", "{d}で解放", "{d} 주문으로 잠금 해제", "通过{d}解锁", "ปลดล็อกจาก {d}"],
+  "Đặt món {c} để mở khóa": ["Order a {c} dish to unlock", "{c}の料理を注文して解放", "{c} 요리를 주문해 잠금 해제", "点一道{c}菜即可解锁", "สั่งอาหาร{c}เพื่อปลดล็อก"],
+  "Chưa có món – đang cập nhật": ["No dishes yet – coming soon", "料理はまだありません – 準備中", "아직 요리가 없어요 – 업데이트 중", "暂无菜品 – 更新中", "ยังไม่มีเมนู – กำลังอัปเดต"],
+  "{n} nước đã có món": ["{n} countries with dishes", "料理がある国: {n}", "요리가 있는 나라 {n}곳", "{n}个国家已有菜品", "มีเมนูแล้ว {n} ประเทศ"],
+  "Món ăn các nước khác đang cập nhật – quay lại sau nhé!": ["Dishes from other countries are coming soon – check back later!", "他の国の料理は準備中です。また見に来てね!", "다른 나라 요리는 준비 중이에요 – 나중에 다시 와 주세요!", "其他国家的菜品正在更新 – 稍后再来看看吧!", "อาหารประเทศอื่นกำลังอัปเดต – แวะมาใหม่นะ!"],
+  "Đặt món của một nước và nhận hàng thành công để mở khóa quốc kỳ nước đó.": ["Order a country's dish and get it delivered to unlock that country's flag.", "国の料理を注文して配達が完了すると、その国の国旗が解放されます。", "한 나라의 요리를 주문해 배달이 완료되면 그 나라 국기가 열려요.", "点一道某国的菜并成功送达,即可解锁该国国旗。", "สั่งอาหารของประเทศใดและได้รับสำเร็จ เพื่อปลดล็อกธงชาติประเทศนั้น"],
+  "Xem món {c}": ["See {c} dishes", "{c}の料理を見る", "{c} 요리 보기", "查看{c}菜", "ดูอาหาร{c}"],
+  "Giỏ hàng, đơn hàng, Shipper, quốc kỳ, cấp độ, Xu và chuỗi ngày trên máy này sẽ bị xóa vĩnh viễn.": ["Your cart, orders, Shippers, flags, level, Coins and streaks on this device will be permanently deleted.", "この端末のカート、注文、Shipper、国旗、レベル、コイン、連続記録が完全に削除されます。", "이 기기의 장바구니, 주문, Shipper, 국기, 레벨, 코인, 연속 기록이 영구 삭제돼요.", "此设备上的购物车、订单、Shipper、国旗、等级、金币和连续记录将被永久删除。", "ตะกร้า คำสั่งซื้อ Shipper ธงชาติ เลเวล เหรียญ และสถิติต่อเนื่องในเครื่องนี้จะถูกลบถาวร"],
+  "Đã xóa toàn bộ dữ liệu": ["All data deleted", "すべてのデータを削除しました", "모든 데이터가 삭제되었어요", "已删除全部数据", "ลบข้อมูลทั้งหมดแล้ว"],
 });
 
 /* ---------- Mã QR (tự tạo, không cần mạng) ---------- */
@@ -1735,9 +1727,62 @@ const fsText = () => t('Cỡ chữ hiện tại: {v}', { v: fsLabel() });
 const langSub = () => langInfo().n + (L() !== 'en' ? ' · Language' : '');
 const curSub = () => { const c = curInfo(); return `${c.k} (${c.s})`; };
 
+/* ---------- Quốc gia & món theo quốc gia ---------- */
+const coDishes = (c) => MENU.filter((d) => d.co === c);
+/* Nước đã có món lên trước (giữ thứ tự gốc), nước chưa có món ghi "Đang cập nhật" */
+const COUNTRIES = FLAGS.slice().sort((x, y) => (coDishes(y.c).length ? 1 : 0) - (coDishes(x.c).length ? 1 : 0));
+const curCo = () => FLAG_BY.get(S.co) || FLAG_BY.get('VN') || COUNTRIES[0];
+function coStripHtml() {
+  return `<div class="co-strip" id="coStrip" role="tablist" aria-label="${esc(t('Chọn quốc gia'))}">${COUNTRIES.map((f) => {
+    const n = coDishes(f.c).length, on = f.c === curCo().c;
+    return `<button class="co${on ? ' on' : ''}${n ? '' : ' soon'}" role="tab" aria-selected="${on}" data-act="co" data-v="${f.c}">
+      <span class="co-f emj">${f.f}</span><span class="co-n">${esc(nx(f.n))}</span><small class="co-s">${n ? t('{n} món', { n }) : t('Đang cập nhật')}</small></button>`;
+  }).join('')}</div>`;
+}
+/* Nút sắp xếp đặt ngay trên danh sách món */
+function sortChips() {
+  return `<div class="sort-chips" role="group" aria-label="${esc(t('Sắp xếp'))}">
+    <span class="sort-l">${ic('sort')}<b>${t('Sắp xếp')}</b></span>
+    <button class="chip ${S.sort === 'desc' ? 'on' : ''}" data-act="sort" data-v="desc">${ic('sortDown')} ${t('Giá: Cao đến Thấp')} <span class="tk">${ic('check')}</span></button>
+    <button class="chip ${S.sort === 'asc' ? 'on' : ''}" data-act="sort" data-v="asc">${ic('sortUp')} ${t('Giá: Thấp đến Cao')} <span class="tk">${ic('check')}</span></button>
+  </div>`;
+}
+/* Danh sách món trên Trang chủ: theo quốc gia đang chọn; đang tìm kiếm thì tìm trong mọi quốc gia */
+function menuBodyHtml() {
+  const q = UI.q.trim(), f = curCo();
+  if (q) {
+    const list = sortList(filterQ(MENU, UI.q));
+    return `<div class="sec-h menu-h"><h2 class="big-h">${ic('search')} ${t('Kết quả tìm kiếm')}</h2><span class="muted" id="menuCount">${t('{n} món', { n: list.length })}</span></div>
+      ${list.length ? sortChips() : ''}<div class="grid" id="grid">${gridHtml(list, UI.q)}</div>`;
+  }
+  const all = coDishes(f.c), list = sortList(all);
+  const head = `<div class="sec-h menu-h"><h2 class="big-h"><span class="emj">${f.f}</span> ${t('Món ăn {c}', { c: esc(nx(f.n)) })}</h2><span class="muted" id="menuCount">${all.length ? t('{n} món', { n: all.length }) : ''}</span></div>`;
+  if (!all.length) {
+    return head + `<div class="co-soon">${emptyBox(`<span class="emj">${f.f}</span>`, t('Đang cập nhật'),
+      t('Món ăn {c} đang được cập nhật. Trong lúc chờ, bạn thử món Việt Nam nhé!', { c: esc(nx(f.n)) }),
+      `<button class="btn btn-red" data-act="co" data-v="VN"><span class="emj">🇻🇳</span> ${t('Xem món Việt Nam')}</button>`)}</div>`;
+  }
+  return head + sortChips() + `<div class="grid" id="grid">${gridHtml(list, '')}</div>`;
+}
+/* Nút Ngôn ngữ · Tiền tệ trên đầu trang */
+function lcBtn() {
+  return `<button class="lc-btn" data-act="lc" aria-label="${esc(t('Ngôn ngữ') + ' · ' + t('Tiền tệ'))}">${ic('globe')}<span class="lc-t">${langInfo().code} · ${esc(curInfo().s)}</span></button>`;
+}
+function lcBodyHtml() {
+  return `<div class="lc-h">${ic('globe')} ${t('Ngôn ngữ')}</div>
+    <div class="opts">${LANGS.map((l) => opt('lang', l.k, `<span class="lg-code">${l.code}</span>${esc(l.n)}`, L() === l.k, '', '', l.k)).join('')}</div>
+    <div class="lc-h">${ic('coin')} ${t('Tiền tệ')}</div>
+    <div class="opts lc-cur">${CURS.map((c) => opt('cur', c.k, `${c.k} (${c.s})`, curInfo().k === c.k, 'coin')).join('')}</div>
+    <div class="fs-val fx-note" id="fxNote">${fxNote()}</div>`;
+}
+function openLc() {
+  modal(`<button class="m-x" data-act="close-modal" aria-label="${esc(t('Đóng'))}">${ic('x')}</button>
+    <div class="lc-t1">${t('Ngôn ngữ & tiền tệ')}</div><div id="lcBody">${lcBodyHtml()}</div>`, 'lc-mo');
+}
+const refreshLc = () => { const b = $('#lcBody'); if (b) b.innerHTML = lcBodyHtml(); const m = $('.lc-mo .lc-t1'); if (m) m.textContent = t('Ngôn ngữ & tiền tệ'); const x = $('.lc-mo .m-x'); if (x) x.setAttribute('aria-label', t('Đóng')); };
+
 /* ---------- Trang chủ ---------- */
 function vHome() {
-  const list = sortList(filterQ(MENU, UI.q));
   const act = activeOrders().length;
   const fl = ['🍜', '🥢', '🌶️', '🥖', '🍋', '🦐', '🌿', '🍲'];
   const floaties = fl.map((e, i) => `<span class="floaty" style="left:${[4, 88, 72, 30, 52, 12, 94, 62][i]}%;top:${[8, 12, 70, 82, 6, 58, 48, 38][i]}%;animation-delay:${i * -0.9}s">${e}</span>`).join('');
@@ -1760,6 +1805,7 @@ function vHome() {
       <input id="q" type="search" placeholder="${esc(t('Tìm kiếm'))}" value="${esc(UI.q)}" enterkeyhint="search" aria-label="${esc(t('Tìm kiếm món ăn'))}">
       <button type="submit" class="search-btn">${t('Tìm kiếm')}</button>
     </form>
+    ${lcBtn()}
     ${cartBtn()}
   </div></header>
 
@@ -1776,8 +1822,6 @@ function vHome() {
       </div>
     </section>
 
-    ${gSumHtml(false)}
-
     <section class="quick">
       <button class="qt stg" style="--d:40ms" data-go="#/orders"><span class="qt-e">🧾</span><span>${t('Đơn hàng')}</span><span class="badge ${act ? '' : 'hide'}" data-actn>${act}</span></button>
       <button class="qt stg" style="--d:80ms" data-go="#/cat/bun"><span class="qt-e">🍜</span><span>${t('Bún, Mì, Phở')}</span></button>
@@ -1785,19 +1829,26 @@ function vHome() {
       <button class="qt qt-rand stg" style="--d:160ms" data-act="random"><span class="qt-e">${ic('dice')}</span><span>${t('Chọn ngẫu nhiên')}</span></button>
     </section>
 
-    <section class="sec">
-      <div class="sec-h"><h2>${t('Xem gần đây')}</h2><button class="more" data-go="#/recent">${t('Xem thêm')} ${ic('right')}</button></div>
-      ${recentHtml}
+    <section class="sec co-sec" id="countries">
+      <div class="sec-h"><h2>${t('Chọn quốc gia')}</h2><span class="muted co-hint">${t('Vuốt ngang để xem thêm')} ${ic('right')}</span></div>
+      ${coStripHtml()}
     </section>
 
     <section class="sec" id="menu">
-      <div class="sec-h"><h2 class="big-h">${t('Món ăn Việt Nam')}</h2><span class="muted" id="menuCount">${t('{n} món', { n: list.length })}</span></div>
-      <div class="grid" id="grid">${gridHtml(list, UI.q)}</div>
+      <div id="menuBody">${menuBodyHtml()}</div>
+    </section>
+
+    ${gSumHtml(false)}
+
+    <section class="sec">
+      <div class="sec-h"><h2>${t('Xem gần đây')}</h2><button class="more" data-go="#/recent">${t('Xem thêm')} ${ic('right')}</button></div>
+      ${recentHtml}
     </section>
   </div>
   ${footer()}`;
 }
 function refreshGrid() {
+  if (curRoute === '#/') { const m = $('#menuBody'); if (m) m.innerHTML = menuBodyHtml(); return; }
   const g = $('#grid');
   if (!g) return;
   const list = sortList(filterQ(MENU, UI.q));
@@ -1806,9 +1857,53 @@ function refreshGrid() {
   if (c) c.textContent = t('{n} món', { n: list.length });
   const hd = $('#menuHead');
   if (hd) hd.textContent = t(UI.q.trim() ? 'Kết quả tìm kiếm' : 'Tất cả món');
+  const sc = $('#sortBox');
+  if (sc) sc.innerHTML = list.length ? sortChips() : '';
 }
+/* Chọn quốc gia: chạm vào cờ, hoặc vuốt ngang trên danh sách món */
+function pickCo(c, dir = 0) {
+  if (!FLAG_BY.has(c)) return;
+  const changed = c !== S.co;
+  S.co = c; save();
+  if (curRoute !== '#/') {
+    UI.q = '';
+    if ($('#modal-root .mo')) closeModal(true);
+    go('#/');
+    setTimeout(() => { const m = $('#countries'); if (m) window.scrollTo({ top: m.getBoundingClientRect().top + window.scrollY - 90 }); const sel = $(`#coStrip .co[data-v="${c}"]`), strip = $('#coStrip'); if (sel && strip) strip.scrollLeft = sel.offsetLeft - (strip.clientWidth - sel.offsetWidth) / 2; }, 80);
+    return;
+  }
+  if (UI.q) { UI.q = ''; const q = $('#q'); if (q) q.value = ''; }
+  $$('#coStrip .co').forEach((b) => { const on = b.dataset.v === c; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  const sel = $(`#coStrip .co[data-v="${c}"]`), strip = $('#coStrip');
+  if (sel && strip) strip.scrollTo({ left: sel.offsetLeft - (strip.clientWidth - sel.offsetWidth) / 2, behavior: 'smooth' });
+  const m = $('#menuBody');
+  if (m && (changed || dir)) {
+    m.innerHTML = menuBodyHtml();
+    m.classList.remove('slide-l', 'slide-r'); void m.offsetWidth;
+    m.classList.add(dir < 0 ? 'slide-r' : 'slide-l');
+  }
+}
+function coStep(d) {
+  const i = COUNTRIES.findIndex((f) => f.c === curCo().c);
+  const n = COUNTRIES[i + d];
+  if (n) pickCo(n.c, d);
+}
+(() => {
+  let sx = 0, sy = 0, st = 0, on = false;
+  document.addEventListener('touchstart', (e) => {
+    on = !!(e.target.closest && e.target.closest('#menuBody')) && e.touches.length === 1 && !UI.q;
+    if (!on) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!on) return;
+    on = false;
+    const p = e.changedTouches[0], dx = p.clientX - sx, dy = p.clientY - sy;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8 && Date.now() - st < 800) coStep(dx < 0 ? 1 : -1);
+  }, { passive: true });
+})();
 
-/* ---------- Cài đặt & tiện ích (nằm trong trang Tài khoản) ---------- */
+/* ---------- Cài đặt & tiện ích (trong trang Cá nhân) ---------- */
 function toolsHtml() {
   const settings = `
     <div class="lbl">${t('Giao diện')}</div>
@@ -1820,10 +1915,6 @@ function toolsHtml() {
     <div class="lbl" style="margin-top:14px">${t('Thông báo')}</div>
     <div class="notif-row" id="notifRow">${notifHtml()}</div>`;
 
-  const langs = `<div class="opts">${LANGS.map((l) => opt('lang', l.k, `<span class="lg-code">${l.code}</span>${esc(l.n)}`, L() === l.k, '', '', l.k)).join('')}</div>`;
-  const curs = `<div class="opts">${CURS.map((c) => opt('cur', c.k, `${c.k} (${c.s})`, curInfo().k === c.k, 'coin')).join('')}</div>
-    <div class="fs-val fx-note" id="fxNote">${fxNote()}</div>`;
-
   const fonts = `
     <div class="opts">${FONTS.map((f) => opt('font', f.k, esc(t(f.n)), S.font === f.k, '', `font-family:${esc(fontStack(f))}`)).join('')}</div>
     <div class="lbl" style="margin-top:14px">${t('Đổi cỡ chữ')}</div>
@@ -1833,11 +1924,6 @@ function toolsHtml() {
       <button class="fs-btn" data-act="fs" data-v="1" aria-label="${esc(t('Tăng cỡ chữ'))}">A+</button>
     </div>
     <div class="fs-val" id="fsVal">${fsText()}</div>`;
-
-  const sorts = `<div class="opts">
-      ${opt('sort', 'desc', t('Sắp xếp theo giá: Cao đến Thấp'), S.sort === 'desc', 'sortDown')}
-      ${opt('sort', 'asc', t('Sắp xếp theo giá: Thấp đến Cao'), S.sort === 'asc', 'sortUp')}
-    </div>`;
 
   const share = `
     <div class="share-grid">
@@ -1850,11 +1936,13 @@ function toolsHtml() {
 
   return `
     <section class="tools">
-      ${acc('settings', 'gear', t('Cài đặt'), settings, { sub_t: t('Sáng / Tối / Hệ thống') })}
-      ${acc('lang', 'globe', t('Ngôn ngữ'), langs, { sub_t: esc(langSub()) })}
-      ${acc('cur', 'coin', t('Tiền tệ'), curs, { sub_t: esc(curSub()) })}
+      <button class="acc acc-link" data-act="lc">
+        <span class="acc-h"><span class="acc-ic">${ic('globe')}</span>
+        <span class="acc-t">${t('Ngôn ngữ & tiền tệ')}<small>${esc(langInfo().n)} · ${esc(curSub())}</small></span>
+        <span class="acc-chev r">${ic('right')}</span></span>
+      </button>
+      ${acc('settings', 'gear', t('Giao diện & thông báo'), settings, { sub_t: t('Sáng / Tối / Hệ thống') })}
       ${acc('font', 'type', t('Đổi phông chữ'), fonts, { sub_t: t('Phông chữ & cỡ chữ') })}
-      ${acc('sort', 'sort', t('Sắp xếp'), sorts, { sub_t: t('Theo giá món ăn') })}
       ${acc('share', 'share', t('Chia sẻ'), share, { sub_t: t('Gửi trang & mã QR') })}
     </section>`;
 }
@@ -1876,43 +1964,55 @@ function vSearch() {
     </div>
     <section class="sec" id="menu">
       <div class="sec-h"><h2 class="big-h" id="menuHead">${t(UI.q.trim() ? 'Kết quả tìm kiếm' : 'Tất cả món')}</h2><span class="muted" id="menuCount">${t('{n} món', { n: list.length })}</span></div>
+      <div id="sortBox">${list.length ? sortChips() : ''}</div>
       <div class="grid" id="grid">${gridHtml(list, UI.q)}</div>
     </section>
   </div>
   ${footer()}`;
 }
 
-/* ---------- Trang Tài khoản ---------- */
+/* ---------- Trang Cá nhân (thay cho Tài khoản – không cần đăng nhập) ---------- */
 function vAccount() {
-  const u = S.user;
+  const lv = levelInfo(), ls = streakOf(G().ld);
+  const se = curShipper(), s = se ? shpOf(se) : null, f = curFlag();
   const delivered = S.orders.filter((o) => stageOf(o) === 3).length;
   const stat = (go, n, label) => `<button class="ac-st" data-go="${go}"><b>${numFmt(n)}</b><span>${label}</span></button>`;
-  return `${topbar(t('Tài khoản'))}
+  const ready = misReady();
+  const rows = [['#/shippers', '🧺', t('Bộ sưu tập Shipper'), `${shpCount()}/${SHIPPERS.length}`],
+    ['#/flags', '🏁', t('Bộ sưu tập quốc kỳ'), `${f ? `<span class="emj">${f.f}</span> ` : ''}${flgCount()}/${FLAGS.length}`],
+    ['#/level', '⭐', t('Cấp độ'), t('Cấp {n}', { n: lv.lv })],
+    ['#/streak', '🔥', t('Chuỗi ngày'), t('{n} ngày', { n: ls.cur })],
+    ['#/missions', '🎯', t('Nhiệm vụ & thành tích'), ready ? `<span class="badge">${ready}</span>` : '']];
+  return `${topbar(t('Cá nhân'))}
   <div class="${pageCls()}">
-    <section class="acct stg">
-      ${u ? `<div class="ac-top">
-        <div class="ac-av ac-av-u">${avatarHtml(u, 'ac-img')}</div>
-        <div class="ac-who"><div class="ac-n">${esc(u.name)}</div>${u.email ? `<div class="ac-s ac-mail">${esc(u.email)}</div>` : ''}
-          <div class="ac-g">${G_LOGO}<span>${t('Đã đăng nhập bằng Google')}</span></div></div>
+    <section class="acct me stg" id="gSum">
+      <div class="ac-top">
+        <button class="ac-av emj" data-go="#/shippers" aria-label="${esc(t('Bộ sưu tập Shipper'))}">${se || '😋'}</button>
+        <div class="ac-who">
+          <div class="ac-n">${esc(titleOf(lv.lv))}</div>
+          <div class="ac-s">${s ? `${t('Shipper hiện tại')}: <b>${esc(shpName(s))}</b>` : t('Hoàn thành đơn đầu tiên để nhận Shipper')}</div>
+        </div>
       </div>
-      ${syncBoxHtml()}` : `<div class="ac-top">
-        <div class="ac-av" aria-hidden="true">😋</div>
-        <div class="ac-who"><div class="ac-n">${t('Khách')}</div><div class="ac-s">${scriptUrl() ? t('Đăng nhập Google để tự động sao lưu – đổi máy không mất dữ liệu') : t('Tài khoản ảo – dữ liệu chỉ lưu trên máy này')}</div></div>
-      </div>
-      <div class="ac-login"><div id="gBtn" class="g-btn"></div><p id="gNote" class="g-note" aria-live="polite"></p></div>`}
+      <button class="me-lv" data-go="#/level">
+        <span class="me-lv-t"><b>${t('Cấp {n}', { n: lv.lv })}</b><span>${numFmt(lv.cur)} / ${numFmt(lv.need)} XP</span></span>
+        ${bar(lv.pct)}
+        <span class="me-chips"><span>🪙 ${numFmt(xuTotal())} ${t('Xu')}</span><span><span class="fire${ls.cur ? '' : ' off'}">🔥</span> ${t('{n} ngày', { n: ls.cur })}</span><span>${t('Tổng {n} XP', { n: numFmt(lv.total) })}</span></span>
+      </button>
       <div class="ac-stats">
         ${stat('#/orders', S.orders.length, t('Đơn hàng'))}
         ${stat('#/orders', delivered, t('Đã giao'))}
         ${stat('#/cart', cartCount(), t('Trong giỏ'))}
         ${stat('#/recent', S.recent.filter((r) => byId(r.id)).length, t('Đã xem'))}
       </div>
-      ${u ? `<button class="ac-out" data-act="gout">${ic('logout')}<span>${t('Đăng xuất')}</span></button>` : ''}
     </section>
-    ${gSumHtml(true)}
+    <section class="gsum full stg" style="--d:40ms">
+      <h2 class="gs-h">${t('Thành tích & bộ sưu tập')}</h2>
+      <div class="gs-menu">${rows.map(([h, e, n, v]) => `<button class="gs-row" data-go="${h}"><span class="gs-re">${e}</span><span class="gs-rn">${n}</span><span class="gs-rv">${v}</span>${ic('right')}</button>`).join('')}</div>
+    </section>
     <div class="sec-h" style="margin-top:22px"><h2>${t('Cài đặt & tiện ích')}</h2></div>
     ${toolsHtml()}
     <section class="danger stg"><h2 class="gx-h">🗑️ ${t('Dữ liệu')}</h2>
-      <p class="muted">${t('Xóa toàn bộ dữ liệu trên máy này và bản sao lưu trên tài khoản. Cần xác nhận, sau đó tự đăng xuất.')}</p>
+      <p class="muted">${t('Dữ liệu được tự động lưu trên máy này. Xóa dữ liệu cần xác nhận và không thể hoàn tác.')}</p>
       <button class="btn btn-ghost danger-b" data-act="wipe">${ic('trash')} ${t('Xóa dữ liệu')}</button>
     </section>
   </div>
@@ -1925,7 +2025,7 @@ const NAV = [
   { h: '#/search', icon: 'search', n: 'Tìm kiếm' },
   { h: '#/cart', icon: 'cart', n: 'Giỏ hàng', badge: 'cart' },
   { h: '#/orders', icon: 'receipt', n: 'Đơn hàng', badge: 'act' },
-  { h: '#/account', icon: 'user', n: 'Tài khoản' }
+  { h: '#/account', icon: 'user', n: 'Cá nhân' }
 ];
 const NAV_ROOTS = NAV.map((x) => x.h);
 function navTab(h) {
@@ -1943,7 +2043,7 @@ function renderNav(h) {
   const hide = navHidden(h), cur = navTab(h);
   document.body.classList.toggle('has-nav', !hide);
   nav.hidden = hide;
-  const key = L() + '|' + cur + '|' + hide + '|' + (S.user ? S.user.sub + S.user.pic : '');
+  const key = L() + '|' + cur + '|' + hide;
   if (key === navKey) return;
   navKey = key;
   const n = cartCount(), a = activeOrders().length;
@@ -1953,7 +2053,7 @@ function renderNav(h) {
     const badge = x.badge === 'cart' ? `<span class="badge ${n ? '' : 'hide'}" data-cartn>${n > 99 ? '99+' : n}</span>`
       : x.badge === 'act' ? `<span class="badge ${a ? '' : 'hide'}" data-actn>${a}</span>` : '';
     return `<button class="bn ${on ? 'on' : ''}" data-act="nav" data-v="${x.h}" ${on ? 'aria-current="page"' : ''}>
-      <span class="bn-ic">${x.h === '#/account' && S.user ? avatarHtml(S.user, 'bn-av') : ic(x.icon)}${badge}</span><span class="bn-t">${t(x.n)}</span></button>`;
+      <span class="bn-ic">${ic(x.icon)}${badge}</span><span class="bn-t">${t(x.n)}</span></button>`;
   }).join('');
 }
 
@@ -1961,12 +2061,8 @@ function renderNav(h) {
 function vCat(c) {
   const info = { title: t(CATS[c].title), emoji: CATS[c].emoji };
   const list = sortList(MENU.filter((d) => d.cat === c));
-  const chips = `<div class="sort-chips">
-    <button class="chip ${S.sort === 'desc' ? 'on' : ''}" data-act="sort" data-v="desc">${ic('sortDown')} ${t('Giá: Cao đến Thấp')} <span class="tk">${ic('check')}</span></button>
-    <button class="chip ${S.sort === 'asc' ? 'on' : ''}" data-act="sort" data-v="asc">${ic('sortUp')} ${t('Giá: Thấp đến Cao')} <span class="tk">${ic('check')}</span></button>
-  </div>`;
   const body = list.length
-    ? `${chips}<div class="grid" id="grid">${list.map(card).join('')}</div>`
+    ? `${sortChips()}<div class="grid" id="grid">${list.map(card).join('')}</div>`
     : emptyBox(info.emoji, t('Chưa có món {c}', { c: info.title }), t('Món {c} đang được bếp chuẩn bị, bạn quay lại sau nhé! Trong lúc chờ, xem thử các món khác.', { c: info.title.toLowerCase() }),
       `<button class="btn btn-red" data-go="#/">${ic('home')} ${t('Xem món khác')}</button>`);
   return `${topbar(info.title)}
@@ -3117,234 +3213,6 @@ function confetti() {
   }
 }
 
-/* ---------- Đăng nhập bằng Google (Google Identity Services) ----------
-   Chỉ lấy tên, email và ảnh đại diện để hiển thị. Thông tin chỉ lưu trên máy này.
-   Client ID nằm ở đầu file (GOOGLE_CLIENT_ID). */
-const G_CID = String(GOOGLE_CLIENT_ID || '').trim();
-const G_CID_OK = /^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(G_CID);
-const GSI_SRC = 'https://accounts.google.com/gsi/client';
-const G_LOCALE = { vi: 'vi', en: 'en', ja: 'ja', ko: 'ko', zh: 'zh_CN', th: 'th' };
-const G_LOGO = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
-
-let gsiState = 'idle';          // idle | loading | ready | error
-let gsiInited = false;
-let gsiWait = [];
-let gNeedDisable = false;   /* đăng xuất khi thư viện Google chưa tải → tắt tự chọn tài khoản sau */
-let gsiAuto = null;         /* đã khởi tạo với auto_select = ? */
-var gSilentTried = false, gSilentTimer = 0;
-
-const hasGsi = () => !!(window.google && google.accounts && google.accounts.id);
-const inAppBrowser = () => /FBAN|FBAV|FB_IAB|Instagram|Zalo|Line\/|TikTok|musical_ly|; wv\)/i.test(navigator.userAgent || '');
-
-function loadGsi() {
-  if (hasGsi()) { gsiState = 'ready'; return Promise.resolve(); }
-  return new Promise((res, rej) => {
-    gsiWait.push([res, rej]);
-    if (gsiState === 'loading') return;
-    gsiState = 'loading';
-    const s = document.createElement('script');
-    s.src = GSI_SRC; s.async = true; s.defer = true;
-    let settled = false;
-    const done = (ok) => {
-      if (settled) return; settled = true;
-      clearTimeout(timer);
-      gsiState = ok ? 'ready' : 'error';
-      if (!ok) s.remove();
-      const w = gsiWait; gsiWait = [];
-      w.forEach(([a, b]) => (ok ? a() : b()));
-    };
-    const timer = setTimeout(() => done(hasGsi()), 15000);
-    s.onload = () => done(hasGsi());
-    s.onerror = () => done(false);
-    document.head.appendChild(s);
-  });
-}
-
-function gsiInit() {
-  /* Đang đăng nhập trong trang → cho Google tự xác nhận lại ngầm (không cần bấm) */
-  const auto = !!S.user;
-  if (gsiInited && gsiAuto === auto) return;
-  google.accounts.id.initialize({
-    client_id: G_CID,
-    callback: onGoogleCred,
-    auto_select: auto,
-    cancel_on_tap_outside: false,
-    itp_support: true,
-    use_fedcm_for_prompt: true,
-    ux_mode: 'popup',
-    context: 'signin'
-  });
-  gsiInited = true;
-  gsiAuto = auto;
-  if (gNeedDisable) { gNeedDisable = false; try { google.accounts.id.disableAutoSelect(); } catch (e) { /* bỏ qua */ } }
-}
-
-/* Giải mã phần thân của ID token (JWT) – có xử lý tiếng Việt có dấu (UTF-8) */
-function b64urlJson(seg) {
-  const b64 = seg.replace(/-/g, '+').replace(/_/g, '/');
-  const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return JSON.parse(new TextDecoder().decode(bytes));
-}
-function parseIdToken(tok) {
-  try {
-    const p = String(tok || '').split('.');
-    if (p.length !== 3) return null;
-    const c = b64urlJson(p[1]);
-    if (!c || c.aud !== G_CID) return null;
-    if (c.iss !== 'accounts.google.com' && c.iss !== 'https://accounts.google.com') return null;
-    if (!c.sub || !c.exp || c.exp * 1000 < Date.now() - 5 * 60 * 1000) return null;
-    return c;
-  } catch (e) { return null; }
-}
-function safePic(u) {
-  u = String(u || '');
-  if (!/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\/[^\s"'<>]*$/i.test(u)) return '';
-  return u.replace(/=s\d+(-c)?$/, '=s192-c');
-}
-function onGoogleCred(resp) {
-  const c = parseIdToken(resp && resp.credential);
-  if (!c) { toast(t('Đăng nhập không thành công, thử lại nhé'), true); return; }
-  const prev = S.user && S.user.sub === String(c.sub) ? S.user : null;
-  const same = !!prev;
-  S.user = {
-    sub: String(c.sub).slice(0, 64),
-    name: String(c.name || c.given_name || c.email || 'Google').slice(0, 80),
-    gn: String(c.given_name || '').slice(0, 40),
-    email: String(c.email || '').slice(0, 120),
-    pic: safePic(c.picture),
-    at: 0
-  };
-  /* Giữ khóa sao lưu đang có; luôn giữ token mới nhất (máy chủ nhận trong 30 ngày) để tự bật lại sao lưu khi cần */
-  if (prev && prev.key) ['key', 'rev', 'h', 'at', 'src'].forEach((k) => { if (prev[k] != null) S.user[k] = prev[k]; });
-  S.user.it = String(resp.credential); S.user.ie = Number(c.exp) * 1000;
-  if (prev) ['dh', 'da', 'dclr'].forEach((k) => { if (prev[k] != null) S.user[k] = prev[k]; });
-  clearTimeout(gSilentTimer);
-  save();
-  navKey = '';
-  render(true);
-  if (!same) toast(t('Xin chào, {n}!', { n: S.user.gn || S.user.name }));
-  const ev = []; checkAch(ev); gFlush(ev);
-  if (!S.user.key) cloudLogin(resp.credential).then((ok) => { if (!ok) depSoon(800); });
-}
-
-/* Đã đăng nhập Google nhưng chưa có khóa sao lưu (đăng nhập lúc máy chủ chưa sẵn sàng, từ bản cũ, mất mạng…)
-   → tự lấy khóa, KHÔNG bắt đăng nhập lại, KHÔNG hiện thông báo lỗi:
-   1) Gửi lại token của lần đăng nhập gần nhất (máy chủ kiểm tra chữ ký Google, nhận trong 400 ngày).
-   2) Nhờ Google tự xác nhận ngầm (auto sign-in), tối đa 1 lần mỗi lần mở trang.
-   3) Vẫn chưa được → tự gửi dữ liệu lên tài khoản (chỉ ghi) để máy khác cùng tài khoản gộp vào. */
-const TOKEN_KEEP = 400 * 864e5;
-var gSilentAt = 0, gPromptDone = false;
-async function gSilent(force) {
-  if (!S.user || S.user.key || !scriptUrl() || !navigator.onLine) return;
-  if (S.user.gone && !force) return;
-  if (gSilentTried && !force) return;
-  gSilentTried = true;
-  gSilentAt = Date.now();
-  if (force && S.user.gone) { delete S.user.gone; S.user.lai = 1; save(); }
-  const hasTok = !!(S.user.it && S.user.ie > Date.now() - TOKEN_KEEP);
-  cloudLoginErr = '';
-  if (hasTok && await cloudLogin(S.user.it)) return;
-  if (!S.user || S.user.key) return;
-  depSoon(600);
-  /* Máy chủ/mạng lỗi → chỉ chờ thử lại; chỉ nhờ Google khi không có token hoặc token bị từ chối */
-  if (hasTok && cloudLoginErr !== 'token') return;
-  if (G_CID_OK && !gPromptDone) { gPromptDone = true; gSilentPrompt(); }
-}
-function gSilentPrompt() {
-  if (!S.user || S.user.key || inAppBrowser()) return;
-  const fail = () => { clearTimeout(gSilentTimer); if (S.user && !S.user.key) depSoon(300); };
-  loadGsi().then(() => {
-    if (!S.user || S.user.key) return;
-    gsiInit();
-    google.accounts.id.prompt((n) => {
-      try {
-        if ((n.isNotDisplayed && n.isNotDisplayed()) || (n.isSkippedMoment && n.isSkippedMoment()) || (n.isDismissedMoment && n.isDismissedMoment() && n.getDismissedReason && n.getDismissedReason() !== 'credential_returned')) fail();
-      } catch (e) { /* bỏ qua */ }
-    });
-    clearTimeout(gSilentTimer);
-    gSilentTimer = setTimeout(fail, 30000);
-  }).catch(fail);
-}
-function gSignOut() {
-  if (syncTimer && cloudOn()) { clearTimeout(syncTimer); cloudPush(false); }
-  clearTimeout(gSilentTimer); clearTimeout(depTimer);
-  S.user = null;
-  save();
-  try { if (hasGsi() && gsiInited) google.accounts.id.disableAutoSelect(); else gNeedDisable = true; } catch (e) { /* bỏ qua */ }
-  navKey = '';
-  render(true);
-  toast(t('Đã đăng xuất'));
-}
-
-/* Ảnh đại diện: lỗi tải (mất mạng…) thì hiện chữ cái đầu */
-const userInitial = (u) => (String((u && (u.name || u.email)) || '?').trim().charAt(0) || '?').toUpperCase();
-function avatarHtml(u, cls) {
-  const ini = esc(userInitial(u));
-  if (!u || !u.pic) return `<span class="${cls} av-fb">${ini}</span>`;
-  return `<img class="${cls}" src="${esc(u.pic)}" alt="" referrerpolicy="no-referrer" decoding="async" data-fb="${ini}">`;
-}
-document.addEventListener('error', (e) => {
-  const im = e.target;
-  if (!im || im.tagName !== 'IMG' || im.dataset.fb == null) return;
-  const sp = document.createElement('span');
-  sp.className = im.className + ' av-fb';
-  sp.textContent = im.dataset.fb;
-  im.replaceWith(sp);
-}, true);
-
-/* Nút dự phòng khi chưa tải được Google (mất mạng / lỗi) */
-function gFallback(offline) {
-  return `<button class="g-fb" data-act="glogin" ${offline ? 'disabled' : ''}>${G_LOGO}<span>${t('Đăng nhập bằng Google')}</span></button>`;
-}
-function gNote(msg, warn) {
-  const n = $('#gNote');
-  if (n) { n.textContent = msg; n.classList.toggle('warn', !!warn); }
-}
-const G_NOTE_OK = () => t('Chỉ dùng tên, email và ảnh đại diện để hiển thị – không đọc Drive, Lịch hay dữ liệu khác.');
-
-/* Vẽ nút Google chính thức vào #gBtn (gọi lại sau mỗi lần vẽ trang Tài khoản) */
-/* Nút Google chỉ hiện khi chưa đăng nhập */
-const gNeed = () => !S.user;
-function gMount() {
-  const box = $('#gBtn');
-  if (!box || !gNeed()) return;
-  if (!G_CID_OK) {
-    box.innerHTML = gFallback(true);
-    gNote(t('Client ID Google chưa đúng – kiểm tra dòng GOOGLE_CLIENT_ID ở đầu file script.js'), true);
-    return;
-  }
-  if (!navigator.onLine) {
-    box.innerHTML = gFallback(true);
-    gNote(t('Cần kết nối mạng để đăng nhập bằng Google'), true);
-    return;
-  }
-  gNote(inAppBrowser() ? t('Hãy mở trang bằng Chrome hoặc Safari để đăng nhập Google') : G_NOTE_OK(), inAppBrowser());
-  if (!hasGsi()) box.innerHTML = `<div class="g-load"><span class="g-spin"></span></div>`;
-  const lang = L();
-  loadGsi().then(() => {
-    const b = $('#gBtn');
-    if (!b || !gNeed()) return;
-    gsiInit();
-    b.innerHTML = '';
-    const w = Math.round(Math.min(400, Math.max(200, b.clientWidth || 280)));
-    google.accounts.id.renderButton(b, {
-      type: 'standard', theme: 'outline', size: 'large', shape: 'pill',
-      text: 'continue_with', logo_alignment: 'left', width: w, locale: G_LOCALE[lang] || 'vi'
-    });
-  }).catch(() => {
-    const b = $('#gBtn');
-    if (!b || !gNeed()) return;
-    b.innerHTML = gFallback(false);
-    gNote(t('Không tải được Google, kiểm tra mạng rồi bấm thử lại'), true);
-  });
-}
-function gRetry() {
-  if (gsiState === 'error') gsiState = 'idle';
-  gMount();
-}
-
 /* ---------- Bộ máy trò chơi: Shipper, quốc kỳ, XP/Level, Xu, nhiệm vụ, thành tích, chuỗi ngày ---------- */
 const XP_ORDER = 40, XP_DISH = 10, XU_ORDER = 10, XU_DISH = 2;
 const STREAK_MS = [3, 7, 14, 30, 60, 100];
@@ -3447,8 +3315,7 @@ const ACHS = [
   { id: 'r3', e: '🔥', n: 'Chuỗi đơn hàng {n} ngày', d: 'Hoàn thành đơn {n} ngày liên tiếp', goal: 3, xp: 100, xu: 40, val: () => streakOf(G().od).best },
   { id: 'r7', e: '☄️', n: 'Chuỗi đơn hàng {n} ngày', d: 'Hoàn thành đơn {n} ngày liên tiếp', goal: 7, xp: 300, xu: 120, val: () => streakOf(G().od).best },
   { id: 'menu', e: '🍽️', n: 'Nếm thử cả thực đơn', d: 'Đặt đủ {n} món khác nhau', goal: MENU.length, xp: 200, xu: 80, val: dishesTried },
-  { id: 'lv10', e: '⭐', n: 'Đạt cấp {n}', d: 'Lên cấp {n}', goal: 10, xp: 0, xu: 200, val: () => levelInfo().lv },
-  { id: 'google', e: '🔗', n: 'Liên kết tài khoản Google', d: 'Đăng nhập bằng Google', goal: 1, xp: 50, xu: 20, val: () => (S.user ? 1 : 0) }
+  { id: 'lv10', e: '⭐', n: 'Đạt cấp {n}', d: 'Lên cấp {n}', goal: 10, xp: 0, xu: 200, val: () => levelInfo().lv }
 ];
 function checkAch(ev, ts = now()) {
   for (let pass = 0; pass < 4; pass++) {
@@ -3485,11 +3352,35 @@ function rewardOrder(o, ev) {
   } else ev.push({ k: 'shpFull', xp, xu });
   addLog('o:' + o.code, xp, xu, ts, ev);
   addDay('o', dayKey(ts), ts, ev);
-  const n = ordersDone();
-  FLAGS.forEach((f) => {
-    if (f.m <= n && !g.flg.some((r) => r[0] === f.c)) { g.flg.push([f.c, ts, o.code, f.m]); ev.push({ k: 'flag', c: f.c }); }
-  });
+  flagsFromOrder(o, ts, ev);
   checkAch(ev, ts);
+}
+/* Quốc kỳ mở theo MÓN ĂN: đơn giao thành công có món của nước nào → mở khóa quốc kỳ nước đó
+   (dòng flg: [mã nước, lúc mở, mã đơn, id món đã mở]) */
+function flagsFromOrder(o, ts, ev) {
+  const g = G();
+  (o.items || []).forEach((it) => {
+    const d = byId(it.id), c = d && d.co;
+    if (!c || !FLAG_BY.has(c) || g.flg.some((r) => r[0] === c)) return;
+    g.flg.push([c, ts, o.code, d.id]);
+    if (ev) ev.push({ k: 'flag', c, dish: d.id });
+  });
+}
+/* Chuyển dữ liệu cũ (quốc kỳ theo mốc số đơn) sang cách mới: chỉ giữ cờ của nước có món đã đặt */
+function migrateFlags() {
+  const g = G();
+  if (g.v >= 2) return false;
+  const keep = g.flg.filter((r) => coDishes(r[0]).length).map((r) => {
+    const o = S.orders.find((x) => x.code === r[2]);
+    const it = o && (o.items || []).map((i) => byId(i.id)).find((d) => d && d.co === r[0]);
+    const d = it || coDishes(r[0])[0];
+    return [r[0], r[1], r[2], d ? d.id : 0];
+  });
+  g.flg = keep;
+  S.orders.filter((o) => o.rw).sort((a, b) => (a.created + a.t3) - (b.created + b.t3)).forEach((o) => flagsFromOrder(o, o.created + o.t3, null));
+  g.flg.sort((a, b) => a[1] - b[1]);
+  g.v = 2;
+  return true;
 }
 
 /* Kiểm tra đơn vừa giao (gọi mỗi giây từ checkOrders) */
@@ -3588,11 +3479,11 @@ function celHtml(e) {
       <div class="cel-acts">${btnClose}</div>`;
   }
   if (e.k === 'flag') {
-    const f = FLAG_BY.get(e.c);
+    const f = FLAG_BY.get(e.c), d = byId(e.dish);
     return `<div class="cel-k">🏁 ${t('Quốc kỳ mới!')}</div>
       <div class="cel-big emj flag">${f.f}</div>
       <div class="cel-n">${esc(nx(f.n))}</div>
-      <div class="cel-s">${t('Món quốc gia')}: ${f.de} ${esc(nx(f.dn))} • ${t('Mốc {n} đơn', { n: f.m })}</div>
+      <div class="cel-s">${d ? t('Mở khóa nhờ món {d}', { d: `${d.emoji} ${esc(dName(d))}` }) : `${f.de} ${esc(nx(f.dn))}`}</div>
       <div class="cel-acts">${btnClose}<button class="btn btn-ghost" data-act="cel-go" data-v="#/flags">${t('Xem quốc kỳ')}</button></div>`;
   }
   if (e.k === 'level') {
@@ -3631,7 +3522,7 @@ function gRefresh() {
   const r = curRoute || '';
   if (['#/', '#/account', '#/shippers', '#/flags', '#/level', '#/streak', '#/missions'].includes(r)) {
     const y = window.scrollY;
-    if (r === '#/' || r === '#/account') { const box = $('#gSum'); if (box) box.outerHTML = gSumHtml(r === '#/account'); }
+    if (r === '#/') { const box = $('#gSum'); if (box) box.outerHTML = gSumHtml(false); }
     else { render(true); window.scrollTo(0, y); }
   }
   navKey = '';
@@ -3760,21 +3651,30 @@ function flgList() {
   return FLAGS.filter((f) => (UI.flgOwn === 'all' || (UI.flgOwn === 'own') === own.has(f.c))
     && (qMatch(q, f.n.concat(f.dn)) || f.c.toLowerCase() === q.toLowerCase() || (!!q && q === f.f)));
 }
+/* Món ăn của nước: đã có món → tên món; chưa có → "Đang cập nhật" */
+function flgDishHtml(f) {
+  const ds = coDishes(f.c);
+  if (!ds.length) return `<small class="flg-soon">🕒 ${t('Đang cập nhật')}</small>`;
+  const nat = ds.find((d) => norm(d.name).includes(norm(f.dn[0]))) || ds[0];
+  return `<small>${nat.emoji} ${esc(dName(nat))}${ds.length > 1 ? ` · ${t('{n} món', { n: ds.length })}` : ''}</small>`;
+}
+const flgLockText = (f) => (coDishes(f.c).length ? t('Đặt món {c} để mở khóa', { c: nx(f.n) }) : t('Chưa có món – đang cập nhật'));
 function flgGridHtml() {
-  const own = flgOwnedMap(), list = flgList(), n = ordersDone();
+  const own = flgOwnedMap(), list = flgList();
   if (!list.length) return `<div class="empty-mini">${t('Không tìm thấy quốc kỳ phù hợp')}</div>`;
   return `<div class="flg-grid">${list.map((f, i) => {
-    const o = own.get(f.c);
-    return `<button class="flg${o ? ' own' : ''}" data-act="flg-open" data-v="${f.c}" style="--d:${Math.min(i, 20) * 22}ms">
+    const o = own.get(f.c), has = coDishes(f.c).length > 0;
+    return `<button class="flg${o ? ' own' : ''}${has ? '' : ' soon'}" data-act="flg-open" data-v="${f.c}" style="--d:${Math.min(i, 20) * 22}ms">
       <span class="flg-f emj">${f.f}</span>
-      <span class="flg-b"><b>${esc(nx(f.n))}</b><small>${f.de} ${esc(nx(f.dn))}</small>
-      <small class="flg-m">${o ? `🔓 ${dateTime(o[1])}` : `🔒 ${t('Mốc {n} đơn', { n: f.m })} · ${t('còn {n}', { n: Math.max(0, f.m - n) })}`}</small></span>
+      <span class="flg-b"><b>${esc(nx(f.n))}</b>${flgDishHtml(f)}
+      <small class="flg-m">${o ? `🔓 ${dateTime(o[1])}` : `🔒 ${esc(flgLockText(f))}`}</small></span>
     </button>`;
   }).join('')}</div>`;
 }
 function vFlags() {
-  const own = flgOwnedMap(), n = own.size, tot = FLAGS.length, done = ordersDone();
-  const next = FLAGS.find((f) => !own.has(f.c)), cf = curFlag();
+  const own = flgOwnedMap(), n = own.size, tot = FLAGS.length;
+  const avail = FLAGS.filter((f) => coDishes(f.c).length);
+  const next = avail.find((f) => !own.has(f.c)), cf = curFlag();
   const hist = G().flg.slice().reverse();
   return `${topbar(t('Bộ sưu tập quốc kỳ'))}
   <div class="${pageCls()}">
@@ -3783,8 +3683,10 @@ function vFlags() {
       <div class="gx-info">
         <div class="gx-k">${t('Hoàn thành bộ sưu tập')}</div>
         <div class="gx-n">${n} / ${tot} ${t('quốc kỳ')}</div>
-        <div class="gx-st"><span>${t('Quốc kỳ hiện tại')}: <b class="emj">${cf ? cf.f : '—'}</b></span><span>🧾 ${t('Đã giao {n} đơn', { n: done })}</span></div>
-        ${next ? `<div class="gx-next"><span class="emj gray">${next.f}</span> ${t('Còn {n} đơn nữa để mở khóa quốc kỳ tiếp theo', { n: Math.max(0, next.m - done) })}</div>` : `<div class="gx-next">🌐 ${t('Đã sưu tầm đủ quốc kỳ!')}</div>`}
+        <div class="gx-st"><span>${t('Quốc kỳ hiện tại')}: <b class="emj">${cf ? cf.f : '—'}</b></span><span>🍽️ ${t('{n} nước đã có món', { n: avail.length })}</span></div>
+        ${n >= tot ? `<div class="gx-next">🌐 ${t('Đã sưu tầm đủ quốc kỳ!')}</div>`
+          : next ? `<button class="gx-next gx-go" data-act="co" data-v="${next.c}"><span class="emj gray">${next.f}</span> ${esc(t('Đặt món {c} để mở khóa', { c: nx(next.n) }))} ${ic('right')}</button>`
+          : `<div class="gx-next">🕒 ${t('Món ăn các nước khác đang cập nhật – quay lại sau nhé!')}</div>`}
       </div>
     </section>
     <div class="seg" role="tablist">
@@ -3792,8 +3694,8 @@ function vFlags() {
       <button class="seg-b ${UI.flgTab === 'hist' ? 'on' : ''}" data-act="flg-tab" data-v="hist">${t('Lịch sử')} <span class="n">${hist.length}</span></button>
     </div>
     ${UI.flgTab === 'hist' ? (hist.length ? `<div class="hist">${hist.map((r) => { const f = FLAG_BY.get(r[0]); return `<div class="hrow"><span class="h-sw emj"><b>${f.f}</b></span>
-        <span class="h-b"><b>${esc(nx(f.n))}</b><small>${dateTime(r[1])} • ${t('Mốc {n} đơn', { n: f.m })}${r[2] ? ` • <a data-go="#/order/${esc(r[2])}">#${esc(r[2])}</a>` : ''}</small></span></div>`; }).join('')}</div>`
-      : emptyBox('🏁', t('Chưa có quốc kỳ nào'), t('Hoàn thành đơn hàng đầu tiên để nhận quốc kỳ Việt Nam.')))
+        <span class="h-b"><b>${esc(nx(f.n))}</b><small>${dateTime(r[1])}${byId(r[3]) ? ` • ${byId(r[3]).emoji} ${esc(dName(byId(r[3])))}` : ''}${r[2] ? ` • <a data-go="#/order/${esc(r[2])}">#${esc(r[2])}</a>` : ''}</small></span></div>`; }).join('')}</div>`
+      : emptyBox('🏁', t('Chưa có quốc kỳ nào'), t('Đặt món của một nước và nhận hàng thành công để mở khóa quốc kỳ nước đó.')))
     : `<form class="search search-pg gx-search" id="flgForm" role="search" autocomplete="off">
         <span class="search-ic">${ic('search')}</span>
         <input id="flgQ" type="search" placeholder="${esc(t('Tìm quốc gia, món ăn…'))}" value="${esc(UI.flgQ)}" aria-label="${esc(t('Tìm quốc gia, món ăn…'))}">
@@ -3805,12 +3707,13 @@ function vFlags() {
 function openFlag(c) {
   const f = FLAG_BY.get(c);
   if (!f) return;
-  const r = flgOwnedMap().get(c), done = ordersDone();
+  const r = flgOwnedMap().get(c), ds = coDishes(c), d = r && byId(r[3]);
   modal(`<button class="m-x" data-act="close-modal" aria-label="${esc(t('Đóng'))}">${ic('x')}</button>
     <div class="det ${r ? '' : 'lock'}"><div class="det-e emj">${f.f}</div>
-      <div class="det-n">${esc(nx(f.n))}</div><div class="det-g">${t('Món quốc gia')}: ${f.de} ${esc(nx(f.dn))}</div>
-      ${r ? `<div class="det-i">🔓 ${t('Mở khóa lúc {t}', { t: dateTime(r[1]) })}</div><div class="det-i">🎯 ${t('Mốc {n} đơn', { n: f.m })}${r[2] ? ` • <a data-act="cel-go" data-v="#/order/${esc(r[2])}">#${esc(r[2])}</a>` : ''}</div>`
-        : `<div class="det-i">🔒 ${t('Mốc {n} đơn', { n: f.m })} · ${t('Còn {n} đơn nữa để mở khóa', { n: Math.max(0, f.m - done) })}</div>${bar(pctOf(Math.min(done, f.m), f.m))}`}
+      <div class="det-n">${esc(nx(f.n))}</div><div class="det-g">${ds.length ? `${t('Món ăn')}: ${esc(ds.slice(0, 3).map(dName).join(', '))}${ds.length > 3 ? '…' : ''}` : `🕒 ${t('Món ăn')}: ${t('Đang cập nhật')}`}</div>
+      ${r ? `<div class="det-i">🔓 ${t('Mở khóa lúc {t}', { t: dateTime(r[1]) })}</div>${d || r[2] ? `<div class="det-i">🍽️ ${d ? `${d.emoji} ${esc(dName(d))}` : ''}${d && r[2] ? ' • ' : ''}${r[2] ? `<a data-act="cel-go" data-v="#/order/${esc(r[2])}">#${esc(r[2])}</a>` : ''}</div>` : ''}`
+        : `<div class="det-i">🔒 ${esc(flgLockText(f))}</div>`}
+      ${ds.length ? `<button class="btn btn-red det-b" data-act="co" data-v="${f.c}"><span class="emj">${f.f}</span> ${t('Xem món {c}', { c: esc(nx(f.n)) })}</button>` : ''}
     </div>`);
 }
 
@@ -3819,7 +3722,7 @@ function logLabel(r) {
   const [id] = r, p = id.split(':');
   if (p[0] === 'o') return `🛵 ${t('Đơn #{c}', { c: esc(p.slice(1).join(':')) })}`;
   if (p[0] === 'm') { const m = MISSIONS.find((x) => x.id === p[2]); return `${m ? m.e : '🎯'} ${t('Nhiệm vụ')}: ${m ? t(m.n, { n: m.goal }) : ''}`; }
-  if (p[0] === 'a') { const a = ACHS.find((x) => x.id === p[1]); return `${a ? a.e : '🏅'} ${t('Thành tích')}: ${a ? t(a.n, { n: a.goal }) : ''}`; }
+  if (p[0] === 'a') { const a = ACHS.find((x) => x.id === p[1]); return a ? `${a.e} ${t('Thành tích')}: ${t(a.n, { n: a.goal })}` : `🏅 ${t('Thành tích')}`; }
   if (p[0] === 's') return `🔥 ${t(p[1] === 'l' ? 'Chuỗi đăng nhập {n} ngày' : 'Chuỗi đơn hàng {n} ngày', { n: p[3] })}`;
   if (p[0] === 'l') return `⬆️ ${t('Lên cấp {n}', { n: p[1] })}`;
   return esc(id);
@@ -3944,29 +3847,15 @@ function vMissions() {
   </div>${footer()}`;
 }
 
-/* ---- Xóa dữ liệu (xác nhận, tự đăng xuất) ---- */
+/* ---- Xóa dữ liệu (cần xác nhận) ---- */
 function askWipe() {
   alertBox(t('Xóa toàn bộ dữ liệu?'),
-    esc(t('Giỏ hàng, đơn hàng, Shipper, quốc kỳ, cấp độ, Xu và chuỗi ngày sẽ bị xóa vĩnh viễn – cả bản sao lưu trên tài khoản Google. Bạn sẽ được đăng xuất.')),
-    `<button class="btn btn-soft" data-act="close-modal">${t('Hủy')}</button><button class="btn btn-red" data-act="wipe-yes">${ic('trash')} ${t('Xóa và đăng xuất')}</button>`);
+    esc(t('Giỏ hàng, đơn hàng, Shipper, quốc kỳ, cấp độ, Xu và chuỗi ngày trên máy này sẽ bị xóa vĩnh viễn.')),
+    `<button class="btn btn-soft" data-act="close-modal">${t('Hủy')}</button><button class="btn btn-red" data-act="wipe-yes">${ic('trash')} ${t('Xóa dữ liệu')}</button>`);
 }
-async function doWipe() {
-  if (S.user && S.user.key && scriptUrl()) {
-    if (!navigator.onLine) { alertBox(t('Cần kết nối mạng'), esc(t('Hãy bật mạng để xóa cả bản sao lưu trên tài khoản Google.'))); return; }
-    const btn = $('[data-act="wipe-yes"]'); if (btn) { btn.disabled = true; btn.textContent = t('Đang xóa…'); }
-    const r = await cloudCall({ a: 'wipe', sub: S.user.sub, key: S.user.key });
-    if (r && r.err === 'auth') { closeModal(true); syncLost(false); alertBox(t('Chưa xóa được'), esc(t('Đang kết nối lại bản sao lưu của tài khoản – vui lòng thử lại sau giây lát.'))); return; }
-    if (!r || (!r.ok && r.err !== 'gone')) { closeModal(true); alertBox(t('Chưa xóa được'), esc(t('Không kết nối được máy chủ sao lưu. Vui lòng thử lại sau.'))); return; }
-  } else if (S.user && (S.user.dh || S.user.da) && S.vid && scriptUrl() && navigator.onLine) {
-    /* Máy chưa có khóa nhưng đã gửi dữ liệu chờ gộp → xoá phần đã gửi */
-    clearTimeout(depTimer);
-    await cloudCall({ a: 'gui', sub: S.user.sub, did: S.vid, xoa: 1 });
-  }
-  clearTimeout(depTimer);
-  clearTimeout(syncTimer);
+function doWipe() {
   closeModal(true);
   const keep = { vid: S.vid, visitDone: S.visitDone, lastCount: S.lastCount };
-  try { if (hasGsi()) google.accounts.id.disableAutoSelect(); } catch (e) { /* bỏ qua */ }
   try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '.bak'); } catch (e) { /* bỏ qua */ }
   S = Object.assign(clone(DEF), keep);
   S.g = newG();
@@ -3978,7 +3867,7 @@ async function doWipe() {
   gDaily();
   goHome();
   updateBadges();
-  setTimeout(() => toast(t('Đã xóa dữ liệu và đăng xuất')), 300);
+  setTimeout(() => toast(t('Đã xóa toàn bộ dữ liệu')), 300);
 }
 
 /* Tìm kiếm trong bộ sưu tập: lọc ngay khi gõ, giữ con trỏ trong ô */
@@ -3988,283 +3877,6 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('submit', (e) => {
   if (e.target.id === 'shpForm' || e.target.id === 'flgForm') { e.preventDefault(); const i = e.target.querySelector('input'); if (i) i.blur(); }
-});
-
-/* ---------- Tự động sao lưu theo tài khoản Google (Apps Script + Google Sheets) ----------
-   Đăng nhập Google → máy chủ xác minh ID token → cấp khóa riêng cho tài khoản.
-   Mỗi khi dữ liệu đổi: tự lưu lên trang tính "TaiKhoan" (nén gzip). Mở trên máy khác: tự tải về & gộp. */
-var SYNC_KEYS = ['theme', 'font', 'fontScale', 'sort', 'cart', 'recent', 'orders', 'drafts', 'ordersTab', 'lang', 'cur', 'g'];
-var syncTimer = 0, syncBusy = false, syncAgain = false, syncState = '', syncFail = 0;
-var depTimer = 0, depBusy = false, cloudLoginErr = '';
-
-const syncPayload = () => { const o = {}; SYNC_KEYS.forEach((k) => { o[k] = S[k]; }); return o; };
-function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + '.' + s.length; }
-const cloudOn = () => !!(S.user && S.user.key && scriptUrl());
-
-async function cloudCall(body) {
-  const u = scriptUrl();
-  if (!u) return null;
-  const ctl = 'AbortController' in window ? new AbortController() : null;
-  const to = setTimeout(() => ctl && ctl.abort(), 25000);
-  try {
-    const res = await fetch(u, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', cache: 'no-store', signal: ctl ? ctl.signal : undefined });
-    const txt = await res.text();
-    try { return JSON.parse(txt); } catch (e) { return /doPost/i.test(txt) ? { ok: false, err: 'nocloud' } : null; }
-  } catch (e) { return null; } finally { clearTimeout(to); }
-}
-
-/* Trạng thái hiển thị trong thẻ Tài khoản: chỉ hiện khi ĐÃ sao lưu được.
-   Đang kết nối / lỗi tạm thời → không hiện chữ gì, tự thử lại ngầm. */
-function syncText() {
-  if (!S.user || !scriptUrl()) return '';
-  if (!S.user.key) {
-    if (S.user.gone) return `☁️ ${t('Bản sao lưu đã bị xóa từ thiết bị khác')}`;
-    return S.user.da ? `☁️ ${t('Đã sao lưu lên tài khoản lúc {t}', { t: dateTime(S.user.da) })}` : '';
-  }
-  if (syncState === 'saving') return `☁️ ${t('Đang sao lưu…')}`;
-  if (!navigator.onLine || syncState === 'off') return `☁️ ${t('Ngoại tuyến – sẽ tự sao lưu khi có mạng')}`;
-  return S.user.at ? `☁️ ${t('Đã sao lưu lên tài khoản lúc {t}', { t: dateTime(S.user.at) })}` : `☁️ ${t('Tự động sao lưu đang bật')}`;
-}
-/* Nút nhỏ "Bật lại sao lưu" — chỉ khi bản sao lưu bị xóa từ thiết bị khác */
-function syncBtnText() {
-  return S.user && !S.user.key && S.user.gone && navigator.onLine ? t('Bật lại sao lưu') : '';
-}
-function syncBoxHtml() {
-  if (!S.user || !scriptUrl()) return '';
-  const s = syncText(), b = syncBtnText();
-  return `<div id="syncBox" class="sync" aria-live="polite"${s ? '' : ' hidden'}><span id="syncSt">${esc(s)}</span><button id="syncBtn" class="sync-r" data-act="sync-retry"${b ? '' : ' hidden'}>${esc(b)}</button></div>`;
-}
-function setSync(st) {
-  syncState = st;
-  const box = $('#syncBox'), el = $('#syncSt'), b = $('#syncBtn');
-  const s = syncText();
-  if (el) el.textContent = s;
-  if (box) box.hidden = !s;
-  if (b) { const x = syncBtnText(); b.textContent = x; b.hidden = !x; }
-}
-const devId = () => { if (!S.vid) { S.vid = uid(); save(); } return S.vid; };
-
-/* Dữ liệu máy khác gửi lên khi chưa có khóa (trang tính "ChoGop") → gộp vào, báo máy chủ xoá sau khi lưu */
-function takeDeps(dep) {
-  if (!Array.isArray(dep) || !dep.length || !S.user) return 0;
-  let n = 0;
-  const ids = [];
-  dep.forEach((d) => {
-    if (!d || typeof d.id !== 'string' || !/^[0-9a-f]{8,32}$/.test(d.id)) return;
-    ids.push(d.id);
-    if (d.did && d.did === S.vid) return;          /* bản của chính máy này */
-    try { applyRemote(JSON.parse(d.data), false); n++; } catch (e) { /* bản hỏng thì bỏ */ }
-  });
-  if (ids.length) S.user.dclr = [...new Set((S.user.dclr || []).concat(ids))].slice(-20);
-  if (n) S.user.h = '';
-  return n;
-}
-/* Đã đăng nhập Google nhưng chưa lấy được khóa → vẫn tự gửi dữ liệu lên tài khoản (chỉ ghi),
-   máy nào mở bằng tài khoản này sẽ tự gộp vào. Không cần đăng nhập lại. */
-function depSoon(ms = 4000) {
-  clearTimeout(depTimer);
-  depTimer = setTimeout(depPush, ms);
-}
-async function depPush() {
-  if (!S.user || S.user.key || !scriptUrl() || !navigator.onLine || depBusy || !S.user.email) return;
-  if (S.user.gone && !S.user.lai) return;
-  const js = JSON.stringify(syncPayload()), h = hashStr(js);
-  if (h === S.user.dh && !S.user.lai) return;
-  depBusy = true;
-  try {
-    const r = await cloudCall({ a: 'gui', sub: S.user.sub, email: S.user.email, did: devId(), data: js, lai: S.user.lai ? 1 : 0 });
-    if (!S.user || S.user.key) return;
-    if (r && r.ok) { S.user.dh = h; S.user.da = now(); delete S.user.lai; delete S.user.gone; save(); setSync('dep'); }
-    else if (r && r.err === 'gone') { S.user.gone = 1; delete S.user.lai; save(); setSync('gone'); }
-  } finally { depBusy = false; }
-}
-/* Mất khóa sao lưu: tự lấy khóa mới ngầm (không bắt đăng nhập lại) */
-function syncLost(gone) {
-  if (!S.user) return;
-  S.user.key = '';
-  if (gone) S.user.gone = 1;
-  save();
-  if (gone) setSync('gone');
-  else { gSilentTried = false; gSilent(); }
-}
-
-/* Gộp dữ liệu: không mất đơn hàng, Shipper, quốc kỳ, XP, chuỗi ngày ở cả hai phía */
-const okOrder = (o) => o && typeof o.code === 'string' && Array.isArray(o.items) && isFinite(o.created) && isFinite(o.t3);
-function applyRemote(rem, replace) {
-  if (!rem || typeof rem !== 'object') return;
-  const a = G(), b = normG(rem.g);
-  const byT = (x, y) => x[1] - y[1];
-  S.g = replace ? b : normG({
-    shp: a.shp.concat(b.shp).sort(byT), flg: a.flg.concat(b.flg).sort(byT),
-    log: a.log.concat(b.log).sort((x, y) => x[3] - y[3]), ld: a.ld.concat(b.ld), od: a.od.concat(b.od),
-    ms: (b.ms.d > a.ms.d) ? b.ms : a.ms, seen: Object.assign({}, b.seen, a.seen)
-  });
-  const ro = (Array.isArray(rem.orders) ? rem.orders : []).filter(okOrder);
-  if (replace) S.orders = ro;
-  else {
-    const map = new Map(S.orders.map((o) => [o.code, o]));
-    ro.forEach((o) => {
-      const l = map.get(o.code);
-      if (!l) { map.set(o.code, o); return; }
-      ['rw', 'notified', 'pushed'].forEach((k) => { if (o[k]) l[k] = o[k]; });
-      if (!l.se && o.se) l.se = o.se;
-      if (!l.rider && o.rider) l.rider = o.rider;
-    });
-    S.orders = [...map.values()].sort((x, y) => y.created - x.created);
-  }
-  const rr = (Array.isArray(rem.recent) ? rem.recent : []).filter((r) => r && byId(r.id) && isFinite(r.t));
-  const rec = new Map((replace ? [] : S.recent).map((r) => [r.id, r]));
-  rr.forEach((r) => { const l = rec.get(r.id); if (!l || r.t > l.t) rec.set(r.id, r); });
-  S.recent = [...rec.values()].sort((x, y) => y.t - x.t).slice(0, 40);
-  const rd = (Array.isArray(rem.drafts) ? rem.drafts : []).filter((d) => d && d.id);
-  const dm = new Map((replace ? [] : S.drafts).map((d) => [d.id, d]));
-  rd.forEach((d) => { if (!dm.has(d.id)) dm.set(d.id, d); });
-  S.drafts = [...dm.values()];
-  const rc = (Array.isArray(rem.cart) ? rem.cart : []).filter((l) => l && l.key && byId(l.id) && l.qty > 0);
-  if (replace) S.cart = rc;
-  else {
-    const cm = new Map(S.cart.map((l) => [l.key, l]));
-    rc.forEach((l) => { const x = cm.get(l.key); if (!x) cm.set(l.key, l); else x.qty = Math.max(x.qty, l.qty); });
-    S.cart = [...cm.values()];
-  }
-  if (replace) {
-    ['theme', 'font', 'sort', 'ordersTab', 'lang', 'cur'].forEach((k) => { if (typeof rem[k] === 'string') S[k] = rem[k]; });
-    if (isFinite(rem.fontScale)) S.fontScale = clamp(Number(rem.fontScale), -2, 3);
-    if (!['vi', 'en', 'ja', 'ko', 'zh', 'th'].includes(S.lang)) S.lang = 'vi';
-    if (!['', 'VND', 'USD', 'JPY', 'KRW', 'CNY', 'THB'].includes(S.cur)) S.cur = '';
-  }
-}
-function afterRemote() {
-  gDay = '';
-  save();
-  applyLang(); applyTheme(); applyFont(); applyFs();
-  updateBadges(); syncSwData();
-  navKey = '';
-  render(true);
-  gCheckOrders(); gDaily();
-}
-
-/* Đăng nhập Google xong → bật sao lưu, tải dữ liệu tài khoản về và gộp với dữ liệu trên máy */
-async function cloudLogin(idt) {
-  if (!scriptUrl() || !S.user || !idt) return false;
-  if (S.user.key) return true;
-  if (!navigator.onLine) { setSync('off'); return false; }
-  const r = await cloudCall({ a: 'login', idt });
-  if (!S.user) return false;
-  if (S.user.key) return true;
-  if (!r || !r.ok || r.sub !== S.user.sub) {
-    /* Không báo gì trên giao diện; GIỮ token (máy chủ có thể chỉ tạm chưa sẵn sàng) và tự thử lại sau */
-    try { console.warn('[Giao Ăn Ngon] Chưa bật được sao lưu:', r ? (r.err || '') + ' ' + (r.why || r.error || '') : 'không kết nối được'); } catch (e) { /* bỏ qua */ }
-    cloudLoginErr = r && r.err === 'token' ? 'token' : 'fail';
-    setSync('err');
-    return false;
-  }
-  S.user.key = String(r.key || '');
-  S.user.rev = Number(r.rev) || 0;
-  S.user.src = scriptUrl();
-  delete S.user.gone; delete S.user.lai;  /* giữ token lần đăng nhập gần nhất để sau này không phải đăng nhập lại */
-  let got = false;
-  if (r.data) { try { applyRemote(JSON.parse(r.data), false); } catch (e) { /* dữ liệu hỏng thì giữ dữ liệu máy */ } got = true; }
-  if (takeDeps(r.dep)) got = true;
-  if (got) { afterRemote(); toast(t('Đã khôi phục dữ liệu từ tài khoản Google')); }
-  S.user.h = '';
-  save();
-  if (curRoute === '#/account') render(true);  /* ẩn nút Google, hiện trạng thái sao lưu */
-  await cloudPush(true);
-  return true;
-}
-
-/* Lưu lên tài khoản (tự gọi sau mỗi thay đổi, có chờ 2,5 giây để gom) */
-async function cloudPush(force) {
-  if (!cloudOn()) return;
-  if (!navigator.onLine) { setSync('off'); return; }
-  if (syncBusy) { syncAgain = true; return; }
-  let js = JSON.stringify(syncPayload()), h = hashStr(js);
-  const dclr = Array.isArray(S.user.dclr) && S.user.dclr.length ? S.user.dclr.slice() : null;
-  if (!force && h === S.user.h && !dclr) { if (syncState !== 'ok') setSync('ok'); return; }
-  syncBusy = true;
-  setSync('saving');
-  try {
-    let r = await cloudCall({ a: 'save', sub: S.user.sub, key: S.user.key, base: S.user.rev || 0, data: js, dclr });
-    if (r && r.conflict && S.user) {
-      /* Máy khác vừa lưu bản mới hơn → gộp rồi lưu lại */
-      if (r.data) { try { applyRemote(JSON.parse(r.data), false); } catch (e) { /* bỏ qua */ } afterRemote(); }
-      S.user.rev = Number(r.rev) || 0;
-      js = JSON.stringify(syncPayload()); h = hashStr(js);
-      r = await cloudCall({ a: 'save', sub: S.user.sub, key: S.user.key, base: S.user.rev, data: js, dclr });
-    }
-    if (!S.user) return;
-    if (r && r.ok) {
-      S.user.rev = Number(r.rev) || 0; S.user.h = h; S.user.at = now();
-      if (dclr && S.user.dclr) { S.user.dclr = S.user.dclr.filter((x) => !dclr.includes(x)); if (!S.user.dclr.length) delete S.user.dclr; }
-      syncFail = 0; save(); setSync('ok');
-    } else if (r && (r.err === 'auth' || r.err === 'gone')) syncLost(r.err === 'gone');
-    else {
-      /* Lỗi tạm thời: không báo, tự thử lại (15 giây → tối đa 5 phút) */
-      setSync('err');
-      syncFail = Math.min(syncFail + 1, 6);
-      clearTimeout(syncTimer);
-      syncTimer = setTimeout(() => cloudPush(false), Math.min(300000, 15000 * Math.pow(2, syncFail - 1)));
-    }
-  } finally {
-    syncBusy = false;
-    if (syncAgain) { syncAgain = false; syncSoon(); }
-  }
-}
-/* Tải bản mới hơn từ máy khác (khi mở trang / quay lại tab) */
-async function cloudPull() {
-  if (!cloudOn() || !navigator.onLine || syncBusy) return;
-  const r = await cloudCall({ a: 'load', sub: S.user.sub, key: S.user.key, rev: S.user.rev || 0 });
-  if (!S.user || syncBusy) return;
-  if (r && r.ok) {
-    let changed = false, dirty = false;
-    if (r.data && Number(r.rev) > (S.user.rev || 0)) {
-      const clean = hashStr(JSON.stringify(syncPayload())) === S.user.h;
-      try { applyRemote(JSON.parse(r.data), clean); } catch (e) { return; }
-      S.user.rev = Number(r.rev);
-      S.user.h = clean ? hashStr(JSON.stringify(syncPayload())) : '';
-      changed = true; dirty = !clean;
-    }
-    const nd = takeDeps(r.dep);
-    if (nd) { changed = true; dirty = true; }
-    if (changed) afterRemote(); else if (S.user.dclr) save();
-    if (nd) toast(t('Đã gộp dữ liệu từ thiết bị khác'));
-    if (dirty || S.user.dclr) syncSoon(dirty ? 2500 : 600);
-  } else if (r && (r.err === 'auth' || r.err === 'gone')) syncLost(r.err === 'gone');
-}
-/* Đổi link Apps Script (triển khai mới): khóa cũ thuộc link cũ → bỏ, tự lấy khóa mới ngầm, không bắt đăng nhập lại */
-function syncSrcCheck() {
-  if (!S.user || !S.user.key || !scriptUrl()) return;
-  if (!S.user.src) { S.user.src = scriptUrl(); save(); return; }
-  if (S.user.src === scriptUrl()) return;
-  S.user.key = ''; S.user.rev = 0; S.user.h = '';
-  delete S.user.src; delete S.user.gone;
-  save();
-}
-function syncSoon(ms = 2500) {
-  clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => cloudPush(false), ms);
-}
-/* Gọi từ save(): có thay đổi thì hẹn giờ sao lưu */
-function syncHook() {
-  try {
-    if (!S || !S.user) return;
-    if (S.user.key) { if (!syncBusy) syncSoon(); }
-    else if (S.user.dh || S.user.da || gSilentTried) depSoon();
-  } catch (e) { /* chưa sẵn sàng */ }
-}
-window.addEventListener('online', () => {
-  if (cloudOn()) cloudPull().then(() => cloudPush(false));
-  else if (S.user && !S.user.key) { gSilentTried = false; gSilent(); }
-});
-document.addEventListener('visibilitychange', () => {
-  if (!cloudOn()) {
-    /* Chưa bật được sao lưu (vd. vừa cập nhật Code.gs) → quay lại trang là tự thử lại, tối đa 1 lần/phút */
-    if (document.visibilityState === 'visible' && S.user && !S.user.key && !S.user.gone && Date.now() - gSilentAt > 60000) { gSilentTried = false; gSilent(); }
-    return;
-  }
-  if (document.visibilityState === 'visible') cloudPull();
-  else if (syncTimer) { clearTimeout(syncTimer); cloudPush(false); }
 });
 
 /* ---------- Điều hướng trang ---------- */
@@ -4303,7 +3915,6 @@ function render(soft = false) {
   app.innerHTML = html;
   document.body.dataset.route = (h.split('/')[1] || 'home');
   renderNav(h);
-  if (h === '#/account') gMount();
   if (h === '#/shippers' && !msDay().c) { gMark('col'); }
   const prev = curRoute;
   curRoute = h;
@@ -4373,6 +3984,8 @@ const ACT = {
   'mis-claim': (v) => claimMission(v),
   wipe: () => askWipe(),
   'wipe-yes': () => doWipe(),
+  co: (v) => pickCo(v),
+  lc: () => openLc(),
   nav: (v) => {
     if (!NAV_ROOTS.includes(v)) return;
     if ($('#modal-root .mo')) closeModal(true);
@@ -4391,9 +4004,6 @@ const ACT = {
     refreshGrid();
   },
   'close-modal': () => closeModal(),
-  glogin: () => gRetry(),
-  'sync-retry': () => { gSilentTried = false; gSilent(true); },
-  gout: () => gSignOut(),
   acc: (v, el) => {
     const box = el.closest('.acc');
     const open = !box.classList.contains('open');
@@ -4407,12 +4017,12 @@ const ACT = {
   font: (v) => { S.font = v; save(); applyFont(); setOn('font', v); },
   lang: (v) => {
     if (!LANGS.some((l) => l.k === v) || v === L()) return;
-    S.lang = v; save(); applyLang(); render(true); syncSwData();
+    S.lang = v; save(); applyLang(); render(true); syncSwData(); refreshLc();
     toast(t('Đã chuyển sang {n}', { n: langInfo().n }));
   },
   cur: (v) => {
     if (!CURS.some((c) => c.k === v)) return;
-    S.cur = v; save(); render(true);
+    S.cur = v; save(); render(true); refreshLc();
     toast(t('Đã đổi tiền tệ sang {n}', { n: curSub() }));
     refreshFx();
   },
@@ -4420,7 +4030,7 @@ const ACT = {
   sort: (v) => {
     S.sort = S.sort === v ? 'none' : v; save();
     setOn('sort', S.sort);
-    if (curRoute === '#/') refreshGrid(); else render(true);
+    if (curRoute === '#/' || curRoute === '#/search') refreshGrid(); else render(true);
     toast(t(S.sort === 'none' ? 'Đã bỏ sắp xếp' : S.sort === 'desc' ? 'Giá: Cao đến Thấp' : 'Giá: Thấp đến Cao'));
   },
   notif: async () => {
@@ -4588,7 +4198,6 @@ function tick() {
 function netChange() {
   const n = $('#netState');
   if (n) n.innerHTML = netHtml();
-  gMount();
   if (navigator.onLine) { toast(t('Đã có mạng trở lại')); refreshVisits(); refreshFx(); }
   else { visitState = 'off'; showCount(S.lastCount); toast(t('Đang ngoại tuyến – mọi chức năng vẫn chạy bình thường'), true); }
 }
@@ -4599,6 +4208,7 @@ function init() {
     if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f);
   }
   history.replaceState({ d: 0 }, '', routeNow());
+  if (migrateFlags()) save();
   gCheckOrders();
   gDaily();
   render();
@@ -4606,8 +4216,6 @@ function init() {
   startVisits();
   refreshFx();
   /* Đã đăng nhập Google: tải bản mới từ máy khác rồi sao lưu thay đổi khi ngoại tuyến */
-  syncSrcCheck();
-  setTimeout(() => { if (cloudOn()) cloudPull().then(() => cloudPush(false)); else gSilent(); }, 1500);
   window.addEventListener('online', netChange);
   window.addEventListener('offline', netChange);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { tick(); refreshVisits(); } });
