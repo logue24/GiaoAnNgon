@@ -6,7 +6,7 @@
 'use strict';
 
 /* ⬇️ DÁN ĐƯỜNG LINK APPS SCRIPT (URL ứng dụng web, đuôi /exec) VÀO GIỮA HAI DẤU NGOẶC KÉP ⬇️ */
-const SCRIPT_URL = "aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6UU9SZjZ5SVdyN0lxUkw0UE1OeGk5RkwySWdVS0MwcjBocFF0TVdMSlVxR2xXbEU4aDRaU2JPalZabzlTeWRsWS9leGVj";
+const SCRIPT_URL = "aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J3RDhmNDE5RVdnb2FjRmJlbnF1QmtIZmF1dzBDbURjOV94a2lWU0wycjF5V0FYR0ZkNFBjQ0M2VDRHSWxYcHpTTHYvZXhlYw==";
 /* (Có thể dán link thường, hoặc link đã mã hoá Base64 nếu không muốn lộ link.) */
 
 /* ⬇️ CLIENT ID ĐĂNG NHẬP GOOGLE (loại "Ứng dụng web" / Web application) ⬇️
@@ -3221,9 +3221,9 @@ function onGoogleCred(resp) {
     pic: safePic(c.picture),
     at: 0
   };
-  /* Giữ khóa sao lưu đang có; giữ ID token tối đa 1 giờ để tự thử lại nếu lúc này mất mạng */
-  if (prev && prev.key) ['key', 'rev', 'h', 'at'].forEach((k) => { if (prev[k] != null) S.user[k] = prev[k]; });
-  else { S.user.it = String(resp.credential); S.user.ie = Number(c.exp) * 1000; }
+  /* Giữ khóa sao lưu đang có; luôn giữ token mới nhất (máy chủ nhận trong 30 ngày) để tự bật lại sao lưu khi cần */
+  if (prev && prev.key) ['key', 'rev', 'h', 'at', 'src'].forEach((k) => { if (prev[k] != null) S.user[k] = prev[k]; });
+  S.user.it = String(resp.credential); S.user.ie = Number(c.exp) * 1000;
   clearTimeout(gSilentTimer);
   save();
   navKey = '';
@@ -4121,14 +4121,15 @@ async function cloudLogin(idt) {
   }
   if (!r.ok) {
     /* Token cũ quá hạn / không kiểm tra được → bỏ, nhờ Google tự xác nhận ngầm */
-    if (r.err === 'token' && S.user.it && idt === S.user.it) { delete S.user.it; delete S.user.ie; save(); gSilentPrompt(); return; }
+    if (r.err === 'token' && idt === S.user.it) { delete S.user.it; delete S.user.ie; save(); gSilentPrompt(); return; }
     setSync(r.err === 'nocloud' || r.err === 'aud' ? r.err : 'err');
     return;
   }
   if (r.sub !== S.user.sub) { setSync('err'); return; }
   S.user.key = String(r.key || '');
   S.user.rev = Number(r.rev) || 0;
-  delete S.user.it; delete S.user.ie; delete S.user.gone;
+  S.user.src = scriptUrl();
+  delete S.user.gone;  /* giữ token lần đăng nhập gần nhất (≤ 29 ngày) để đổi link Script vẫn không phải đăng nhập lại */
   if (r.data) {
     try { applyRemote(JSON.parse(r.data), false); } catch (e) { /* dữ liệu hỏng thì giữ dữ liệu máy */ }
     afterRemote();
@@ -4180,6 +4181,15 @@ async function cloudPull() {
     afterRemote();
     if (!clean) syncSoon();
   } else if (r && (r.err === 'auth' || r.err === 'gone')) syncLost(r.err === 'gone');
+}
+/* Đổi link Apps Script (triển khai mới): khóa cũ thuộc link cũ → bỏ, tự lấy khóa mới ngầm, không bắt đăng nhập lại */
+function syncSrcCheck() {
+  if (!S.user || !S.user.key || !scriptUrl()) return;
+  if (!S.user.src) { S.user.src = scriptUrl(); save(); return; }
+  if (S.user.src === scriptUrl()) return;
+  S.user.key = ''; S.user.rev = 0; S.user.h = '';
+  delete S.user.src; delete S.user.gone;
+  save();
 }
 function syncSoon(ms = 2500) {
   clearTimeout(syncTimer);
@@ -4542,6 +4552,7 @@ function init() {
   startVisits();
   refreshFx();
   /* Đã đăng nhập Google: tải bản mới từ máy khác rồi sao lưu thay đổi khi ngoại tuyến */
+  syncSrcCheck();
   setTimeout(() => { if (cloudOn()) cloudPull().then(() => cloudPush(false)); else gSilent(); }, 1500);
   window.addEventListener('online', netChange);
   window.addEventListener('offline', netChange);
