@@ -10,7 +10,7 @@ const SCRIPT_URL = "aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J3RDhm
 /* (Có thể dán link thường, hoặc link đã mã hoá Base64 nếu không muốn lộ link.) */
 
 const BRAND = 'Giao Ăn Ngon';
-const APP_CACHE = '1277foods-cache-v8';
+const APP_CACHE = '1277foods-cache-v9';
 
 if (typeof window === 'undefined') {
   /* ================= SERVICE WORKER (chạy nền, offline) ================= */
@@ -76,7 +76,7 @@ if (typeof window === 'undefined') {
     if (url.hostname === 'i.ibb.co' && req.mode === 'cors') return;
 
     if (CDN_HOSTS.includes(url.hostname)) {
-      /* Ảnh món ăn, phông chữ & ảnh đại diện Google: ưu tiên bản đã lưu (chạy offline) */
+      /* Ảnh món ăn và phông chữ: ưu tiên bản đã lưu (chạy offline) */
       e.respondWith(
         caches.match(req).then((hit) => hit || fetch(req).then((res) => {
           if (res && (res.ok || res.type === 'opaque')) {
@@ -718,7 +718,57 @@ const MENU = [
     img: 'https://i.ibb.co/LDbw04wf/045fbb9728ca44527dc8401a2d443242.jpg',
     desc: 'Chả cá chiên thơm, nước dùng thanh ngọt, ăn kèm rau tươi.',
     giavi: [['Chanh', 2000], ['Ớt tươi', 1000], ['Nước mắm', 2000], ['Tiêu', 2000]],
-    ankem: [['Rau thơm', 3000], ['Giá đỗ', 5000], ['Bắp chuối bào', 5000], ['Rau muống bào', 5000]] }
+    ankem: [['Rau thơm', 3000], ['Giá đỗ', 5000], ['Bắp chuối bào', 5000], ['Rau muống bào', 5000]] },
+  { id: 11, name: 'Bún thịt nướng', cat: 'bun', emoji: '🍖', rating: 4.2, price: 60000,
+    img: 'https://i.ibb.co/1Gz6SDtm/5bd0fc60a67470f758be15c45c9cd061.jpg',
+    desc: 'Thịt nướng sả thơm lừng trên bún tươi, rau sống, chan nước mắm chua ngọt.',
+    giavi: [['Nước mắm chua ngọt', 3000], ['Tỏi', 2000], ['Ớt tươi', 1000], ['Tiêu', 2000]],
+    ankem: [['Rau sống', 5000], ['Dưa leo', 3000], ['Đồ chua', 5000], ['Hành phi', 3000]] },
+  { id: 12, name: 'Bún đậu mắm tôm', cat: 'bun', emoji: '🍱', rating: 4.0, price: 30000,
+    img: 'https://i.ibb.co/5hT5BRMk/4d34169db7a17632a3ca0b807b87b82c.jpg',
+    desc: 'Đậu hũ chiên vàng giòn, bún lá, chấm mắm tôm đánh chanh thơm nồng kiểu Hà Nội.',
+    giavi: [['Mắm tôm', 3000], ['Chanh', 2000], ['Ớt tươi', 1000], ['Đường', 1000]],
+    ankem: [['Rau sống', 5000], ['Dưa leo', 3000], ['Tía tô', 3000], ['Kinh giới', 3000]] },
+  { id: 13, name: 'Cơm tấm', cat: 'com', emoji: '🍚', rating: 4.0, price: 15000,
+    img: 'https://i.ibb.co/gqZy11N/1b88452c4b325f4ae3f2f541c1ae5c70.jpg',
+    desc: 'Cơm tấm dẻo thơm, sườn nướng mật ong cháy cạnh, rưới mỡ hành, chấm nước mắm.',
+    giavi: [['Nước mắm chua ngọt', 3000], ['Tương ớt', 2000], ['Ớt tươi', 1000], ['Tiêu', 2000]],
+    ankem: [['Dưa leo', 3000], ['Đồ chua', 5000], ['Mỡ hành', 3000], ['Canh', 5000]] },
+  { id: 14, name: 'Cơm gà', cat: 'com', emoji: '🍗', rating: 4.8, price: 35000,
+    img: 'https://i.ibb.co/chxMBgWV/26772e2b7ec608e847b9fef808328bd4.jpg',
+    desc: 'Cơm vàng óng nấu bằng nước luộc gà, thịt gà mềm ngọt, ăn kèm đồ chua.',
+    giavi: [['Nước mắm', 2000], ['Tương ớt', 2000], ['Tiêu', 2000], ['Chanh', 2000]],
+    ankem: [['Dưa leo', 3000], ['Đồ chua', 5000], ['Rau sống', 5000], ['Canh', 5000]] },
+  { id: 15, name: 'Cơm chiên Dương Châu', cat: 'com', emoji: '🍳', rating: 5.0, price: 15000,
+    img: 'https://i.ibb.co/20HnwBLf/d69887b12390ba2137675029fd2ae560.jpg',
+    desc: 'Cơm chiên tơi hạt với trứng, lạp xưởng, tôm và rau củ nhiều màu.',
+    giavi: [['Nước tương', 2000], ['Tương ớt', 2000], ['Tiêu', 2000], ['Tương cà', 2000]],
+    ankem: [['Dưa leo', 3000], ['Cà chua', 3000], ['Đồ chua', 5000], ['Canh', 5000]] },
+  { id: 16, name: 'Mì Quảng', cat: 'bun', emoji: '🍜', rating: 5.0, price: 35000,
+    img: 'https://i.ibb.co/6RT9Rjv2/fa2154fc7678e0cd086958c2a2012f01.jpg',
+    desc: 'Sợi mì vàng nghệ, ít nước dùng đậm đà, tôm thịt, đậu phộng rang và bánh tráng giòn.',
+    giavi: [['Chanh', 2000], ['Ớt xanh', 1000], ['Nước mắm', 2000], ['Tiêu', 2000]],
+    ankem: [['Rau sống', 5000], ['Bánh tráng nướng', 5000], ['Đậu phộng rang', 3000], ['Hành lá', 2000]] },
+  { id: 17, name: 'Cao lầu', cat: 'bun', emoji: '🥢', rating: 4.6, price: 60000,
+    img: 'https://i.ibb.co/d45hSKRj/d0641d0ac16fae23f7cb0ae8603834d4.jpg',
+    desc: 'Đặc sản Hội An: sợi mì dai vàng, thịt xíu, rau sống và bánh đa chiên giòn.',
+    giavi: [['Chanh', 2000], ['Ớt tươi', 1000], ['Nước tương', 2000], ['Tiêu', 2000]],
+    ankem: [['Rau sống', 5000], ['Giá đỗ', 5000], ['Bánh đa chiên', 5000], ['Rau thơm', 3000]] },
+  { id: 18, name: 'Hủ tiếu', cat: 'bun', emoji: '🍲', rating: 4.2, price: 20000,
+    img: 'https://i.ibb.co/SDWdCf5N/c7cc7e1f51fe68fac7fe95ae4c55afd7-1.jpg',
+    desc: 'Sợi hủ tiếu dai mềm, nước dùng xương ngọt thanh, thịt heo và tôm.',
+    giavi: [['Chanh', 2000], ['Ớt tươi', 1000], ['Nước tương', 2000], ['Tiêu', 2000]],
+    ankem: [['Giá đỗ', 5000], ['Hẹ', 2000], ['Rau xà lách', 3000], ['Tỏi phi', 3000]] },
+  { id: 19, name: 'Hủ tiếu Nam Vang', cat: 'bun', emoji: '🦐', rating: 4.4, price: 70000,
+    img: 'https://i.ibb.co/spgKS18L/d78f619fbe39f158c603913851de47d6.jpg',
+    desc: 'Phiên bản Nam Vang đầy đặn: tôm, thịt bằm, gan, trứng cút trong nước dùng ngọt thanh.',
+    giavi: [['Chanh', 2000], ['Ớt tươi', 1000], ['Nước tương', 2000], ['Tiêu', 2000]],
+    ankem: [['Hẹ', 2000], ['Giá đỗ', 5000], ['Tỏi phi', 3000], ['Rau xà lách', 3000]] },
+  { id: 20, name: 'Bánh cuốn', cat: 'banh', emoji: '🌯', rating: 4.8, price: 50000,
+    img: 'https://i.ibb.co/B7jHR75/7bbd0f40d5dc4b2205ec43d37ffc11b7.jpg',
+    desc: 'Bánh tráng hấp mỏng mịn, nhân thịt băm mộc nhĩ, rắc hành phi, chấm nước mắm.',
+    giavi: [['Nước mắm chua ngọt', 3000], ['Ớt tươi', 1000], ['Tiêu', 2000], ['Chanh', 2000]],
+    ankem: [['Chả lụa', 5000], ['Hành phi', 3000], ['Rau thơm', 3000], ['Giá đỗ', 5000]] }
 ];
 /* Mỗi món thuộc một quốc gia (mã như bộ sưu tập quốc kỳ: VN, JP, KR…). Món chưa ghi → Việt Nam.
    Thêm món nước khác: ghi co: 'JP' … → nước đó tự hiện món, đặt món sẽ mở khóa quốc kỳ nước đó. */
@@ -1188,7 +1238,27 @@ Object.assign(DISH_TR, {
   9: { n: ["Fermented fish noodle soup", "ブンマム", "분맘", "鱼露米线", "บุ๋นหมั่ม"],
        d: ["Bold, aromatic fermented-fish broth, rich in Mekong Delta style.", "発酵魚の香り高いスープ、メコンデルタ風の濃厚な味。", "발효 생선 향이 진한 육수, 메콩 델타 스타일의 깊은 맛.", "鱼酱汤底香气浓郁，地道的湄公河三角洲风味。", "น้ำซุปปลาหมักหอมเข้มข้น รสจัดแบบภาคตะวันตกเฉียงใต้"] },
   10: { n: ["Fish noodle soup", "魚のブン", "생선 쌀국수", "鱼米线", "บุ๋นปลา"],
-       d: ["Fragrant fried fish cakes in a light, sweet broth, served with fresh greens.", "香ばしい揚げ魚のすり身に、あっさり甘いスープと新鮮な野菜。", "향긋한 어묵 튀김과 맑고 달큰한 국물, 신선한 채소와 함께.", "香煎鱼饼配清甜汤底，佐以新鲜蔬菜。", "ทอดมันปลาหอม ๆ ในน้ำซุปใสหวาน ทานกับผักสด"] }
+       d: ["Fragrant fried fish cakes in a light, sweet broth, served with fresh greens.", "香ばしい揚げ魚のすり身に、あっさり甘いスープと新鮮な野菜。", "향긋한 어묵 튀김과 맑고 달큰한 국물, 신선한 채소와 함께.", "香煎鱼饼配清甜汤底，佐以新鲜蔬菜。", "ทอดมันปลาหอม ๆ ในน้ำซุปใสหวาน ทานกับผักสด"] },
+  11: { n: ["Grilled pork vermicelli", "焼き豚のせブン", "숯불돼지고기 분", "烤肉拌米线", "บุ๋นหมูย่าง"],
+       d: ["Fragrant lemongrass grilled pork on fresh vermicelli with greens and sweet & sour fish sauce.", "レモングラス香る焼き豚を生のブンにのせ、生野菜と甘酸っぱいヌックマムをかけて。", "레몬그라스 향 숯불돼지고기를 쌀국수 면 위에 올리고 생채소와 새콤달콤한 느억맘을 곁들여요.", "香茅烤猪肉铺在鲜米线上，配生菜，淋上酸甜鱼露。", "หมูย่างตะไคร้หอม ๆ บนเส้นขนมจีนสด พร้อมผักสดและน้ำปลาเปรี้ยวหวาน"] },
+  12: { n: ["Vermicelli with fried tofu & shrimp paste", "揚げ豆腐とブンのマムトム添え", "두부튀김 분과 새우젓 소스", "炸豆腐虾酱米线", "บุ๋นเต้าหู้ทอดจิ้มกะปิ"],
+       d: ["Golden crispy fried tofu and pressed vermicelli, dipped in pungent shrimp paste whisked with lime, Hanoi style.", "黄金色に揚げた豆腐と板状のブンを、ライムを効かせたマムトムにつけて。ハノイの味。", "노릇하게 튀긴 두부와 판 쌀국수를 라임을 넣은 새우젓 소스에 찍어 먹는 하노이 스타일.", "金黄酥脆的炸豆腐配块状米线，蘸加了青柠的虾酱，地道河内风味。", "เต้าหู้ทอดสีทองกรอบ เส้นขนมจีนแผ่น จิ้มกะปิคั้นมะนาวหอมฉุนแบบฮานอย"] },
+  13: { n: ["Broken rice with grilled pork", "コムタム（砕き米ご飯）", "껌땀 (부서진 쌀밥)", "越南碎米饭", "ข้าวหักหมูย่าง"],
+       d: ["Fragrant broken rice with caramelized honey-grilled pork chop, scallion oil and fish sauce.", "香り高い砕き米に、はちみつで香ばしく焼いた骨付き豚肉とねぎ油、ヌックマムを添えて。", "향긋한 부서진 쌀밥에 꿀로 구운 갈비, 파기름, 느억맘을 곁들여요.", "香软碎米饭配蜂蜜烤排骨，淋上葱油，蘸鱼露。", "ข้าวหักหอมนุ่ม หมูย่างน้ำผึ้งหอมกรุ่น ราดน้ำมันต้นหอม จิ้มน้ำปลา"] },
+  14: { n: ["Vietnamese chicken rice", "ベトナム風チキンライス", "베트남식 닭고기 밥", "越南鸡饭", "ข้าวมันไก่เวียดนาม"],
+       d: ["Golden rice cooked in chicken broth with tender, sweet chicken and pickled veggies.", "鶏のゆで汁で炊いた黄金色のご飯に、やわらかく甘い鶏肉と酢漬け野菜を添えて。", "닭 육수로 지은 노란 밥에 부드럽고 달큰한 닭고기와 채소 절임을 곁들여요.", "用鸡汤煮成的金黄米饭，配鲜嫩鸡肉和腌菜。", "ข้าวสีทองหุงด้วยน้ำต้มไก่ เนื้อไก่นุ่มหวาน กินคู่กับผักดอง"] },
+  15: { n: ["Yangzhou fried rice", "揚州チャーハン", "양저우식 볶음밥", "扬州炒饭", "ข้าวผัดหยางโจว"],
+       d: ["Fluffy fried rice with egg, Chinese sausage, shrimp and colorful vegetables.", "卵、腸詰め、エビ、彩り野菜を合わせたパラパラのチャーハン。", "계란, 중국식 소시지, 새우, 알록달록한 채소를 넣은 고슬고슬한 볶음밥.", "粒粒分明的炒饭，配鸡蛋、腊肠、虾仁和彩色蔬菜。", "ข้าวผัดร่วนหอม ใส่ไข่ กุนเชียง กุ้ง และผักหลากสี"] },
+  16: { n: ["Mi Quang turmeric noodles", "ミークアン（ターメリック麺）", "미꽝 (강황 국수)", "广南面", "หมี่กว๋าง"],
+       d: ["Turmeric-yellow noodles in a little rich broth with shrimp, pork, roasted peanuts and crispy rice crackers.", "ターメリック色の麺に少なめの濃厚スープ、エビと豚肉、ローストピーナッツ、パリパリのライスクラッカー。", "강황으로 노랗게 물든 면에 진한 국물을 자작하게, 새우·돼지고기·볶은 땅콩·바삭한 라이스 크래커를 곁들여요.", "姜黄色的面条配少量浓郁汤汁，加虾、猪肉、烤花生和酥脆米饼。", "เส้นหมี่สีเหลืองขมิ้น น้ำซุปน้อยแต่เข้มข้น กุ้ง หมู ถั่วลิสงคั่ว และข้าวเกรียบกรอบ"] },
+  17: { n: ["Hoi An cao lau noodles", "カオラウ（ホイアン麺）", "까오러우 (호이안 국수)", "会安高楼面", "กาวเลาฮอยอัน"],
+       d: ["A Hoi An specialty: chewy golden noodles, char siu pork, fresh greens and crispy fried crackers.", "ホイアン名物：コシのある黄色い麺に、チャーシュー、生野菜、カリカリの揚げせんべい。", "호이안 명물: 쫄깃한 노란 면에 차슈, 생채소, 바삭한 튀김 크래커.", "会安特色：筋道的黄面配叉烧、生菜和香脆炸饼。", "อาหารขึ้นชื่อของฮอยอัน เส้นเหนียวนุ่มสีเหลือง หมูแดง ผักสด และข้าวเกรียบทอดกรอบ"] },
+  18: { n: ["Hu tieu noodle soup", "フーティウ（米麺スープ）", "후띠우 (쌀국수)", "越南粿条汤", "ก๋วยเตี๋ยวเวียดนาม"],
+       d: ["Chewy rice noodles in a light, sweet pork-bone broth with pork and shrimp.", "もちもちの米麺に、あっさり甘い豚骨スープ、豚肉とエビ。", "쫄깃한 쌀국수 면에 맑고 달큰한 돼지뼈 육수, 돼지고기와 새우.", "爽滑粿条配清甜猪骨汤，加猪肉和虾。", "เส้นก๋วยเตี๋ยวเหนียวนุ่ม น้ำซุปกระดูกหมูหวานใส ใส่หมูและกุ้ง"] },
+  19: { n: ["Phnom Penh noodle soup", "プノンペン風フーティウ", "프놈펜식 후띠우", "金边粿条", "ก๋วยเตี๋ยวพนมเปญ"],
+       d: ["The hearty Phnom Penh version: shrimp, minced pork, liver and quail eggs in a light, sweet broth.", "具だくさんのプノンペン風：エビ、豚ひき肉、レバー、うずらの卵をあっさり甘いスープで。", "푸짐한 프놈펜식: 새우, 다진 돼지고기, 간, 메추리알을 맑고 달큰한 국물에.", "料足的金边版本：鲜虾、肉末、猪肝和鹌鹑蛋，配清甜汤底。", "แบบพนมเปญจัดเต็ม กุ้ง หมูสับ ตับ และไข่นกกระทาในน้ำซุปหวานใส"] },
+  20: { n: ["Steamed rice rolls", "バインクオン（蒸しライスロール）", "반꾸온 (찐 쌀전병)", "越南卷粉", "แผ่นแป้งนึ่งม้วนเวียดนาม"],
+       d: ["Silky thin steamed rice sheets filled with minced pork and wood ear mushrooms, topped with fried shallots.", "薄くなめらかな蒸しライスシートに豚ひき肉ときくらげを包み、フライドエシャロットをのせて。", "얇고 매끄러운 찐 쌀전병에 다진 고기와 목이버섯을 넣고 튀긴 샬롯을 뿌렸어요.", "薄滑的蒸米皮包入肉末和木耳，撒上油葱酥，蘸鱼露。", "แผ่นแป้งนึ่งบางนุ่ม ไส้หมูสับและเห็ดหูหนู โรยหอมเจียว จิ้มน้ำปลา"] },
 });
 Object.assign(OPT_TR, {
   "Chanh": ["Lime", "ライム", "라임", "青柠", "มะนาว"],
@@ -1221,7 +1291,22 @@ Object.assign(OPT_TR, {
   "Rau muống bào": ["Shredded water spinach", "空芯菜の千切り", "채 썬 공심채", "空心菜丝", "ผักบุ้งซอย"],
   "Bắp chuối bào": ["Shredded banana blossom", "バナナの花の千切り", "채 썬 바나나꽃", "香蕉花丝", "หัวปลีซอย"],
   "Mắm tôm": ["Shrimp paste", "エビ味噌（マムトム）", "새우젓 소스", "虾酱", "กะปิ"],
-  "Mắm nguyên chất": ["Pure fermented fish paste", "純発酵魚醤", "순수 생선 젓갈", "纯鱼酱", "ปลาร้าแท้"]
+  "Mắm nguyên chất": ["Pure fermented fish paste", "純発酵魚醤", "순수 생선 젓갈", "纯鱼酱", "ปลาร้าแท้"],
+  "Hành phi": ["Fried shallots", "フライドエシャロット", "튀긴 샬롯", "油葱酥", "หอมเจียว"],
+  "Đường": ["Sugar", "砂糖", "설탕", "白糖", "น้ำตาล"],
+  "Tía tô": ["Perilla leaves", "赤じそ", "차조기 잎", "紫苏叶", "ใบชิโสะ"],
+  "Kinh giới": ["Vietnamese balm", "ナギナタコウジュ", "베트남 향유", "香薷", "สมุนไพรเวียดนาม"],
+  "Mỡ hành": ["Scallion oil", "ねぎ油", "파기름", "葱油", "น้ำมันต้นหอม"],
+  "Canh": ["Soup", "スープ", "국", "汤", "น้ำซุป"],
+  "Tương cà": ["Ketchup", "ケチャップ", "케첩", "番茄酱", "ซอสมะเขือเทศ"],
+  "Cà chua": ["Tomato", "トマト", "토마토", "番茄", "มะเขือเทศ"],
+  "Ớt xanh": ["Green chili", "青唐辛子", "풋고추", "青辣椒", "พริกเขียว"],
+  "Bánh tráng nướng": ["Grilled rice cracker", "焼きライスペーパー", "구운 라이스페이퍼", "烤米饼", "ข้าวเกรียบย่าง"],
+  "Đậu phộng rang": ["Roasted peanuts", "ローストピーナッツ", "볶은 땅콩", "烤花生", "ถั่วลิสงคั่ว"],
+  "Bánh đa chiên": ["Fried rice crackers", "揚げライスクラッカー", "튀긴 라이스 크래커", "炸米饼", "ข้าวเกรียบทอด"],
+  "Rau xà lách": ["Lettuce", "レタス", "상추", "生菜", "ผักกาดหอม"],
+  "Tỏi phi": ["Fried garlic", "フライドガーリック", "튀긴 마늘", "炸蒜酥", "กระเทียมเจียว"],
+  "Chả lụa": ["Vietnamese pork roll", "ベトナムハム（チャールア）", "베트남 햄 (짜루아)", "越南扎肉", "หมูยอ"]
 });
 
 /* ---------- Từ điển: thanh điều hướng, Tìm kiếm, Tài khoản ---------- */
