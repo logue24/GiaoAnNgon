@@ -3183,6 +3183,7 @@ function showCount(n) {
   if (!el) return;
   const from = Number(String(el.textContent).replace(/\D/g, '')) || 0;
   if (from === n) { el.textContent = numFmt(n); return; }
+  if (from > 0 && n > from) visitPlus(n - from);
   const t0 = performance.now(), dur = 900;
   const tick = (t) => {
     const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
@@ -3204,7 +3205,29 @@ async function callScript(params) {
     return j && j.ok ? j : null;
   } catch (e) { return null; } finally { clearTimeout(to); }
 }
-let visitTimer = 0, visitBusy = false;
+/* Hiện nhanh "+N" cạnh con số khi có lượt mới */
+function visitPlus(d) {
+  const box = $('.visits');
+  if (!box) return;
+  $$('.v-plus', box).forEach((x) => x.remove());
+  const s = document.createElement('span');
+  s.className = 'v-plus'; s.setAttribute('aria-hidden', 'true'); s.textContent = '+' + numFmt(d);
+  box.appendChild(s);
+  setTimeout(() => s.remove(), 1800);
+}
+/* Cập nhật trực tiếp: hỏi nhanh (4 giây) khi số đang thay đổi, giãn dần tới 15 giây khi đứng yên */
+const VISIT_FAST = 4000, VISIT_SLOW = 15000;
+let visitTimer = 0, visitBusy = false, visitSame = 0;
+function nextVisit() {
+  clearTimeout(visitTimer);
+  const wait = visitSame < 15 ? VISIT_FAST : visitSame < 30 ? 8000 : VISIT_SLOW;
+  visitTimer = setTimeout(async () => {
+    if (document.visibilityState === 'visible') await refreshVisits();
+    nextVisit();
+  }, wait);
+}
+/* Quay lại trang, có mạng lại, bấm vào cửa sổ: lấy số mới nhất ngay */
+function visitNow() { visitSame = 0; refreshVisits(); nextVisit(); }
 async function refreshVisits() {
   if (!scriptUrl() || visitBusy) { showCount(S.lastCount); return; }
   if (!navigator.onLine) { visitState = 'off'; showCount(S.lastCount); return; }
@@ -3219,13 +3242,15 @@ async function refreshVisits() {
       j = await callScript({ action: 'count' });
     }
     visitState = j ? 'live' : 'off';
-    showCount(j ? Number(j.count) : S.lastCount);
+    const n = j ? Number(j.count) : NaN;
+    if (j && isFinite(n)) { visitSame = n === S.lastCount ? visitSame + 1 : 0; showCount(n); }
+    else showCount(S.lastCount);
   } finally { visitBusy = false; }
 }
 function startVisits() {
-  refreshVisits();
-  clearInterval(visitTimer);
-  visitTimer = setInterval(() => { if (document.visibilityState === 'visible') refreshVisits(); }, 15000);
+  visitNow();
+  window.addEventListener('focus', () => { if (visitSame > 2) visitNow(); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) visitNow(); });
 }
 
 /* ---------- Giao diện, phông, cỡ chữ ---------- */
@@ -5175,10 +5200,18 @@ function tick() {
 }
 
 /* ---------- Khởi động ---------- */
+function onlyCountChanged(a, b) {
+  try {
+    const x = JSON.parse(a || 'null'), y = JSON.parse(b);
+    if (!x || !y || x.lastCount === y.lastCount || !isFinite(y.lastCount)) return null;
+    const n = y.lastCount; x.lastCount = y.lastCount = 0;
+    return JSON.stringify(x) === JSON.stringify(y) ? n : null;
+  } catch (e) { return null; }
+}
 function netChange() {
   const n = $('#netState');
   if (n) n.innerHTML = netHtml();
-  if (navigator.onLine) { toast(t('Đã có mạng trở lại')); refreshVisits(); refreshFx(); }
+  if (navigator.onLine) { toast(t('Đã có mạng trở lại')); visitNow(); refreshFx(); }
   else { visitState = 'off'; showCount(S.lastCount); toast(t('Đang ngoại tuyến – mọi chức năng vẫn chạy bình thường'), true); }
 }
 function init() {
@@ -5199,9 +5232,13 @@ function init() {
   /* Đã đăng nhập Google: tải bản mới từ máy khác rồi sao lưu thay đổi khi ngoại tuyến */
   window.addEventListener('online', netChange);
   window.addEventListener('offline', netChange);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { tick(); refreshVisits(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { tick(); visitNow(); } });
   window.addEventListener('storage', (e) => {
-    if (e.key === KEY && e.newValue) { S = loadState(); applyLang(); applyTheme(); applyFont(); applyFs(); render(true); updateBadges(); }
+    if (e.key !== KEY || !e.newValue) return;
+    /* Tab khác chỉ đổi số lượt truy cập → cập nhật con số, không vẽ lại cả trang */
+    const only = onlyCountChanged(e.oldValue, e.newValue);
+    if (only != null) { S.lastCount = only; showCount(only); return; }
+    S = loadState(); applyLang(); applyTheme(); applyFont(); applyFs(); render(true); updateBadges();
   });
 
   /* Tự hỏi quyền thông báo (ngay khi mở và ở lần chạm đầu tiên) */
