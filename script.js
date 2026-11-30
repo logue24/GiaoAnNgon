@@ -10,11 +10,11 @@ const SCRIPT_URL = "aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J3RDhm
 /* (Có thể dán link thường, hoặc link đã mã hoá Base64 nếu không muốn lộ link.) */
 
 const BRAND = 'Giao Ăn Ngon';
-const APP_CACHE = '1277foods-cache-v7';
+const APP_CACHE = '1277foods-cache-v8';
 
 if (typeof window === 'undefined') {
   /* ================= SERVICE WORKER (chạy nền, offline) ================= */
-  const CORE = ['./', './index.html', './style.css', './script.js'];
+  const CORE = ['./', './index.html', './style.css', './script.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
   const CDN_HOSTS = ['i.ibb.co', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
   self.addEventListener('install', (e) => {
@@ -765,7 +765,7 @@ const DEF = {
   theme: 'system', font: 'system', fontScale: 0, sort: 'none',
   cart: [], recent: [], orders: [], drafts: [], checkout: null,
   vid: '', visitDone: false, lastCount: null, ordersTab: 'coming',
-  lang: 'vi', cur: '', fx: null, co: 'VN', g: null, mt: 0
+  lang: 'vi', cur: '', fx: null, co: 'VN', g: null, mt: 0, inst: 0, instHide: 0
 };
 function loadState() {
   for (const k of [KEY, KEY + '.bak']) {
@@ -782,6 +782,7 @@ function loadState() {
         /* Đã bỏ đăng nhập Google: dọn thông tin tài khoản cũ */
         delete s.user;
         if (typeof s.co !== 'string' || !/^[A-Z]{2}$/.test(s.co)) s.co = 'VN';
+        ['inst', 'instHide'].forEach((k) => { if (typeof s[k] !== 'number' || !isFinite(s[k]) || s[k] < 0) s[k] = 0; });
         s.gNew = !o.g;
         s.g = normG(o.g);
         return s;
@@ -1239,15 +1240,6 @@ Object.assign(TR, {
 
 /* ---------- Từ điển: đăng nhập bằng Google ---------- */
 Object.assign(TR, {
-  "Đăng nhập bằng Google": ["Sign in with Google", "Googleでログイン", "Google로 로그인", "使用 Google 登录", "ลงชื่อเข้าใช้ด้วย Google"],
-  "Đã đăng xuất": ["Signed out", "ログアウトしました", "로그아웃했어요", "已退出登录", "ออกจากระบบแล้ว"],
-  "Xin chào, {n}!": ["Hi, {n}!", "こんにちは、{n}さん！", "안녕하세요, {n}님!", "你好，{n}！", "สวัสดี {n}!"],
-  "Đăng nhập không thành công, thử lại nhé": ["Sign-in failed, please try again", "ログインできませんでした。もう一度お試しください", "로그인하지 못했어요. 다시 시도해 주세요", "登录失败，请重试", "ลงชื่อเข้าใช้ไม่สำเร็จ ลองอีกครั้งนะ"],
-  "Cần kết nối mạng để đăng nhập bằng Google": ["You need an internet connection to sign in with Google", "Googleでログインするにはインターネット接続が必要です", "Google로 로그인하려면 인터넷 연결이 필요해요", "需要联网才能使用 Google 登录", "ต้องเชื่อมต่ออินเทอร์เน็ตเพื่อลงชื่อเข้าใช้ด้วย Google"],
-  "Hãy mở trang bằng Chrome hoặc Safari để đăng nhập Google": ["Open this page in Chrome or Safari to sign in with Google", "Googleでログインするには、ChromeかSafariでこのページを開いてください", "Google로 로그인하려면 Chrome이나 Safari에서 이 페이지를 열어 주세요", "请用 Chrome 或 Safari 打开本页以使用 Google 登录", "เปิดหน้านี้ด้วย Chrome หรือ Safari เพื่อลงชื่อเข้าใช้ Google"],
-  "Không tải được Google, kiểm tra mạng rồi bấm thử lại": ["Couldn't load Google – check your connection and tap to retry", "Googleを読み込めませんでした。接続を確認して、もう一度タップしてください", "Google을 불러오지 못했어요. 연결을 확인하고 다시 눌러 주세요", "无法加载 Google，请检查网络后点击重试", "โหลด Google ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วแตะเพื่อลองใหม่"],
-  "Chỉ dùng tên, email và ảnh đại diện để hiển thị – không đọc Drive, Lịch hay dữ liệu khác.": ["Only your name, email and profile photo are used for display – no access to Drive, Calendar or other data.", "表示に使うのは名前・メール・プロフィール写真だけです。ドライブやカレンダーなどのデータは読み取りません。", "이름, 이메일, 프로필 사진만 표시에 사용해요. 드라이브, 캘린더 등 다른 데이터는 읽지 않아요.", "仅使用姓名、邮箱和头像用于显示，不会读取云端硬盘、日历或其他数据。", "ใช้เพียงชื่อ อีเมล และรูปโปรไฟล์เพื่อแสดงผลเท่านั้น ไม่อ่าน Drive ปฏิทิน หรือข้อมูลอื่น"],
-  "Client ID Google chưa đúng – kiểm tra dòng GOOGLE_CLIENT_ID ở đầu file script.js": ["Google Client ID is invalid – check the GOOGLE_CLIENT_ID line at the top of script.js", "Google のクライアント ID が正しくありません – script.js 冒頭の GOOGLE_CLIENT_ID を確認してください", "Google 클라이언트 ID가 올바르지 않아요 – script.js 맨 위의 GOOGLE_CLIENT_ID 줄을 확인해 주세요", "Google 客户端 ID 无效 – 请检查 script.js 开头的 GOOGLE_CLIENT_ID", "Client ID ของ Google ไม่ถูกต้อง – ตรวจสอบบรรทัด GOOGLE_CLIENT_ID ที่ต้นไฟล์ script.js"]
 });
 /* ---------- Từ điển: Shipper emoji, quốc kỳ, cấp độ, chuỗi ngày, nhiệm vụ, sao lưu ---------- */
 Object.assign(TR, {
@@ -1257,14 +1249,6 @@ Object.assign(TR, {
   "Xóa toàn bộ dữ liệu?": ["Delete all data?", "すべてのデータを削除しますか？", "모든 데이터를 삭제할까요?", "删除全部数据？", "ลบข้อมูลทั้งหมดใช่ไหม?"],
 
   /* Sao lưu tự động */
-  "Bản sao lưu đã bị xóa từ thiết bị khác": ["The backup was deleted from another device", "バックアップは別の端末で削除されました", "다른 기기에서 백업이 삭제됐어요", "备份已在其他设备上删除", "ข้อมูลสำรองถูกลบจากอุปกรณ์อื่นแล้ว"],
-  "Đã gộp dữ liệu từ thiết bị khác": ["Merged data from your other device", "別の端末のデータを統合しました", "다른 기기의 데이터를 합쳤어요", "已合并来自其他设备的数据", "รวมข้อมูลจากอุปกรณ์อื่นแล้ว"],
-  "Bật lại sao lưu": ["Turn backup back on", "バックアップを再開", "백업 다시 켜기", "重新开启备份", "เปิดการสำรองข้อมูลอีกครั้ง"],
-  "Đang sao lưu…": ["Backing up…", "バックアップ中…", "백업 중…", "正在备份…", "กำลังสำรองข้อมูล…"],
-  "Ngoại tuyến – sẽ tự sao lưu khi có mạng": ["Offline – will back up automatically when online", "オフライン – オンラインになると自動でバックアップします", "오프라인 – 인터넷에 연결되면 자동으로 백업해요", "离线 – 联网后将自动备份", "ออฟไลน์ – จะสำรองข้อมูลอัตโนมัติเมื่อมีอินเทอร์เน็ต"],
-  "Đã sao lưu lên tài khoản lúc {t}": ["Backed up to your account at {t}", "{t} にアカウントへバックアップしました", "{t}에 계정에 백업했어요", "已于 {t} 备份到账号", "สำรองข้อมูลไปยังบัญชีแล้วเมื่อ {t}"],
-  "Tự động sao lưu đang bật": ["Automatic backup is on", "自動バックアップ: オン", "자동 백업 켜짐", "自动备份已开启", "การสำรองข้อมูลอัตโนมัติเปิดอยู่"],
-  "Đã khôi phục dữ liệu từ tài khoản Google": ["Data restored from your Google account", "Googleアカウントからデータを復元しました", "Google 계정에서 데이터를 복원했어요", "已从 Google 账号恢复数据", "กู้คืนข้อมูลจากบัญชี Google แล้ว"],
 
   /* Thông báo & hiệu ứng */
   "Shipper {n}": ["Shipper {n}", "Shipper {n}", "Shipper {n}", "Shipper {n}", "Shipper {n}"],
@@ -1426,6 +1410,31 @@ Object.assign(TR, {
   "Xem món {c}": ["See {c} dishes", "{c}の料理を見る", "{c} 요리 보기", "查看{c}菜", "ดูอาหาร{c}"],
   "Giỏ hàng, đơn hàng, Shipper, quốc kỳ, cấp độ, Xu và chuỗi ngày trên máy này sẽ bị xóa vĩnh viễn.": ["Your cart, orders, Shippers, flags, level, Coins and streaks on this device will be permanently deleted.", "この端末のカート、注文、Shipper、国旗、レベル、コイン、連続記録が完全に削除されます。", "이 기기의 장바구니, 주문, Shipper, 국기, 레벨, 코인, 연속 기록이 영구 삭제돼요.", "此设备上的购物车、订单、Shipper、国旗、等级、金币和连续记录将被永久删除。", "ตะกร้า คำสั่งซื้อ Shipper ธงชาติ เลเวล เหรียญ และสถิติต่อเนื่องในเครื่องนี้จะถูกลบถาวร"],
   "Đã xóa toàn bộ dữ liệu": ["All data deleted", "すべてのデータを削除しました", "모든 데이터가 삭제되었어요", "已删除全部数据", "ลบข้อมูลทั้งหมดแล้ว"],
+});
+
+/* ---------- Từ điển: cài ứng dụng web & trang tài liệu ---------- */
+Object.assign(TR, {
+  "Cài đặt ứng dụng": ["Install app", "アプリをインストール", "앱 설치", "安装应用", "ติดตั้งแอป"],
+  "Ứng dụng Giao Ăn Ngon": ["Giao Ăn Ngon app", "Giao Ăn Ngonアプリ", "Giao Ăn Ngon 앱", "Giao Ăn Ngon 应用", "แอป Giao Ăn Ngon"],
+  "Cài ứng dụng để mở nhanh từ màn hình chính và dùng cả khi không có mạng.": ["Install the app to open it right from your home screen and use it even offline.", "アプリをインストールすると、ホーム画面からすぐに開け、オフラインでも使えます。", "앱을 설치하면 홈 화면에서 바로 열 수 있고 오프라인에서도 사용할 수 있어요.", "安装应用后，可从主屏幕快速打开，离线也能使用。", "ติดตั้งแอปเพื่อเปิดได้ทันทีจากหน้าจอหลักและใช้งานได้แม้ออฟไลน์"],
+  "Đang dùng ứng dụng đã cài": ["You're using the installed app", "インストール済みのアプリを使用中", "설치된 앱을 사용 중이에요", "正在使用已安装的应用", "กำลังใช้แอปที่ติดตั้งแล้ว"],
+  "Đã cài trên máy này – mở bằng biểu tượng trên màn hình chính.": ["Installed on this device – open it from the icon on your home screen.", "この端末にインストール済みです。ホーム画面のアイコンから開いてください。", "이 기기에 설치되어 있어요. 홈 화면의 아이콘으로 여세요.", "已安装在此设备上，请通过主屏幕上的图标打开。", "ติดตั้งในเครื่องนี้แล้ว เปิดจากไอคอนบนหน้าจอหลักได้เลย"],
+  "Đã cài đặt": ["Installed", "インストール済み", "설치됨", "已安装", "ติดตั้งแล้ว"],
+  "Cài lại": ["Reinstall", "再インストール", "다시 설치", "重新安装", "ติดตั้งใหม่"],
+  "Hướng dẫn cài đặt": ["How to install", "インストール方法", "설치 방법", "安装方法", "วิธีติดตั้ง"],
+  "Đã cài đặt ứng dụng Giao Ăn Ngon": ["Giao Ăn Ngon app installed", "Giao Ăn Ngonアプリをインストールしました", "Giao Ăn Ngon 앱이 설치되었어요", "已安装 Giao Ăn Ngon 应用", "ติดตั้งแอป Giao Ăn Ngon แล้ว"],
+  "Đang cài đặt…": ["Installing…", "インストール中…", "설치 중…", "正在安装…", "กำลังติดตั้ง…"],
+  "Cài thành ứng dụng thật (WebAPK), không phải lối tắt": ["Installs as a real app (WebAPK), not a shortcut", "ショートカットではなく本物のアプリ（WebAPK）としてインストール", "바로가기가 아닌 실제 앱(WebAPK)으로 설치", "安装为真正的应用（WebAPK），而非快捷方式", "ติดตั้งเป็นแอปจริง (WebAPK) ไม่ใช่ทางลัด"],
+  "Mở bằng Chrome": ["Open in Chrome", "Chromeで開く", "Chrome으로 열기", "用 Chrome 打开", "เปิดด้วย Chrome"],
+  "Để sau": ["Later", "あとで", "나중에", "以后再说", "ไว้ทีหลัง"],
+  "Hướng dẫn": ["Guide", "ガイド", "가이드", "指南", "คู่มือ"],
+  "Quyền riêng tư": ["Privacy", "プライバシー", "개인정보", "隐私", "ความเป็นส่วนตัว"],
+  "Điều khoản": ["Terms", "利用規約", "약관", "条款", "ข้อกำหนด"],
+  "Ứng dụng & hỗ trợ": ["App & support", "アプリとサポート", "앱 및 지원", "应用与帮助", "แอปและความช่วยเหลือ"],
+  "Cập nhật lần cuối: {d}": ["Last updated: {d}", "最終更新日：{d}", "최종 업데이트: {d}", "最后更新：{d}", "อัปเดตล่าสุด: {d}"],
+  "Mục lục": ["Contents", "目次", "목차", "目录", "สารบัญ"],
+  "Tài liệu khác": ["Other documents", "その他のドキュメント", "다른 문서", "其他文档", "เอกสารอื่น ๆ"],
+  "Lên đầu trang": ["Back to top", "ページの先頭へ", "맨 위로", "返回顶部", "กลับขึ้นด้านบน"],
 });
 
 /* ---------- Mã QR (tự tạo, không cần mạng) ---------- */
@@ -1654,6 +1663,7 @@ const pageCls = () => 'wrap page' + (UI.soft ? '' : ' anim');
 function footer() {
   return `<footer class="ftr">
     <div>© ${new Date().getFullYear()} 🍜 Giao Ăn <b>Ngon</b> — ${t('Trang giả lập vui vẻ: không giao hàng thật, không thu tiền thật.')}</div>
+    ${ftLinks()}
     <div class="net" id="netState">${netHtml()}</div>
   </footer>`;
 }
@@ -1828,6 +1838,8 @@ function vHome() {
       <button class="qt stg" style="--d:120ms" data-go="#/cat/com"><span class="qt-e">🍚</span><span>${t('Cơm')}</span></button>
       <button class="qt qt-rand stg" style="--d:160ms" data-act="random"><span class="qt-e">${ic('dice')}</span><span>${t('Chọn ngẫu nhiên')}</span></button>
     </section>
+
+    <div id="instSlot">${instBannerHtml()}</div>
 
     <section class="sec co-sec" id="countries">
       <div class="sec-h"><h2>${t('Chọn quốc gia')}</h2><span class="muted co-hint">${t('Vuốt ngang để xem thêm')} ${ic('right')}</span></div>
@@ -2011,6 +2023,7 @@ function vAccount() {
     </section>
     <div class="sec-h" style="margin-top:22px"><h2>${t('Cài đặt & tiện ích')}</h2></div>
     ${toolsHtml()}
+    ${supportHtml()}
     <section class="danger stg"><h2 class="gx-h">🗑️ ${t('Dữ liệu')}</h2>
       <p class="muted">${t('Dữ liệu được tự động lưu trên máy này. Xóa dữ liệu cần xác nhận và không thể hoàn tác.')}</p>
       <button class="btn btn-ghost danger-b" data-act="wipe">${ic('trash')} ${t('Xóa dữ liệu')}</button>
@@ -2032,7 +2045,7 @@ function navTab(h) {
   if (h === '#/orders' || h.startsWith('#/order/')) return '#/orders';
   if (NAV_ROOTS.includes(h)) return h;
   if (h.startsWith('#/cat/') || h === '#/recent') return '#/';
-  if (['#/shippers', '#/flags', '#/level', '#/streak', '#/missions'].includes(h)) return '#/account';
+  if (['#/shippers', '#/flags', '#/level', '#/streak', '#/missions', '#/guide', '#/privacy', '#/terms'].includes(h)) return '#/account';
   return '';
 }
 const navHidden = (h) => h.startsWith('#/dish/') || h === '#/checkout';
@@ -3115,7 +3128,7 @@ async function refreshVisits() {
     if (!S.vid) { S.vid = uid(); save(); }
     let j;
     if (!S.visitDone) {
-      j = await callScript({ action: 'visit', vid: S.vid, ua: navigator.userAgent.slice(0, 160) });
+      j = await callScript({ action: 'visit', vid: S.vid });
       if (j) { S.visitDone = true; save(); }
     } else {
       j = await callScript({ action: 'count' });
@@ -3879,6 +3892,882 @@ document.addEventListener('submit', (e) => {
   if (e.target.id === 'shpForm' || e.target.id === 'flgForm') { e.preventDefault(); const i = e.target.querySelector('input'); if (i) i.blur(); }
 });
 
+/* ---------- Nội dung 3 trang: Hướng dẫn · Quyền riêng tư · Điều khoản ----------
+   Mỗi đoạn là mảng 6 ngôn ngữ: [Tiếng Việt, English, 日本語, 한국어, 中文, ภาษาไทย]
+   {L:…}     → chèn đúng tên nút đang hiện trên giao diện (in đậm, tự đổi theo ngôn ngữ)
+   {G}       → liên kết GitHub của người làm trang
+   {P}       → liên kết tới trang Quyền riêng tư                                          */
+const DOC_DATE = new Date(2026, 10, 30);
+const DOC_GH = 'https://github.com/logue24';
+const DOCS = {
+  guide: {
+    e: '📖',
+    h: ['Hướng dẫn sử dụng', 'User guide', '使い方ガイド', '이용 가이드', '使用指南', 'คู่มือการใช้งาน'],
+    sub: ['Cách dùng từng tính năng', 'How every feature works', '各機能の使い方', '기능별 사용법', '各功能的用法', 'วิธีใช้แต่ละฟีเจอร์'],
+    d: ['Giao Ăn Ngon là trò chơi giả lập đặt đồ ăn: bạn xem món, chọn món, đặt hàng và theo dõi shipper như thật, nhưng không có giao hàng thật và không mất tiền thật. Dưới đây là cách dùng từng phần.',
+      'Giao Ăn Ngon is a food-ordering simulation game: browse dishes, place orders and follow your shipper just like the real thing — but nothing is actually delivered and no real money is spent. Here is how each part works.',
+      'Giao Ăn Ngonはフードデリバリーのシミュレーションゲームです。料理を選んで注文し、配達員の動きを本物のように追えますが、実際の配達や支払いは一切ありません。各機能の使い方をご紹介します。',
+      'Giao Ăn Ngon은 음식 주문 시뮬레이션 게임이에요. 메뉴를 고르고 주문하고 배달원을 실제처럼 따라갈 수 있지만, 실제 배달이나 결제는 전혀 없어요. 각 기능의 사용법을 안내해 드려요.',
+      'Giao Ăn Ngon 是一款模拟点餐游戏：你可以浏览菜品、下单并像真的一样追踪骑手，但不会有真实配送，也不会花真钱。下面介绍各部分的用法。',
+      'Giao Ăn Ngon เป็นเกมจำลองการสั่งอาหาร คุณดูเมนู สั่งอาหาร และติดตามไรเดอร์ได้เหมือนจริง แต่ไม่มีการจัดส่งจริงและไม่เสียเงินจริง ต่อไปนี้คือวิธีใช้แต่ละส่วน'],
+    s: [
+      { e: '🍜', h: ['Xem và tìm món', 'Browse and find dishes', '料理を探す', '메뉴 둘러보기와 검색', '浏览与搜索菜品', 'ดูและค้นหาเมนู'],
+        li: [
+          ['{L:Trang chủ} hiện món của quốc gia đang chọn. Vuốt ngang hàng cờ ở mục {L:Chọn quốc gia} để đổi nước, hoặc vuốt sang trái/phải ngay trên danh sách món.',
+            '{L:Trang chủ} shows dishes from the selected country. Swipe the row of flags under {L:Chọn quốc gia} to switch countries, or swipe left or right on the dish list itself.',
+            '{L:Trang chủ}には選んだ国の料理が表示されます。{L:Chọn quốc gia}の国旗の列を横にスワイプして国を切り替えるか、料理一覧の上で左右にスワイプしてください。',
+            '{L:Trang chủ}에는 선택한 국가의 메뉴가 표시돼요. {L:Chọn quốc gia}의 국기 줄을 가로로 밀어 국가를 바꾸거나, 메뉴 목록 위에서 좌우로 밀어도 돼요.',
+            '{L:Trang chủ}显示所选国家的菜品。横向滑动{L:Chọn quốc gia}中的国旗即可切换国家，也可以直接在菜品列表上左右滑动。',
+            '{L:Trang chủ}แสดงเมนูของประเทศที่เลือก ปัดแถวธงใน{L:Chọn quốc gia}เพื่อเปลี่ยนประเทศ หรือปัดซ้าย/ขวาบนรายการอาหารได้เลย'],
+          ['Nước ghi {L:Đang cập nhật} là nước chưa có món; món mới sẽ được bổ sung dần.',
+            'Countries marked {L:Đang cập nhật} have no dishes yet; new dishes will be added over time.',
+            '{L:Đang cập nhật}と表示された国にはまだ料理がありません。新しい料理は順次追加されます。',
+            '{L:Đang cập nhật}로 표시된 국가는 아직 메뉴가 없어요. 새 메뉴가 차례로 추가될 예정이에요.',
+            '标有{L:Đang cập nhật}的国家暂时还没有菜品，新菜品会陆续加入。',
+            'ประเทศที่แสดง{L:Đang cập nhật}ยังไม่มีเมนู จะมีการเพิ่มเมนูใหม่เรื่อย ๆ'],
+          ['Gõ tên món vào {L:Tìm kiếm} (có dấu hay không dấu đều được). Kết quả tìm trong món của mọi nước.',
+            'Type a dish name in {L:Tìm kiếm} (Vietnamese accents are optional). Results include dishes from every country.',
+            '{L:Tìm kiếm}に料理名を入力します（ベトナム語の声調記号はなくても大丈夫）。すべての国の料理から検索されます。',
+            '{L:Tìm kiếm}에 메뉴 이름을 입력하세요(베트남어 성조 부호는 없어도 돼요). 모든 국가의 메뉴에서 찾아 줘요.',
+            '在{L:Tìm kiếm}中输入菜名（越南语声调符号可省略），会在所有国家的菜品中查找。',
+            'พิมพ์ชื่ออาหารใน{L:Tìm kiếm} (จะใส่วรรณยุกต์ภาษาเวียดนามหรือไม่ก็ได้) ผลลัพธ์จะค้นจากเมนูของทุกประเทศ'],
+          ['Bấm {L:Giá: Cao đến Thấp} hoặc {L:Giá: Thấp đến Cao} ngay trên danh sách để sắp xếp; bấm lại lần nữa để bỏ sắp xếp.',
+            'Tap {L:Giá: Cao đến Thấp} or {L:Giá: Thấp đến Cao} above the list to sort; tap it again to clear sorting.',
+            '一覧の上の{L:Giá: Cao đến Thấp}または{L:Giá: Thấp đến Cao}をタップすると並べ替えられます。もう一度タップすると解除されます。',
+            '목록 위의 {L:Giá: Cao đến Thấp} 또는 {L:Giá: Thấp đến Cao}를 누르면 정렬돼요. 한 번 더 누르면 정렬이 해제돼요.',
+            '点按列表上方的{L:Giá: Cao đến Thấp}或{L:Giá: Thấp đến Cao}即可排序，再点一次可取消排序。',
+            'แตะ{L:Giá: Cao đến Thấp}หรือ{L:Giá: Thấp đến Cao}เหนือรายการเพื่อเรียงลำดับ แตะอีกครั้งเพื่อยกเลิก'],
+          ['Chưa biết ăn gì? Bấm {L:Chọn ngẫu nhiên} để trang chọn giúp một món.',
+            'Can\'t decide? Tap {L:Chọn ngẫu nhiên} and the app will pick a dish for you.',
+            '迷ったら{L:Chọn ngẫu nhiên}をタップすると、料理をひとつ選んでくれます。',
+            '뭘 먹을지 모르겠다면 {L:Chọn ngẫu nhiên}을 눌러 보세요. 메뉴를 하나 골라 줘요.',
+            '不知道吃什么？点按{L:Chọn ngẫu nhiên}，帮你挑一道菜。',
+            'คิดไม่ออก? แตะ{L:Chọn ngẫu nhiên} แล้วระบบจะเลือกเมนูให้']
+        ] },
+      { e: '🛒', h: ['Chọn món và giỏ hàng', 'Choosing dishes and the cart', '料理の選択とカート', '메뉴 선택과 장바구니', '选菜与购物车', 'เลือกอาหารและตะกร้า'],
+        li: [
+          ['Bấm vào một món để xem chi tiết, chọn gia vị, món ăn kèm và số lượng; giá tạm tính tự cập nhật.',
+            'Tap a dish to see its details and choose seasonings, side dishes and quantity; the subtotal updates automatically.',
+            '料理をタップすると詳細が表示され、味付け・サイドメニュー・数量を選べます。小計は自動で更新されます。',
+            '메뉴를 누르면 상세 정보가 나오고 양념, 곁들임, 수량을 고를 수 있어요. 금액은 자동으로 계산돼요.',
+            '点按菜品查看详情，可选择调料、配菜和数量，小计会自动更新。',
+            'แตะเมนูเพื่อดูรายละเอียด เลือกเครื่องปรุง เครื่องเคียง และจำนวน ราคารวมจะอัปเดตอัตโนมัติ'],
+          ['Bấm {L:Thêm vào Giỏ hàng} để mua sau, hoặc {L:Mua ngay} để đi thẳng tới {L:Thanh toán}.',
+            'Tap {L:Thêm vào Giỏ hàng} to buy later, or {L:Mua ngay} to go straight to {L:Thanh toán}.',
+            'あとで買うなら{L:Thêm vào Giỏ hàng}、すぐに{L:Thanh toán}へ進むなら{L:Mua ngay}をタップします。',
+            '나중에 사려면 {L:Thêm vào Giỏ hàng}, 바로 {L:Thanh toán}로 가려면 {L:Mua ngay}를 누르세요.',
+            '点按{L:Thêm vào Giỏ hàng}稍后购买，或点按{L:Mua ngay}直接前往{L:Thanh toán}。',
+            'แตะ{L:Thêm vào Giỏ hàng}เพื่อซื้อภายหลัง หรือ{L:Mua ngay}เพื่อไปที่{L:Thanh toán}ทันที'],
+          ['Trong {L:Giỏ hàng}, đánh dấu các món muốn mua rồi bấm nút mua hàng. Bạn có thể đổi số lượng hoặc xóa món bất cứ lúc nào.',
+            'In the {L:Giỏ hàng}, tick the dishes you want and tap the checkout button. You can change quantities or remove dishes at any time.',
+            '{L:Giỏ hàng}で買いたい料理にチェックを入れ、購入ボタンをタップします。数量の変更や削除はいつでもできます。',
+            '{L:Giỏ hàng}에서 살 메뉴를 체크하고 구매 버튼을 누르세요. 수량 변경이나 삭제는 언제든 가능해요.',
+            '在{L:Giỏ hàng}中勾选要买的菜品，然后点按结算按钮。数量可随时修改，也可删除菜品。',
+            'ใน{L:Giỏ hàng} ติ๊กเมนูที่ต้องการแล้วแตะปุ่มสั่งซื้อ เปลี่ยนจำนวนหรือลบเมนูได้ทุกเมื่อ']
+        ] },
+      { e: '🛵', h: ['Đặt hàng và theo dõi đơn', 'Ordering and tracking', '注文と配達状況', '주문과 배달 추적', '下单与追踪订单', 'สั่งซื้อและติดตามคำสั่งซื้อ'],
+        li: [
+          ['Ở trang {L:Thanh toán}, chọn phương thức thanh toán (mặc định là {L:Thanh toán khi nhận hàng}) rồi bấm {L:Đặt hàng}. Không có khoản tiền nào bị trừ thật.',
+            'On the {L:Thanh toán} page, pick a payment method ({L:Thanh toán khi nhận hàng} by default) and tap {L:Đặt hàng}. No real money is ever charged.',
+            '{L:Thanh toán}画面で支払い方法（初期設定は{L:Thanh toán khi nhận hàng}）を選び、{L:Đặt hàng}をタップします。実際にお金が引き落とされることはありません。',
+            '{L:Thanh toán} 화면에서 결제 수단(기본값: {L:Thanh toán khi nhận hàng})을 고르고 {L:Đặt hàng}를 누르세요. 실제로 돈이 빠져나가지 않아요.',
+            '在{L:Thanh toán}页面选择付款方式（默认{L:Thanh toán khi nhận hàng}），再点按{L:Đặt hàng}。不会扣除任何真实费用。',
+            'ในหน้า{L:Thanh toán} เลือกวิธีชำระเงิน (ค่าเริ่มต้นคือ{L:Thanh toán khi nhận hàng}) แล้วแตะ{L:Đặt hàng} จะไม่มีการตัดเงินจริง'],
+          ['Đơn đi qua các bước {L:Chờ xác nhận} → {L:Chờ lấy hàng} → {L:Chờ giao hàng} (có bản đồ shipper đang chạy) → {L:Giao hàng thành công}.',
+            'Each order moves through {L:Chờ xác nhận} → {L:Chờ lấy hàng} → {L:Chờ giao hàng} (with a live map of your shipper) → {L:Giao hàng thành công}.',
+            '注文は{L:Chờ xác nhận} → {L:Chờ lấy hàng} → {L:Chờ giao hàng}（配達員が地図上を移動）→ {L:Giao hàng thành công}の順に進みます。',
+            '주문은 {L:Chờ xác nhận} → {L:Chờ lấy hàng} → {L:Chờ giao hàng}(지도에서 배달원 이동 확인) → {L:Giao hàng thành công} 순서로 진행돼요.',
+            '订单依次经过{L:Chờ xác nhận} → {L:Chờ lấy hàng} → {L:Chờ giao hàng}（地图上实时显示骑手）→ {L:Giao hàng thành công}。',
+            'คำสั่งซื้อจะผ่านขั้นตอน{L:Chờ xác nhận} → {L:Chờ lấy hàng} → {L:Chờ giao hàng} (มีแผนที่แสดงไรเดอร์) → {L:Giao hàng thành công}'],
+          ['Rời trang {L:Thanh toán} khi chưa đặt, đơn được giữ ở {L:Đơn nháp} để tiếp tục sau.',
+            'If you leave {L:Thanh toán} without ordering, your order is kept in {L:Đơn nháp} so you can finish it later.',
+            '注文せずに{L:Thanh toán}を離れると、内容は{L:Đơn nháp}に保存され、あとで続きができます。',
+            '주문하지 않고 {L:Thanh toán}을 나가면 {L:Đơn nháp}에 저장되어 나중에 이어서 할 수 있어요.',
+            '未下单就离开{L:Thanh toán}时，订单会保存在{L:Đơn nháp}中，方便稍后继续。',
+            'หากออกจากหน้า{L:Thanh toán}โดยยังไม่สั่ง คำสั่งซื้อจะถูกเก็บไว้ใน{L:Đơn nháp}เพื่อทำต่อภายหลัง'],
+          ['Tab {L:Đơn hàng} gồm {L:Đang đến}, {L:Deal đã mua}, {L:Lịch sử} và {L:Đơn nháp}. Bạn có thể chia sẻ hoặc sao chép thông tin đơn.',
+            'The {L:Đơn hàng} tab has {L:Đang đến}, {L:Deal đã mua}, {L:Lịch sử} and {L:Đơn nháp}. You can share or copy an order\'s details.',
+            '{L:Đơn hàng}タブには{L:Đang đến}・{L:Deal đã mua}・{L:Lịch sử}・{L:Đơn nháp}があります。注文内容はシェアやコピーもできます。',
+            '{L:Đơn hàng} 탭에는 {L:Đang đến}, {L:Deal đã mua}, {L:Lịch sử}, {L:Đơn nháp}이 있어요. 주문 정보를 공유하거나 복사할 수도 있어요.',
+            '{L:Đơn hàng}标签包括{L:Đang đến}、{L:Deal đã mua}、{L:Lịch sử}和{L:Đơn nháp}，还可以分享或复制订单信息。',
+            'แท็บ{L:Đơn hàng}มี{L:Đang đến} {L:Deal đã mua} {L:Lịch sử} และ{L:Đơn nháp} แชร์หรือคัดลอกข้อมูลคำสั่งซื้อได้']
+        ] },
+      { e: '🔔', h: ['Thông báo giao hàng', 'Delivery notifications', '配達通知', '배달 알림', '送达通知', 'การแจ้งเตือนการจัดส่ง'],
+        li: [
+          ['Trang sẽ xin quyền thông báo khi bạn mở trang hoặc đặt đơn; bạn cũng có thể bật trong {L:Cá nhân} → {L:Giao diện & thông báo}. Khi đã bật, bạn nhận tin {L:Giao hàng thành công} kể cả khi đã đóng trang.',
+            'The site asks for notification permission when you open it or place an order; you can also turn it on in {L:Cá nhân} → {L:Giao diện & thông báo}. Once on, you get a {L:Giao hàng thành công} alert even after closing the page.',
+            'サイトを開いたときや注文時に通知の許可を求めます。{L:Cá nhân} → {L:Giao diện & thông báo}からオンにすることもできます。オンにすると、ページを閉じた後でも{L:Giao hàng thành công}の通知が届きます。',
+            '사이트를 열거나 주문할 때 알림 권한을 요청해요. {L:Cá nhân} → {L:Giao diện & thông báo}에서 켤 수도 있어요. 켜 두면 페이지를 닫은 뒤에도 {L:Giao hàng thành công} 알림을 받아요.',
+            '打开网站或下单时，网站会请求通知权限；你也可以在{L:Cá nhân} → {L:Giao diện & thông báo}中开启。开启后，即使关闭页面也能收到{L:Giao hàng thành công}提醒。',
+            'เว็บจะขอสิทธิ์การแจ้งเตือนเมื่อคุณเปิดเว็บหรือสั่งซื้อ หรือเปิดเองได้ใน{L:Cá nhân} → {L:Giao diện & thông báo} เมื่อเปิดแล้วจะได้รับข่าว{L:Giao hàng thành công}แม้ปิดหน้าเว็บไปแล้ว'],
+          ['Trên iPhone/iPad, thông báo chỉ hoạt động khi đã thêm trang vào Màn hình chính (iOS 16.4 trở lên).',
+            'On iPhone/iPad, notifications only work after adding the site to the Home Screen (iOS 16.4 or later).',
+            'iPhone/iPadでは、ホーム画面に追加した場合のみ通知が使えます（iOS 16.4以降）。',
+            'iPhone/iPad에서는 홈 화면에 추가한 경우에만 알림이 작동해요(iOS 16.4 이상).',
+            '在 iPhone/iPad 上，需先将网站添加到主屏幕才能接收通知（iOS 16.4 及以上）。',
+            'บน iPhone/iPad การแจ้งเตือนจะใช้ได้เมื่อเพิ่มเว็บไปที่หน้าจอโฮมแล้วเท่านั้น (iOS 16.4 ขึ้นไป)'],
+          ['Muốn tắt hoặc lỡ chặn, hãy đổi quyền Thông báo của trang trong cài đặt trình duyệt.',
+            'To turn them off, or if you blocked them by mistake, change this site\'s notification permission in your browser settings.',
+            'オフにしたい場合や誤ってブロックした場合は、ブラウザの設定でこのサイトの通知の許可を変更してください。',
+            '알림을 끄거나 실수로 차단했다면 브라우저 설정에서 이 사이트의 알림 권한을 바꾸세요.',
+            '如需关闭，或不小心拒绝了，请在浏览器设置中更改本网站的通知权限。',
+            'หากต้องการปิด หรือเผลอบล็อกไว้ ให้เปลี่ยนสิทธิ์การแจ้งเตือนของเว็บนี้ในการตั้งค่าเบราว์เซอร์']
+        ] },
+      { e: '🏆', h: ['Shipper, quốc kỳ và cấp độ', 'Shippers, flags and levels', 'Shipper・国旗・レベル', 'Shipper, 국기, 레벨', 'Shipper、国旗与等级', 'Shipper ธงชาติ และเลเวล'],
+        li: [
+          ['Mỗi đơn giao thành công mở khóa một Shipper emoji mới, không bao giờ trùng — xem trong {L:Bộ sưu tập Shipper}.',
+            'Every delivered order unlocks a new Shipper emoji, never repeated — see them in your {L:Bộ sưu tập Shipper}.',
+            '配達が完了するたびに、重複しない新しいShipper絵文字が解放されます。{L:Bộ sưu tập Shipper}で確認できます。',
+            '배달이 완료될 때마다 겹치지 않는 새 Shipper 이모지가 열려요. {L:Bộ sưu tập Shipper}에서 확인하세요.',
+            '每完成一笔送达订单，就会解锁一个不重复的新 Shipper 表情，可在{L:Bộ sưu tập Shipper}中查看。',
+            'ทุกคำสั่งซื้อที่จัดส่งสำเร็จจะปลดล็อก Shipper อีโมจิใหม่ที่ไม่ซ้ำกัน ดูได้ใน{L:Bộ sưu tập Shipper}'],
+          ['Quốc kỳ của một nước được mở khóa khi bạn đặt món của nước đó và nhận hàng thành công — xem trong {L:Bộ sưu tập quốc kỳ}.',
+            'A country\'s flag unlocks when you order a dish from that country and it is delivered — see your {L:Bộ sưu tập quốc kỳ}.',
+            'ある国の料理を注文して配達が完了すると、その国の国旗が解放されます。{L:Bộ sưu tập quốc kỳ}で確認できます。',
+            '어떤 국가의 메뉴를 주문해 배달이 완료되면 그 나라 국기가 열려요. {L:Bộ sưu tập quốc kỳ}에서 확인하세요.',
+            '点某个国家的菜并成功送达，就会解锁该国国旗，可在{L:Bộ sưu tập quốc kỳ}中查看。',
+            'เมื่อสั่งอาหารของประเทศใดและได้รับสำเร็จ ธงของประเทศนั้นจะถูกปลดล็อก ดูได้ใน{L:Bộ sưu tập quốc kỳ}'],
+          ['Mỗi đơn cộng XP và {L:Xu} để lên cấp và nhận danh hiệu mới.',
+            'Each order earns XP and {L:Xu} so you can level up and unlock new titles.',
+            '注文ごとにXPと{L:Xu}がもらえ、レベルが上がると新しい称号が手に入ります。',
+            '주문할 때마다 XP와 {L:Xu}를 받아 레벨을 올리고 새 칭호를 얻어요.',
+            '每笔订单都能获得 XP 和{L:Xu}，用来升级并解锁新称号。',
+            'ทุกคำสั่งซื้อจะได้รับ XP และ{L:Xu} เพื่ออัปเลเวลและรับฉายาใหม่'],
+          ['Mở trang mỗi ngày và đặt món nhiều ngày liền để giữ {L:Chuỗi ngày} 🔥; vào {L:Nhiệm vụ & thành tích} để nhận thưởng.',
+            'Open the app every day and order on consecutive days to keep your {L:Chuỗi ngày} 🔥 going; visit {L:Nhiệm vụ & thành tích} to claim rewards.',
+            '毎日アプリを開き、連続した日に注文して{L:Chuỗi ngày}🔥を伸ばしましょう。報酬は{L:Nhiệm vụ & thành tích}で受け取れます。',
+            '매일 앱을 열고 여러 날 연속으로 주문해 {L:Chuỗi ngày} 🔥를 이어 가세요. 보상은 {L:Nhiệm vụ & thành tích}에서 받아요.',
+            '每天打开应用并连续多天下单，保持{L:Chuỗi ngày}🔥；在{L:Nhiệm vụ & thành tích}中领取奖励。',
+            'เปิดแอปทุกวันและสั่งอาหารหลายวันติดกันเพื่อรักษา{L:Chuỗi ngày} 🔥 แล้วไปที่{L:Nhiệm vụ & thành tích}เพื่อรับรางวัล'],
+          ['{L:Xu}, XP và phần thưởng chỉ là điểm trong trò chơi, không đổi được ra tiền.',
+            '{L:Xu}, XP and rewards are in-game points only and can\'t be exchanged for money.',
+            '{L:Xu}・XP・報酬はゲーム内のポイントで、お金に換えることはできません。',
+            '{L:Xu}, XP, 보상은 게임 속 포인트일 뿐 돈으로 바꿀 수 없어요.',
+            '{L:Xu}、XP 和奖励仅是游戏内积分，不能兑换成钱。',
+            '{L:Xu} XP และรางวัลเป็นเพียงแต้มในเกม แลกเป็นเงินไม่ได้']
+        ] },
+      { e: '⚙️', h: ['Ngôn ngữ, tiền tệ và giao diện', 'Language, currency and appearance', '言語・通貨・表示', '언어, 통화, 화면', '语言、货币与外观', 'ภาษา สกุลเงิน และหน้าตา'],
+        li: [
+          ['Bấm nút 🌐 trên đầu {L:Trang chủ} để mở {L:Ngôn ngữ & tiền tệ}: 6 ngôn ngữ và 6 loại tiền. Giá được quy đổi theo tỷ giá tham khảo.',
+            'Tap the 🌐 button at the top of {L:Trang chủ} to open {L:Ngôn ngữ & tiền tệ}: 6 languages and 6 currencies. Prices are converted using reference exchange rates.',
+            '{L:Trang chủ}上部の🌐ボタンをタップすると{L:Ngôn ngữ & tiền tệ}が開きます（6言語・6通貨）。価格は参考為替レートで換算されます。',
+            '{L:Trang chủ} 위쪽의 🌐 버튼을 누르면 {L:Ngôn ngữ & tiền tệ}가 열려요(6개 언어, 6개 통화). 가격은 참고 환율로 환산돼요.',
+            '点按{L:Trang chủ}顶部的🌐按钮打开{L:Ngôn ngữ & tiền tệ}：6 种语言、6 种货币。价格按参考汇率换算。',
+            'แตะปุ่ม 🌐 ด้านบนของ{L:Trang chủ}เพื่อเปิด{L:Ngôn ngữ & tiền tệ}: 6 ภาษาและ 6 สกุลเงิน ราคาแปลงตามอัตราแลกเปลี่ยนอ้างอิง'],
+          ['Trong {L:Cá nhân} có {L:Giao diện} ({L:Sáng}/{L:Tối}/{L:Hệ thống}), {L:Đổi phông chữ}, {L:Đổi cỡ chữ} và {L:Chia sẻ} kèm mã QR.',
+            'In {L:Cá nhân} you\'ll find {L:Giao diện} ({L:Sáng}/{L:Tối}/{L:Hệ thống}), {L:Đổi phông chữ}, {L:Đổi cỡ chữ} and {L:Chia sẻ} with a QR code.',
+            '{L:Cá nhân}には{L:Giao diện}（{L:Sáng}/{L:Tối}/{L:Hệ thống}）、{L:Đổi phông chữ}、{L:Đổi cỡ chữ}、QRコード付きの{L:Chia sẻ}があります。',
+            '{L:Cá nhân}에는 {L:Giao diện}({L:Sáng}/{L:Tối}/{L:Hệ thống}), {L:Đổi phông chữ}, {L:Đổi cỡ chữ}, QR 코드가 있는 {L:Chia sẻ}가 있어요.',
+            '{L:Cá nhân}中有{L:Giao diện}（{L:Sáng}/{L:Tối}/{L:Hệ thống}）、{L:Đổi phông chữ}、{L:Đổi cỡ chữ}以及带二维码的{L:Chia sẻ}。',
+            'ใน{L:Cá nhân}มี{L:Giao diện} ({L:Sáng}/{L:Tối}/{L:Hệ thống}) {L:Đổi phông chữ} {L:Đổi cỡ chữ} และ{L:Chia sẻ}พร้อมคิวอาร์โค้ด']
+        ] },
+      { e: '📲', app: true, h: ['Cài đặt ứng dụng', 'Install the app', 'アプリをインストール', '앱 설치', '安装应用', 'ติดตั้งแอป'],
+        li: [
+          ['Cài Giao Ăn Ngon vào máy như một ứng dụng: có biểu tượng riêng, mở toàn màn hình, không có thanh địa chỉ và dùng được khi không có mạng.',
+            'Install Giao Ăn Ngon on your device like an app: its own icon, full screen with no address bar, and it works offline.',
+            'Giao Ăn Ngonをアプリのようにインストールできます。専用アイコン付きで、アドレスバーのない全画面表示、オフラインでも使えます。',
+            'Giao Ăn Ngon을 앱처럼 설치할 수 있어요. 전용 아이콘, 주소창 없는 전체 화면, 오프라인에서도 사용 가능해요.',
+            '可像应用一样安装 Giao Ăn Ngon：拥有专属图标，全屏无地址栏，离线也能使用。',
+            'ติดตั้ง Giao Ăn Ngon ลงเครื่องเหมือนแอป มีไอคอนของตัวเอง เปิดเต็มจอไม่มีแถบที่อยู่ และใช้งานได้แม้ออฟไลน์'],
+          ['Android (Chrome hoặc Samsung Internet): trang được cài thành ứng dụng thật (WebAPK), có trong danh sách ứng dụng và Cài đặt › Ứng dụng của máy — không phải lối tắt.',
+            'Android (Chrome or Samsung Internet): the site is installed as a real app (WebAPK) that appears in your app drawer and in Settings › Apps — not a shortcut.',
+            'Android（ChromeまたはSamsung Internet）：本物のアプリ（WebAPK）としてインストールされ、アプリ一覧や「設定 › アプリ」にも表示されます。ショートカットではありません。',
+            'Android(Chrome 또는 삼성 인터넷): 실제 앱(WebAPK)으로 설치되어 앱 목록과 설정 › 애플리케이션에 표시돼요. 바로가기가 아니에요.',
+            'Android（Chrome 或三星浏览器）：会安装为真正的应用（WebAPK），出现在应用列表和“设置 › 应用”中，而不是快捷方式。',
+            'Android (Chrome หรือ Samsung Internet): ติดตั้งเป็นแอปจริง (WebAPK) แสดงในรายการแอปและในการตั้งค่า › แอป ไม่ใช่ทางลัด'],
+          ['iPhone/iPad: mở bằng Safari → nút Chia sẻ → Thêm vào MH chính. Máy tính: bấm biểu tượng cài đặt trên thanh địa chỉ của Chrome hoặc Edge.',
+            'iPhone/iPad: open in Safari → Share button → Add to Home Screen. Computer: click the install icon in the Chrome or Edge address bar.',
+            'iPhone/iPad：Safariで開き、共有ボタン →「ホーム画面に追加」。パソコン：ChromeまたはEdgeのアドレスバーにあるインストールアイコンをクリック。',
+            'iPhone/iPad: Safari에서 열고 공유 버튼 → 홈 화면에 추가. 컴퓨터: Chrome 또는 Edge 주소창의 설치 아이콘을 클릭하세요.',
+            'iPhone/iPad：用 Safari 打开 → 分享按钮 →“添加到主屏幕”。电脑：点击 Chrome 或 Edge 地址栏中的安装图标。',
+            'iPhone/iPad: เปิดด้วย Safari → ปุ่มแชร์ → เพิ่มไปยังหน้าจอโฮม คอมพิวเตอร์: คลิกไอคอนติดตั้งในแถบที่อยู่ของ Chrome หรือ Edge'],
+          ['Lỡ xóa ứng dụng? Mở lại trang bằng trình duyệt rồi bấm {L:Cài đặt ứng dụng} lần nữa để cài lại như bình thường. Dữ liệu lưu trong trình duyệt nên thường vẫn còn.',
+            'Removed the app by mistake? Open the site in your browser again and tap {L:Cài đặt ứng dụng} to reinstall it as normal. Your data lives in the browser, so it usually stays.',
+            '誤ってアプリを削除した場合は、ブラウザでもう一度サイトを開き{L:Cài đặt ứng dụng}をタップすれば通常どおり再インストールできます。データはブラウザに保存されているため、通常は残っています。',
+            '실수로 앱을 삭제했나요? 브라우저에서 사이트를 다시 열고 {L:Cài đặt ứng dụng}을 누르면 평소처럼 다시 설치돼요. 데이터는 브라우저에 저장되어 있어 보통 그대로 남아 있어요.',
+            '不小心删除了应用？用浏览器重新打开网站，再点按{L:Cài đặt ứng dụng}即可正常重新安装。数据保存在浏览器中，通常仍会保留。',
+            'เผลอลบแอป? เปิดเว็บด้วยเบราว์เซอร์อีกครั้งแล้วแตะ{L:Cài đặt ứng dụng}เพื่อติดตั้งใหม่ได้ตามปกติ ข้อมูลเก็บอยู่ในเบราว์เซอร์ จึงมักยังอยู่ครบ']
+        ] },
+      { e: '📴', h: ['Dùng khi không có mạng', 'Using it offline', 'オフラインで使う', '오프라인 사용', '离线使用', 'ใช้งานแบบออฟไลน์'],
+        li: [
+          ['Sau lần mở đầu tiên, trang tự lưu lại để mở được cả khi mất mạng. Lượt truy cập, tỷ giá và thông báo sẽ cập nhật khi có mạng trở lại.',
+            'After the first visit, the site saves itself so it opens even without a connection. The visit counter, exchange rates and notifications update once you are back online.',
+            '初回に開いた後はサイトが端末に保存され、通信がなくても開けます。訪問数・為替レート・通知は、オンラインに戻ると更新されます。',
+            '처음 연 뒤에는 사이트가 기기에 저장되어 인터넷이 없어도 열려요. 방문 수, 환율, 알림은 다시 연결되면 업데이트돼요.',
+            '首次打开后，网站会自动保存，即使断网也能打开。访问量、汇率和通知会在恢复联网后更新。',
+            'หลังเปิดครั้งแรก เว็บจะบันทึกตัวเองไว้ เปิดได้แม้ไม่มีอินเทอร์เน็ต ยอดผู้เข้าชม อัตราแลกเปลี่ยน และการแจ้งเตือนจะอัปเดตเมื่อกลับมาออนไลน์'],
+          ['Mọi thứ bạn làm được lưu tự động trên máy này, không cần tài khoản hay đăng nhập.',
+            'Everything you do is saved automatically on this device — no account or sign-in needed.',
+            '操作内容はすべてこの端末に自動保存されます。アカウント登録やログインは不要です。',
+            '모든 활동은 이 기기에 자동 저장돼요. 계정이나 로그인이 필요 없어요.',
+            '你的所有操作都会自动保存在本设备上，无需账号或登录。',
+            'ทุกอย่างที่คุณทำจะถูกบันทึกอัตโนมัติบนเครื่องนี้ ไม่ต้องมีบัญชีหรือเข้าสู่ระบบ']
+        ] },
+      { e: '🗑️', h: ['Xóa dữ liệu', 'Deleting your data', 'データの削除', '데이터 삭제', '删除数据', 'การลบข้อมูล'],
+        li: [
+          ['Vào {L:Cá nhân} → {L:Dữ liệu} → {L:Xóa dữ liệu} để xóa toàn bộ giỏ hàng, đơn hàng và tiến trình trò chơi trên máy này.',
+            'Go to {L:Cá nhân} → {L:Dữ liệu} → {L:Xóa dữ liệu} to erase your cart, orders and game progress on this device.',
+            '{L:Cá nhân} → {L:Dữ liệu} → {L:Xóa dữ liệu}で、この端末のカート・注文・ゲームの進行状況をすべて削除できます。',
+            '{L:Cá nhân} → {L:Dữ liệu} → {L:Xóa dữ liệu}에서 이 기기의 장바구니, 주문, 게임 진행 상황을 모두 지울 수 있어요.',
+            '前往{L:Cá nhân} → {L:Dữ liệu} → {L:Xóa dữ liệu}，即可清除本设备上的购物车、订单和游戏进度。',
+            'ไปที่{L:Cá nhân} → {L:Dữ liệu} → {L:Xóa dữ liệu} เพื่อลบตะกร้า คำสั่งซื้อ และความคืบหน้าในเกมทั้งหมดบนเครื่องนี้'],
+          ['Việc xóa cần xác nhận và không thể hoàn tác.',
+            'Deleting requires confirmation and cannot be undone.',
+            '削除には確認が必要で、元に戻すことはできません。',
+            '삭제하려면 확인이 필요하며 되돌릴 수 없어요.',
+            '删除前需要确认，且无法撤销。',
+            'การลบต้องยืนยันก่อนและไม่สามารถย้อนกลับได้']
+        ] },
+      { e: '❓', h: ['Câu hỏi thường gặp', 'Frequently asked questions', 'よくある質問', '자주 묻는 질문', '常见问题', 'คำถามที่พบบ่อย'],
+        qa: [
+          [['Đồ ăn có được giao thật không?', 'Is the food really delivered?', '本当に料理が届きますか？', '음식이 진짜 배달되나요?', '真的会送餐吗？', 'อาหารจะถูกส่งจริงไหม?'],
+            ['Không. Đây là trò chơi giả lập; không có cửa hàng, shipper hay giao hàng thật.',
+              'No. This is a simulation game; there are no real restaurants, shippers or deliveries.',
+              'いいえ。これはシミュレーションゲームで、実際の店舗・配達員・配達はありません。',
+              '아니요. 시뮬레이션 게임이라 실제 가게, 배달원, 배달이 없어요.',
+              '不会。这是模拟游戏，没有真实的餐厅、骑手或配送。',
+              'ไม่ เป็นเกมจำลอง ไม่มีร้านอาหาร ไรเดอร์ หรือการจัดส่งจริง']],
+          [['Tôi có bị trừ tiền không?', 'Will I be charged?', 'お金はかかりますか？', '돈이 결제되나요?', '会扣钱吗？', 'จะถูกเก็บเงินไหม?'],
+            ['Không. Trang hoàn toàn miễn phí, không thu và không lưu bất kỳ thông tin thanh toán nào.',
+              'No. The site is completely free and never collects or stores any payment information.',
+              'いいえ。完全無料で、支払い情報を収集・保存することは一切ありません。',
+              '아니요. 완전히 무료이며 결제 정보를 수집하거나 저장하지 않아요.',
+              '不会。网站完全免费，不收集也不保存任何付款信息。',
+              'ไม่ เว็บนี้ฟรีทั้งหมด และไม่เก็บหรือบันทึกข้อมูลการชำระเงินใด ๆ']],
+          [['Đổi điện thoại thì dữ liệu có theo không?', 'Does my data move to a new phone?', '機種変更するとデータは引き継がれますか？', '휴대폰을 바꾸면 데이터가 옮겨지나요?', '换手机后数据会跟着走吗？', 'เปลี่ยนโทรศัพท์แล้วข้อมูลจะตามไปไหม?'],
+            ['Không. Dữ liệu chỉ nằm trên máy và trình duyệt bạn đang dùng.',
+              'No. Your data stays only on the device and browser you are using.',
+              'いいえ。データは今お使いの端末とブラウザにのみ保存されます。',
+              '아니요. 데이터는 지금 사용 중인 기기와 브라우저에만 있어요.',
+              '不会。数据只保存在你当前使用的设备和浏览器中。',
+              'ไม่ ข้อมูลอยู่บนเครื่องและเบราว์เซอร์ที่คุณใช้อยู่เท่านั้น']],
+          [['Vì sao tôi chưa thấy nút cài đặt trực tiếp?', 'Why don\'t I see a one-tap install?', 'ワンタップでインストールできないのはなぜ？', '바로 설치가 안 되는 이유는?', '为什么无法一键安装？', 'ทำไมติดตั้งในคลิกเดียวไม่ได้?'],
+            ['Một số trình duyệt (Safari, Firefox, trình duyệt bên trong Zalo/Facebook) không hỗ trợ cài trực tiếp. Bấm {L:Cài đặt ứng dụng} để xem hướng dẫn cho đúng trình duyệt của bạn.',
+              'Some browsers (Safari, Firefox, the in-app browsers of Zalo/Facebook) don\'t support one-tap install. Tap {L:Cài đặt ứng dụng} to see the steps for your browser.',
+              '一部のブラウザ（Safari、Firefox、Zalo/Facebookのアプリ内ブラウザ）はワンタップでのインストールに対応していません。{L:Cài đặt ứng dụng}をタップすると、お使いのブラウザ向けの手順が表示されます。',
+              '일부 브라우저(Safari, Firefox, Zalo/Facebook 인앱 브라우저)는 바로 설치를 지원하지 않아요. {L:Cài đặt ứng dụng}을 누르면 사용 중인 브라우저에 맞는 방법이 나와요.',
+              '部分浏览器（Safari、Firefox、Zalo/Facebook 内置浏览器）不支持一键安装。点按{L:Cài đặt ứng dụng}即可查看适合你浏览器的步骤。',
+              'บางเบราว์เซอร์ (Safari, Firefox, เบราว์เซอร์ในแอป Zalo/Facebook) ไม่รองรับการติดตั้งในคลิกเดียว แตะ{L:Cài đặt ứng dụng}เพื่อดูวิธีสำหรับเบราว์เซอร์ของคุณ']]
+        ] }
+    ]
+  },
+
+  privacy: {
+    e: '🔒',
+    h: ['Chính sách quyền riêng tư', 'Privacy policy', 'プライバシーポリシー', '개인정보 처리방침', '隐私政策', 'นโยบายความเป็นส่วนตัว'],
+    sub: ['Trang lưu gì và gửi gì', 'What the site stores and sends', '保存・送信する情報', '저장하고 보내는 정보', '网站保存和发送的内容', 'เว็บเก็บและส่งอะไรบ้าง'],
+    d: ['Giao Ăn Ngon được làm để chơi cho vui và tôn trọng quyền riêng tư của bạn: không cần tài khoản, không quảng cáo, không theo dõi. Chính sách này nói rõ trang lưu gì, gửi gì và bạn kiểm soát dữ liệu ra sao.',
+      'Giao Ăn Ngon is made for fun and respects your privacy: no account, no ads, no tracking. This policy explains what the site stores, what it sends and how you stay in control of your data.',
+      'Giao Ăn Ngonは楽しむためのサイトで、あなたのプライバシーを尊重します。アカウント不要・広告なし・トラッキングなし。このポリシーでは、何を保存し何を送信するのか、データをどう管理できるのかを説明します。',
+      'Giao Ăn Ngon은 재미로 즐기기 위해 만들어졌으며 여러분의 개인정보를 존중해요. 계정, 광고, 추적이 없어요. 이 방침은 사이트가 무엇을 저장하고 보내는지, 데이터를 어떻게 관리할 수 있는지 설명해요.',
+      'Giao Ăn Ngon 只为娱乐而做，并尊重你的隐私：无需账号、没有广告、没有跟踪。本政策说明网站保存什么、发送什么，以及你如何掌控自己的数据。',
+      'Giao Ăn Ngon สร้างขึ้นเพื่อความสนุกและเคารพความเป็นส่วนตัวของคุณ ไม่ต้องมีบัญชี ไม่มีโฆษณา ไม่มีการติดตาม นโยบายนี้อธิบายว่าเว็บเก็บอะไร ส่งอะไร และคุณควบคุมข้อมูลได้อย่างไร'],
+    s: [
+      { e: '✨', h: ['Tóm tắt', 'Summary', '概要', '요약', '摘要', 'สรุป'],
+        li: [
+          ['Không cần đăng ký hay đăng nhập. Trang không hỏi tên, số điện thoại, email hay địa chỉ thật của bạn.',
+            'No sign-up or sign-in. The site never asks for your name, phone number, email or real address.',
+            '会員登録もログインも不要です。氏名・電話番号・メールアドレス・実際の住所を尋ねることはありません。',
+            '회원가입이나 로그인이 필요 없어요. 이름, 전화번호, 이메일, 실제 주소를 묻지 않아요.',
+            '无需注册或登录。网站不会询问你的姓名、电话、邮箱或真实地址。',
+            'ไม่ต้องสมัครหรือเข้าสู่ระบบ เว็บไม่ถามชื่อ เบอร์โทร อีเมล หรือที่อยู่จริงของคุณ'],
+          ['Không quảng cáo, không công cụ phân tích, không cookie theo dõi, không bán hay chia sẻ dữ liệu cho bất kỳ ai.',
+            'No ads, no analytics tools, no tracking cookies, and your data is never sold or shared with anyone.',
+            '広告・解析ツール・トラッキングCookieは使用せず、データを販売したり第三者と共有したりすることもありません。',
+            '광고, 분석 도구, 추적 쿠키가 없고 데이터를 판매하거나 누구와도 공유하지 않아요.',
+            '没有广告、没有分析工具、没有跟踪 Cookie，也绝不出售或与任何人分享你的数据。',
+            'ไม่มีโฆษณา ไม่มีเครื่องมือวิเคราะห์ ไม่มีคุกกี้ติดตาม และไม่ขายหรือแบ่งปันข้อมูลให้ใคร'],
+          ['Gần như mọi dữ liệu chỉ nằm trên máy của bạn.',
+            'Almost all data stays on your own device.',
+            'ほぼすべてのデータはお使いの端末内だけに保存されます。',
+            '거의 모든 데이터는 여러분의 기기에만 있어요.',
+            '几乎所有数据都只保存在你自己的设备上。',
+            'ข้อมูลเกือบทั้งหมดอยู่บนเครื่องของคุณเท่านั้น']
+        ] },
+      { e: '📱', h: ['Dữ liệu lưu trên máy của bạn', 'Data stored on your device', '端末に保存されるデータ', '기기에 저장되는 데이터', '保存在你设备上的数据', 'ข้อมูลที่เก็บบนเครื่องของคุณ'],
+        li: [
+          ['Trang dùng bộ nhớ của trình duyệt để lưu: giỏ hàng, đơn hàng ảo, đơn nháp, món đã xem, cài đặt (ngôn ngữ, tiền tệ, giao diện, phông chữ, quốc gia đang chọn) và tiến trình trò chơi (Shipper, quốc kỳ, XP, Xu, chuỗi ngày, nhiệm vụ).',
+            'The site uses your browser\'s storage to keep: your cart, virtual orders, drafts, recently viewed dishes, settings (language, currency, appearance, font, selected country) and game progress (Shippers, flags, XP, Coins, streaks, missions).',
+            'サイトはブラウザのストレージに次の情報を保存します：カート、仮想の注文、下書き、閲覧した料理、設定（言語・通貨・表示・フォント・選択中の国）、ゲームの進行状況（Shipper・国旗・XP・コイン・連続記録・ミッション）。',
+            '사이트는 브라우저 저장소에 다음을 저장해요: 장바구니, 가상 주문, 임시 저장 주문, 최근 본 메뉴, 설정(언어, 통화, 화면, 글꼴, 선택한 국가), 게임 진행 상황(Shipper, 국기, XP, 코인, 연속 기록, 미션).',
+            '网站使用浏览器存储保存：购物车、虚拟订单、草稿、浏览过的菜品、设置（语言、货币、外观、字体、所选国家）以及游戏进度（Shipper、国旗、XP、金币、连续记录、任务）。',
+            'เว็บใช้พื้นที่จัดเก็บของเบราว์เซอร์เพื่อเก็บ: ตะกร้า คำสั่งซื้อจำลอง ฉบับร่าง เมนูที่ดูล่าสุด การตั้งค่า (ภาษา สกุลเงิน หน้าตา ฟอนต์ ประเทศที่เลือก) และความคืบหน้าในเกม (Shipper ธงชาติ XP เหรียญ สถิติต่อเนื่อง ภารกิจ)'],
+          ['Trang cũng lưu một bản sao của chính nó (bộ nhớ đệm) để mở được khi không có mạng.',
+            'It also keeps a copy of itself (cache) so it can open offline.',
+            'オフラインでも開けるように、サイト自体のコピー（キャッシュ）も保存します。',
+            '오프라인에서도 열 수 있도록 사이트 자체의 사본(캐시)도 저장해요.',
+            '网站还会保存自身的副本（缓存），以便离线打开。',
+            'เว็บยังเก็บสำเนาของตัวเอง (แคช) ไว้เพื่อเปิดได้แม้ออฟไลน์'],
+          ['Những dữ liệu này không được gửi lên máy chủ nào và người làm trang không xem được.',
+            'This data is not uploaded to any server, and the site\'s creator cannot see it.',
+            'これらのデータはどのサーバーにも送信されず、サイトの作成者も見ることはできません。',
+            '이 데이터는 어떤 서버에도 전송되지 않으며 사이트 제작자도 볼 수 없어요.',
+            '这些数据不会上传到任何服务器，网站作者也无法查看。',
+            'ข้อมูลเหล่านี้ไม่ถูกส่งไปยังเซิร์ฟเวอร์ใด และผู้สร้างเว็บก็มองไม่เห็น'],
+          ['Địa chỉ giao hàng {L:Nhà mình} và các phương thức thanh toán đều là giả lập; không có thông tin thanh toán thật nào được nhập hay lưu.',
+            'The delivery address {L:Nhà mình} and all payment methods are simulated; no real payment details are ever entered or stored.',
+            '配達先の{L:Nhà mình}や支払い方法はすべてシミュレーションで、実際の支払い情報が入力・保存されることはありません。',
+            '배달 주소 {L:Nhà mình}와 모든 결제 수단은 가상이에요. 실제 결제 정보는 입력되거나 저장되지 않아요.',
+            '收货地址{L:Nhà mình}和所有付款方式都是模拟的，不会输入或保存任何真实付款信息。',
+            'ที่อยู่จัดส่ง{L:Nhà mình}และวิธีชำระเงินทั้งหมดเป็นการจำลอง ไม่มีการกรอกหรือเก็บข้อมูลการชำระเงินจริง']
+        ] },
+      { e: '👀', h: ['Bộ đếm lượt truy cập', 'Visit counter', '訪問数カウンター', '방문자 수', '访问量统计', 'ตัวนับผู้เข้าชม'],
+        li: [
+          ['Ở lần mở đầu tiên, trang gửi tới máy chủ Google Apps Script một mã ngẫu nhiên do trình duyệt tự tạo. Mã này không gắn với tên, tài khoản hay danh tính của bạn.',
+            'On your first visit, the site sends a random code generated by your browser to a Google Apps Script server. This code is not linked to your name, account or identity.',
+            '初回訪問時、ブラウザが生成したランダムなコードをGoogle Apps Scriptのサーバーに送信します。このコードは氏名・アカウント・個人を特定する情報とは結びついていません。',
+            '처음 방문할 때 브라우저가 만든 무작위 코드를 Google Apps Script 서버로 보내요. 이 코드는 이름, 계정, 신원과 연결되지 않아요.',
+            '首次访问时，网站会把浏览器生成的随机代码发送到 Google Apps Script 服务器。该代码与你的姓名、账号或身份无关。',
+            'ในการเข้าชมครั้งแรก เว็บจะส่งรหัสสุ่มที่เบราว์เซอร์สร้างขึ้นไปยังเซิร์ฟเวอร์ Google Apps Script รหัสนี้ไม่ผูกกับชื่อ บัญชี หรือตัวตนของคุณ'],
+          ['Máy chủ chỉ giữ mã này tạm thời (tối đa khoảng 6 giờ) để tránh đếm trùng và chỉ lưu một con số tổng vào Google Sheets — không lưu danh sách người truy cập.',
+            'The server keeps the code only temporarily (up to about 6 hours) to avoid double counting, and stores just one total number in Google Sheets — no list of visitors.',
+            'サーバーは重複カウントを防ぐためにこのコードを一時的（最長約6時間）にのみ保持し、Google スプレッドシートには合計数だけを保存します。訪問者のリストは保存しません。',
+            '서버는 중복 집계를 막기 위해 이 코드를 잠시(최대 약 6시간)만 보관하고, Google Sheets에는 총합 숫자 하나만 저장해요. 방문자 목록은 저장하지 않아요.',
+            '服务器仅临时保留该代码（最长约 6 小时）以避免重复计数，并只在 Google 表格中保存一个总数，不保存访问者名单。',
+            'เซิร์ฟเวอร์เก็บรหัสนี้ไว้ชั่วคราวเท่านั้น (สูงสุดประมาณ 6 ชั่วโมง) เพื่อป้องกันการนับซ้ำ และบันทึกเพียงตัวเลขรวมหนึ่งตัวใน Google Sheets ไม่เก็บรายชื่อผู้เข้าชม'],
+          ['Những lần sau, trang chỉ hỏi con số tổng để hiển thị.',
+            'After that, the site only asks for the total number to display it.',
+            '2回目以降は、表示用に合計数を取得するだけです。',
+            '그 이후에는 표시할 총합 숫자만 받아 와요.',
+            '此后，网站只会获取总数用于显示。',
+            'ครั้งต่อ ๆ ไป เว็บจะขอเพียงตัวเลขรวมเพื่อแสดงผล']
+        ] },
+      { e: '🔔', h: ['Thông báo giao hàng', 'Delivery notifications', '配達通知', '배달 알림', '送达通知', 'การแจ้งเตือนการจัดส่ง'],
+        li: [
+          ['Chỉ khi bạn cho phép thông báo, trình duyệt mới tạo một địa chỉ nhận thông báo do dịch vụ thông báo của trình duyệt cấp (ví dụ Google, Mozilla, Apple).',
+            'Only if you allow notifications does your browser create a push address, issued by your browser\'s push service (for example Google, Mozilla or Apple).',
+            '通知を許可した場合にのみ、ブラウザの通知サービス（Google、Mozilla、Appleなど）が発行する通知用アドレスが作成されます。',
+            '알림을 허용한 경우에만 브라우저의 푸시 서비스(예: Google, Mozilla, Apple)가 발급하는 알림 주소가 만들어져요.',
+            '只有在你允许通知时，浏览器才会创建一个由其推送服务（如 Google、Mozilla、Apple）分配的推送地址。',
+            'เฉพาะเมื่อคุณอนุญาตการแจ้งเตือน เบราว์เซอร์จึงจะสร้างที่อยู่รับการแจ้งเตือนซึ่งออกโดยบริการพุชของเบราว์เซอร์ (เช่น Google, Mozilla, Apple)'],
+          ['Khi bạn đặt đơn, trang gửi tới Google Apps Script: mã đơn ảo, thời điểm cần báo và địa chỉ nhận thông báo đó.',
+            'When you place an order, the site sends to Google Apps Script: the virtual order code, when to notify you, and that push address.',
+            '注文時に、仮想の注文番号・通知するタイミング・その通知用アドレスをGoogle Apps Scriptに送信します。',
+            '주문하면 가상 주문 번호, 알림 보낼 시각, 그 알림 주소를 Google Apps Script로 보내요.',
+            '下单时，网站会向 Google Apps Script 发送：虚拟订单号、通知时间以及该推送地址。',
+            'เมื่อคุณสั่งซื้อ เว็บจะส่งรหัสคำสั่งซื้อจำลอง เวลาที่ต้องแจ้ง และที่อยู่รับการแจ้งเตือนนั้นไปยัง Google Apps Script'],
+          ['Thông tin này chỉ dùng để gửi đúng một thông báo {L:Giao hàng thành công}; nó bị xóa ngay khi gửi và tự xóa sau tối đa 24 giờ.',
+            'This is used only to send a single {L:Giao hàng thành công} notification; it is deleted as soon as it is sent, and automatically within 24 hours at most.',
+            'この情報は{L:Giao hàng thành công}の通知を1回送るためだけに使われ、送信後すぐに、遅くとも24時間以内に自動で削除されます。',
+            '이 정보는 {L:Giao hàng thành công} 알림을 한 번 보내는 데만 쓰이며, 보내는 즉시 삭제되고 늦어도 24시간 안에 자동 삭제돼요.',
+            '这些信息仅用于发送一条{L:Giao hàng thành công}通知，发送后立即删除，最迟 24 小时内自动删除。',
+            'ข้อมูลนี้ใช้เพื่อส่งการแจ้งเตือน{L:Giao hàng thành công}เพียงครั้งเดียว และจะถูกลบทันทีที่ส่ง หรืออัตโนมัติภายใน 24 ชั่วโมง'],
+          ['Nội dung thông báo được tạo ngay trên máy bạn; máy chủ chỉ gửi một tín hiệu trống, không chứa dữ liệu cá nhân.',
+            'The notification text is created on your own device; the server only sends an empty signal that contains no personal data.',
+            '通知の文面はお使いの端末上で作成されます。サーバーが送るのは個人データを含まない空の合図だけです。',
+            '알림 내용은 여러분의 기기에서 만들어지고, 서버는 개인 데이터가 없는 빈 신호만 보내요.',
+            '通知内容在你的设备上生成，服务器只发送一个不含个人数据的空信号。',
+            'ข้อความแจ้งเตือนสร้างขึ้นบนเครื่องของคุณ เซิร์ฟเวอร์ส่งเพียงสัญญาณว่างที่ไม่มีข้อมูลส่วนตัว'],
+          ['Bạn có thể tắt thông báo bất cứ lúc nào bằng cách đổi quyền Thông báo của trang trong cài đặt trình duyệt.',
+            'You can turn notifications off at any time by changing this site\'s notification permission in your browser settings.',
+            '通知は、ブラウザの設定でこのサイトの通知の許可を変更すれば、いつでもオフにできます。',
+            '브라우저 설정에서 이 사이트의 알림 권한을 바꾸면 언제든 알림을 끌 수 있어요.',
+            '你可以随时在浏览器设置中更改本网站的通知权限来关闭通知。',
+            'คุณปิดการแจ้งเตือนได้ทุกเมื่อโดยเปลี่ยนสิทธิ์การแจ้งเตือนของเว็บนี้ในการตั้งค่าเบราว์เซอร์']
+        ] },
+      { e: '🌐', h: ['Dịch vụ bên thứ ba', 'Third-party services', '外部サービス', '외부 서비스', '第三方服务', 'บริการของบุคคลที่สาม'],
+        p: ['Trang tải nội dung từ các dịch vụ dưới đây. Như mọi trang web, các dịch vụ này có thể thấy địa chỉ IP và thông tin trình duyệt của bạn theo chính sách riêng của họ.',
+          'The site loads content from the services below. As with any website, these services may see your IP address and browser information under their own privacy policies.',
+          'サイトは以下のサービスからコンテンツを読み込みます。一般的なウェブサイトと同様に、これらのサービスは各社のポリシーに従ってIPアドレスやブラウザ情報を取得する場合があります。',
+          '사이트는 아래 서비스에서 콘텐츠를 불러와요. 다른 웹사이트와 마찬가지로 이 서비스들은 각자의 방침에 따라 IP 주소와 브라우저 정보를 볼 수 있어요.',
+          '网站会从以下服务加载内容。与所有网站一样，这些服务可能会依据其各自的政策获取你的 IP 地址和浏览器信息。',
+          'เว็บโหลดเนื้อหาจากบริการด้านล่าง เช่นเดียวกับเว็บไซต์ทั่วไป บริการเหล่านี้อาจเห็นที่อยู่ IP และข้อมูลเบราว์เซอร์ของคุณตามนโยบายของตน'],
+        li: [
+          ['GitHub Pages — lưu trữ trang web.', 'GitHub Pages — hosts the website.', 'GitHub Pages — ウェブサイトのホスティング。', 'GitHub Pages — 웹사이트 호스팅.', 'GitHub Pages — 托管网站。', 'GitHub Pages — โฮสต์เว็บไซต์'],
+          ['Google Apps Script và Google Sheets — đếm lượt truy cập và gửi thông báo giao hàng.', 'Google Apps Script and Google Sheets — visit counter and delivery notifications.', 'Google Apps Script・Google スプレッドシート — 訪問数のカウントと配達通知。', 'Google Apps Script 및 Google Sheets — 방문자 수 집계와 배달 알림.', 'Google Apps Script 和 Google 表格 — 访问量统计和送达通知。', 'Google Apps Script และ Google Sheets — นับผู้เข้าชมและส่งการแจ้งเตือนการจัดส่ง'],
+          ['ImgBB (i.ibb.co) — hình ảnh món ăn.', 'ImgBB (i.ibb.co) — dish photos.', 'ImgBB（i.ibb.co）— 料理の画像。', 'ImgBB (i.ibb.co) — 메뉴 사진.', 'ImgBB（i.ibb.co）— 菜品图片。', 'ImgBB (i.ibb.co) — รูปภาพอาหาร'],
+          ['ExchangeRate-API (open.er-api.com) — tỷ giá tham khảo khi đổi tiền tệ.', 'ExchangeRate-API (open.er-api.com) — reference exchange rates for currency conversion.', 'ExchangeRate-API（open.er-api.com）— 通貨換算用の参考為替レート。', 'ExchangeRate-API (open.er-api.com) — 통화 환산용 참고 환율.', 'ExchangeRate-API（open.er-api.com）— 货币换算用的参考汇率。', 'ExchangeRate-API (open.er-api.com) — อัตราแลกเปลี่ยนอ้างอิงสำหรับการแปลงสกุลเงิน'],
+          ['Google Fonts — chỉ khi bạn chọn một phông chữ khác phông mặc định của máy.', 'Google Fonts — only when you choose a font other than your device\'s default.', 'Google Fonts — 端末標準以外のフォントを選んだ場合のみ。', 'Google Fonts — 기기 기본 글꼴이 아닌 글꼴을 선택한 경우에만.', 'Google Fonts — 仅在你选择设备默认字体以外的字体时。', 'Google Fonts — เฉพาะเมื่อคุณเลือกฟอนต์อื่นที่ไม่ใช่ฟอนต์เริ่มต้นของเครื่อง'],
+          ['Dịch vụ thông báo của trình duyệt (như Google, Mozilla, Apple) — chuyển thông báo tới máy bạn nếu bạn cho phép thông báo.', 'Your browser\'s push service (such as Google, Mozilla or Apple) — delivers notifications to your device if you allow them.', 'ブラウザの通知サービス（Google、Mozilla、Appleなど）— 通知を許可した場合に端末へ通知を届けます。', '브라우저의 푸시 서비스(Google, Mozilla, Apple 등) — 알림을 허용한 경우 기기로 알림을 전달해요.', '浏览器的推送服务（如 Google、Mozilla、Apple）— 在你允许通知后将通知送达设备。', 'บริการพุชของเบราว์เซอร์ (เช่น Google, Mozilla, Apple) — ส่งการแจ้งเตือนมายังเครื่องของคุณหากคุณอนุญาต']
+        ] },
+      { e: '🛡️', h: ['Quyền kiểm soát của bạn', 'Your choices and controls', 'あなたが管理できること', '여러분이 할 수 있는 것', '你的选择与控制', 'สิทธิ์และการควบคุมของคุณ'],
+        li: [
+          ['Xem và xóa: mọi dữ liệu đều hiển thị ngay trong trang; vào {L:Cá nhân} → {L:Xóa dữ liệu} để xóa toàn bộ trên máy này.',
+            'View and delete: all your data is visible right in the app; go to {L:Cá nhân} → {L:Xóa dữ liệu} to erase everything on this device.',
+            '確認と削除：データはすべてアプリ内で確認できます。{L:Cá nhân} → {L:Xóa dữ liệu}で、この端末のデータをすべて削除できます。',
+            '확인과 삭제: 모든 데이터는 앱 안에서 바로 볼 수 있고, {L:Cá nhân} → {L:Xóa dữ liệu}에서 이 기기의 데이터를 모두 지울 수 있어요.',
+            '查看与删除：所有数据都能在应用内直接看到；前往{L:Cá nhân} → {L:Xóa dữ liệu}即可清除本设备上的全部数据。',
+            'ดูและลบ: ข้อมูลทั้งหมดแสดงอยู่ในแอป ไปที่{L:Cá nhân} → {L:Xóa dữ liệu}เพื่อลบทุกอย่างบนเครื่องนี้'],
+          ['Bạn cũng có thể xóa dữ liệu trang web trong cài đặt trình duyệt, hoặc gỡ ứng dụng đã cài.',
+            'You can also clear this site\'s data in your browser settings, or uninstall the installed app.',
+            'ブラウザの設定からサイトデータを消去したり、インストールしたアプリを削除したりすることもできます。',
+            '브라우저 설정에서 사이트 데이터를 지우거나 설치한 앱을 삭제할 수도 있어요.',
+            '你也可以在浏览器设置中清除本网站数据，或卸载已安装的应用。',
+            'คุณยังล้างข้อมูลของเว็บนี้ในการตั้งค่าเบราว์เซอร์ หรือถอนการติดตั้งแอปได้'],
+          ['Tắt quyền thông báo thì trang ngừng gửi địa chỉ nhận thông báo khi đặt đơn.',
+            'If notification permission is off, the site stops sending a push address when you order.',
+            '通知の許可をオフにすると、注文時に通知用アドレスは送信されません。',
+            '알림 권한을 끄면 주문할 때 알림 주소를 보내지 않아요.',
+            '关闭通知权限后，下单时网站不会发送推送地址。',
+            'หากปิดสิทธิ์การแจ้งเตือน เว็บจะไม่ส่งที่อยู่รับการแจ้งเตือนเมื่อสั่งซื้อ'],
+          ['Dùng chế độ ẩn danh nếu không muốn lưu lại gì sau khi đóng trình duyệt.',
+            'Use private/incognito mode if you don\'t want anything kept after closing the browser.',
+            'ブラウザを閉じた後に何も残したくない場合は、シークレットモードをご利用ください。',
+            '브라우저를 닫은 뒤 아무것도 남기고 싶지 않다면 시크릿 모드를 사용하세요.',
+            '如果不想在关闭浏览器后留下任何内容，请使用无痕模式。',
+            'ใช้โหมดไม่ระบุตัวตนหากไม่ต้องการให้เก็บอะไรไว้หลังปิดเบราว์เซอร์']
+        ] },
+      { e: '🔐', h: ['Bảo mật', 'Security', 'セキュリティ', '보안', '安全', 'ความปลอดภัย'],
+        li: [
+          ['Trang chạy hoàn toàn qua kết nối mã hóa HTTPS.',
+            'The site runs entirely over encrypted HTTPS connections.',
+            'サイトはすべて暗号化されたHTTPS接続で動作します。',
+            '사이트는 모두 암호화된 HTTPS 연결로 동작해요.',
+            '网站全程使用加密的 HTTPS 连接。',
+            'เว็บทำงานผ่านการเชื่อมต่อ HTTPS ที่เข้ารหัสทั้งหมด'],
+          ['Vì dữ liệu nằm trên máy bạn, ai dùng máy của bạn cũng có thể xem được — hãy khóa màn hình để giữ an toàn.',
+            'Because your data lives on your device, anyone using it can see it — keep your screen locked to stay safe.',
+            'データは端末内にあるため、端末を使う人は誰でも見ることができます。画面ロックで安全を保ちましょう。',
+            '데이터가 기기에 있기 때문에 기기를 쓰는 사람은 누구나 볼 수 있어요. 화면 잠금으로 안전하게 지키세요.',
+            '由于数据保存在你的设备上，任何使用该设备的人都能看到，请锁屏以保障安全。',
+            'เนื่องจากข้อมูลอยู่บนเครื่องของคุณ ใครที่ใช้เครื่องก็เห็นได้ ควรล็อกหน้าจอเพื่อความปลอดภัย']
+        ] },
+      { e: '🧒', h: ['Trẻ em', 'Children', 'お子さま', '어린이', '儿童', 'เด็ก'],
+        li: [
+          ['Trang phù hợp với mọi lứa tuổi và không thu thập thông tin cá nhân của bất kỳ ai, kể cả trẻ em.',
+            'The site is suitable for all ages and does not collect personal information from anyone, including children.',
+            'サイトは全年齢向けで、お子さまを含め誰の個人情報も収集しません。',
+            '사이트는 모든 연령에 적합하며 어린이를 포함해 누구의 개인정보도 수집하지 않아요.',
+            '网站适合所有年龄段，不收集任何人（包括儿童）的个人信息。',
+            'เว็บเหมาะกับทุกวัยและไม่เก็บข้อมูลส่วนบุคคลของใคร รวมถึงเด็ก']
+        ] },
+      { e: '📝', h: ['Thay đổi chính sách', 'Changes to this policy', 'ポリシーの変更', '방침 변경', '政策变更', 'การเปลี่ยนแปลงนโยบาย'],
+        li: [
+          ['Chính sách có thể được cập nhật khi trang có tính năng mới; ngày cập nhật được ghi ở đầu trang.',
+            'This policy may be updated when new features are added; the update date is shown at the top of this page.',
+            '新機能の追加に伴い本ポリシーを更新する場合があります。更新日はこのページの上部に記載します。',
+            '새 기능이 추가되면 이 방침이 업데이트될 수 있으며, 업데이트 날짜는 페이지 상단에 표시돼요.',
+            '网站新增功能时，本政策可能会更新，更新日期显示在页面顶部。',
+            'นโยบายนี้อาจปรับปรุงเมื่อมีฟีเจอร์ใหม่ วันที่ปรับปรุงจะแสดงอยู่ด้านบนของหน้านี้'],
+          ['Tiếp tục sử dụng sau khi cập nhật nghĩa là bạn đồng ý với bản mới.',
+            'Continuing to use the site after an update means you accept the new version.',
+            '更新後も引き続き利用された場合、新しい内容に同意したものとみなします。',
+            '업데이트 후에도 계속 이용하면 새 방침에 동의한 것으로 봐요.',
+            '更新后继续使用即表示你同意新版本。',
+            'การใช้งานต่อหลังการปรับปรุงถือว่าคุณยอมรับฉบับใหม่']
+        ] },
+      { e: '💬', h: ['Liên hệ', 'Contact', 'お問い合わせ', '문의', '联系我们', 'ติดต่อ'],
+        li: [
+          ['Nếu có câu hỏi về quyền riêng tư, hãy liên hệ người làm trang qua GitHub: {G}.',
+            'If you have questions about privacy, contact the site\'s creator on GitHub: {G}.',
+            'プライバシーに関するご質問は、GitHubでサイト作成者にお問い合わせください：{G}',
+            '개인정보 관련 문의는 GitHub에서 사이트 제작자에게 연락해 주세요: {G}',
+            '如对隐私有任何疑问，请通过 GitHub 联系网站作者：{G}',
+            'หากมีคำถามเรื่องความเป็นส่วนตัว ติดต่อผู้สร้างเว็บได้ทาง GitHub: {G}']
+        ] }
+    ]
+  },
+
+  terms: {
+    e: '📜',
+    h: ['Điều khoản sử dụng', 'Terms of use', '利用規約', '이용약관', '使用条款', 'ข้อกำหนดการใช้งาน'],
+    sub: ['Quy định khi sử dụng', 'Rules for using the site', 'ご利用のルール', '이용 규칙', '使用规则', 'กฎการใช้งาน'],
+    d: ['Vui lòng đọc kỹ trước khi sử dụng. Khi dùng Giao Ăn Ngon (trang web hoặc ứng dụng đã cài), bạn đồng ý với các điều khoản dưới đây.',
+      'Please read carefully before using. By using Giao Ăn Ngon (the website or the installed app), you agree to the terms below.',
+      'ご利用前によくお読みください。Giao Ăn Ngon（ウェブサイトまたはインストールしたアプリ）を利用することで、以下の規約に同意したものとみなします。',
+      '이용하기 전에 꼼꼼히 읽어 주세요. Giao Ăn Ngon(웹사이트 또는 설치한 앱)을 이용하면 아래 약관에 동의하는 것으로 봐요.',
+      '使用前请仔细阅读。使用 Giao Ăn Ngon（网站或已安装的应用）即表示你同意以下条款。',
+      'โปรดอ่านอย่างละเอียดก่อนใช้งาน การใช้ Giao Ăn Ngon (เว็บไซต์หรือแอปที่ติดตั้ง) ถือว่าคุณยอมรับข้อกำหนดด้านล่าง'],
+    s: [
+      { e: '🎮', h: ['Giới thiệu dịch vụ', 'About the service', 'サービスについて', '서비스 소개', '服务介绍', 'เกี่ยวกับบริการ'],
+        li: [
+          ['Giao Ăn Ngon là trang giải trí miễn phí, mô phỏng việc đặt đồ ăn trực tuyến.',
+            'Giao Ăn Ngon is a free entertainment site that simulates ordering food online.',
+            'Giao Ăn Ngonは、オンラインでの料理注文を再現する無料のエンターテインメントサイトです。',
+            'Giao Ăn Ngon은 온라인 음식 주문을 흉내 낸 무료 엔터테인먼트 사이트예요.',
+            'Giao Ăn Ngon 是一个模拟在线点餐的免费娱乐网站。',
+            'Giao Ăn Ngon เป็นเว็บบันเทิงฟรีที่จำลองการสั่งอาหารออนไลน์'],
+          ['Mọi cửa hàng, shipper, đơn hàng, bản đồ và trạng thái giao hàng đều là giả lập.',
+            'All restaurants, shippers, orders, maps and delivery statuses are simulated.',
+            '店舗・配達員・注文・地図・配達状況はすべてシミュレーションです。',
+            '모든 가게, 배달원, 주문, 지도, 배달 상태는 가상이에요.',
+            '所有餐厅、骑手、订单、地图和配送状态都是模拟的。',
+            'ร้านอาหาร ไรเดอร์ คำสั่งซื้อ แผนที่ และสถานะการจัดส่งทั้งหมดเป็นการจำลอง']
+        ] },
+      { e: '🚫', h: ['Không giao hàng, không thanh toán thật', 'No real delivery or payment', '実際の配達・支払いはありません', '실제 배달·결제 없음', '无真实配送与付款', 'ไม่มีการจัดส่งหรือชำระเงินจริง'],
+        li: [
+          ['Không có món ăn nào được nấu hay giao tới bạn.', 'No food is cooked or delivered to you.', '料理が調理されたり届けられたりすることはありません。', '어떤 음식도 조리되거나 배달되지 않아요.', '不会有任何餐食被制作或送到你手中。', 'ไม่มีอาหารใดถูกปรุงหรือส่งถึงคุณ'],
+          ['Không có giao dịch tiền thật; các phương thức thanh toán chỉ để mô phỏng và không bao giờ trừ tiền.',
+            'There are no real money transactions; payment methods are for simulation only and never charge you.',
+            '実際の金銭取引はなく、支払い方法はシミュレーション用で、請求されることはありません。',
+            '실제 금전 거래는 없으며 결제 수단은 흉내일 뿐 절대 돈이 빠져나가지 않아요.',
+            '没有任何真实资金交易；付款方式仅用于模拟，绝不会扣费。',
+            'ไม่มีธุรกรรมเงินจริง วิธีชำระเงินมีไว้จำลองเท่านั้นและไม่มีการตัดเงิน'],
+          ['Giá món chỉ để tham khảo; giá quy đổi ngoại tệ dùng tỷ giá tham khảo và có thể khác thực tế.',
+            'Prices are for reference only; converted prices use reference exchange rates and may differ from real rates.',
+            '価格は参考用です。外貨換算は参考為替レートを使っており、実際とは異なる場合があります。',
+            '가격은 참고용이며 환산 가격은 참고 환율을 사용해 실제와 다를 수 있어요.',
+            '价格仅供参考；外币换算使用参考汇率，可能与实际不同。',
+            'ราคามีไว้อ้างอิงเท่านั้น ราคาที่แปลงสกุลเงินใช้อัตราอ้างอิงและอาจต่างจากจริง']
+        ] },
+      { e: '🪙', h: ['Xu, XP và phần thưởng', 'Coins, XP and rewards', 'コイン・XP・報酬', '코인, XP, 보상', '金币、XP 与奖励', 'เหรียญ XP และรางวัล'],
+        li: [
+          ['Xu, XP, cấp độ, Shipper, quốc kỳ và mọi phần thưởng chỉ có giá trị trong trò chơi.',
+            'Coins, XP, levels, Shippers, flags and all rewards only have value inside the game.',
+            'コイン・XP・レベル・Shipper・国旗などの報酬は、ゲーム内でのみ価値があります。',
+            '코인, XP, 레벨, Shipper, 국기 등 모든 보상은 게임 안에서만 가치가 있어요.',
+            '金币、XP、等级、Shipper、国旗及所有奖励仅在游戏内有效。',
+            'เหรียญ XP เลเวล Shipper ธงชาติ และรางวัลทั้งหมดมีค่าเฉพาะในเกม'],
+          ['Chúng không có giá trị tiền tệ, không thể mua bán, đổi ra tiền, quà tặng hay chuyển cho người khác.',
+            'They have no monetary value and cannot be bought, sold, exchanged for money or gifts, or transferred to anyone else.',
+            '金銭的価値はなく、売買、現金や景品との交換、他人への譲渡はできません。',
+            '금전적 가치가 없으며 사고팔거나 돈·선물로 바꾸거나 다른 사람에게 넘길 수 없어요.',
+            '它们没有货币价值，不能买卖、兑换成现金或礼品，也不能转让给他人。',
+            'ไม่มีมูลค่าเป็นเงิน ซื้อขาย แลกเป็นเงินหรือของรางวัล หรือโอนให้ผู้อื่นไม่ได้']
+        ] },
+      { e: '✅', h: ['Sử dụng đúng mục đích', 'Acceptable use', '禁止事項', '올바른 이용', '合理使用', 'การใช้งานที่เหมาะสม'],
+        p: ['Bạn đồng ý không:', 'You agree not to:', '以下の行為を行わないことに同意するものとします。', '다음 행위를 하지 않는 데 동의해요.', '你同意不会：', 'คุณตกลงว่าจะไม่:'],
+        li: [
+          ['Dùng hình ảnh, mã đơn hay màn hình theo dõi đơn để khiến người khác tin rằng đã có đơn hàng hoặc giao dịch thật.',
+            'Use screenshots, order codes or tracking screens to make others believe a real order or transaction took place.',
+            '画像・注文番号・配達状況の画面を使って、実際の注文や取引があったと他人に信じ込ませること。',
+            '이미지, 주문 번호, 배달 추적 화면을 이용해 실제 주문이나 거래가 있었다고 다른 사람을 속이는 것.',
+            '利用截图、订单号或追踪页面让他人相信发生了真实的订单或交易；',
+            'ใช้ภาพหน้าจอ รหัสคำสั่งซื้อ หรือหน้าติดตามคำสั่งซื้อเพื่อทำให้ผู้อื่นเชื่อว่ามีคำสั่งซื้อหรือธุรกรรมจริง'],
+          ['Can thiệp, tấn công, gửi yêu cầu tự động hàng loạt hoặc làm gián đoạn trang và máy chủ đếm lượt truy cập, thông báo.',
+            'Tamper with, attack, flood with automated requests or disrupt the site or its visit-counter and notification servers.',
+            'サイトや訪問数・通知用のサーバーへの改ざん、攻撃、大量の自動リクエスト送信、妨害行為。',
+            '사이트나 방문자 수·알림 서버를 조작, 공격하거나 자동 요청을 대량으로 보내거나 방해하는 것.',
+            '篡改、攻击、发送大量自动请求或干扰网站及其访问量统计与通知服务器；',
+            'แทรกแซง โจมตี ส่งคำขออัตโนมัติจำนวนมาก หรือรบกวนเว็บและเซิร์ฟเวอร์นับผู้เข้าชมและการแจ้งเตือน'],
+          ['Sử dụng trang vào bất kỳ mục đích trái pháp luật nào.',
+            'Use the site for any unlawful purpose.',
+            '法令に違反する目的での利用。',
+            '불법적인 목적으로 사이트를 이용하는 것.',
+            '将网站用于任何违法目的。',
+            'ใช้เว็บเพื่อวัตถุประสงค์ที่ผิดกฎหมายใด ๆ']
+        ] },
+      { e: '💾', h: ['Dữ liệu của bạn', 'Your data', 'あなたのデータ', '여러분의 데이터', '你的数据', 'ข้อมูลของคุณ'],
+        li: [
+          ['Dữ liệu được lưu trên thiết bị của bạn. Xóa dữ liệu trình duyệt, gỡ trình duyệt hay đổi máy có thể làm mất dữ liệu và không khôi phục được.',
+            'Your data is stored on your device. Clearing browser data, uninstalling the browser or changing devices may erase it permanently.',
+            'データはお使いの端末に保存されます。ブラウザのデータ消去、ブラウザの削除、機種変更によってデータが失われ、復元できない場合があります。',
+            '데이터는 여러분의 기기에 저장돼요. 브라우저 데이터 삭제, 브라우저 제거, 기기 변경 시 데이터가 사라져 복구할 수 없을 수 있어요.',
+            '数据保存在你的设备上。清除浏览器数据、卸载浏览器或更换设备可能会导致数据丢失且无法恢复。',
+            'ข้อมูลเก็บอยู่บนอุปกรณ์ของคุณ การล้างข้อมูลเบราว์เซอร์ ถอนการติดตั้งเบราว์เซอร์ หรือเปลี่ยนเครื่องอาจทำให้ข้อมูลหายถาวร'],
+          ['Cách trang xử lý dữ liệu được nêu trong {P}.',
+            'How the site handles data is described in the {P}.',
+            'データの取り扱いについては{P}をご覧ください。',
+            '데이터 처리 방식은 {P}에 나와 있어요.',
+            '网站如何处理数据，详见{P}。',
+            'วิธีที่เว็บจัดการข้อมูลอธิบายไว้ใน{P}']
+        ] },
+      { e: '©️', h: ['Sở hữu trí tuệ', 'Intellectual property', '知的財産', '지식재산권', '知识产权', 'ทรัพย์สินทางปัญญา'],
+        li: [
+          ['Giao diện, mã nguồn, tên và biểu tượng Giao Ăn Ngon thuộc về người làm trang.',
+            'The design, source code, name and icon of Giao Ăn Ngon belong to the site\'s creator.',
+            'Giao Ăn Ngonのデザイン・ソースコード・名称・アイコンはサイト作成者に帰属します。',
+            'Giao Ăn Ngon의 디자인, 소스 코드, 이름, 아이콘은 사이트 제작자에게 있어요.',
+            'Giao Ăn Ngon 的界面、源代码、名称和图标归网站作者所有。',
+            'การออกแบบ ซอร์สโค้ด ชื่อ และไอคอนของ Giao Ăn Ngon เป็นของผู้สร้างเว็บ'],
+          ['Hình ảnh món ăn và biểu tượng emoji thuộc quyền của chủ sở hữu tương ứng, chỉ dùng để minh họa.',
+            'Dish photos and emoji belong to their respective owners and are used for illustration only.',
+            '料理の画像や絵文字はそれぞれの権利者に帰属し、説明目的でのみ使用しています。',
+            '메뉴 사진과 이모지는 각 권리자에게 있으며 설명용으로만 사용해요.',
+            '菜品图片和表情符号归各自所有者所有，仅用于展示说明。',
+            'รูปภาพอาหารและอีโมจิเป็นของเจ้าของแต่ละราย ใช้เพื่อประกอบเท่านั้น']
+        ] },
+      { e: '📲', h: ['Ứng dụng web và thông báo', 'Web app and notifications', 'ウェブアプリと通知', '웹 앱과 알림', '网页应用与通知', 'เว็บแอปและการแจ้งเตือน'],
+        li: [
+          ['Việc cài ứng dụng web và nhận thông báo phụ thuộc vào trình duyệt và hệ điều hành; một số thiết bị có thể không hỗ trợ đầy đủ.',
+            'Installing the web app and receiving notifications depend on your browser and operating system; some devices may not fully support them.',
+            'ウェブアプリのインストールや通知の受信は、ブラウザやOSによって異なり、一部の端末では完全に対応していない場合があります。',
+            '웹 앱 설치와 알림 수신은 브라우저와 운영체제에 따라 달라서 일부 기기에서는 완전히 지원되지 않을 수 있어요.',
+            '安装网页应用和接收通知取决于你的浏览器和操作系统，部分设备可能无法完全支持。',
+            'การติดตั้งเว็บแอปและการรับการแจ้งเตือนขึ้นอยู่กับเบราว์เซอร์และระบบปฏิบัติการ บางอุปกรณ์อาจรองรับไม่ครบ'],
+          ['Bạn có thể gỡ ứng dụng hoặc tắt thông báo bất cứ lúc nào.',
+            'You can uninstall the app or turn off notifications at any time.',
+            'アプリの削除や通知のオフはいつでもできます。',
+            '언제든 앱을 삭제하거나 알림을 끌 수 있어요.',
+            '你可以随时卸载应用或关闭通知。',
+            'คุณถอนการติดตั้งแอปหรือปิดการแจ้งเตือนได้ทุกเมื่อ']
+        ] },
+      { e: '⚠️', h: ['Không bảo đảm', 'No warranty', '免責事項', '보증의 부인', '免责声明', 'การไม่รับประกัน'],
+        li: [
+          ['Trang được cung cấp “nguyên trạng” và có thể bị gián đoạn, thay đổi hoặc ngừng bất cứ lúc nào mà không cần báo trước.',
+            'The site is provided “as is” and may be interrupted, changed or discontinued at any time without notice.',
+            '本サイトは「現状のまま」提供され、予告なく中断・変更・終了する場合があります。',
+            '사이트는 “있는 그대로” 제공되며 예고 없이 중단, 변경, 종료될 수 있어요.',
+            '本网站按“现状”提供，可能随时中断、更改或停止，恕不另行通知。',
+            'เว็บนี้ให้บริการ “ตามสภาพ” และอาจหยุดชะงัก เปลี่ยนแปลง หรือยุติได้ทุกเมื่อโดยไม่ต้องแจ้งล่วงหน้า'],
+          ['Trong phạm vi pháp luật cho phép, người làm trang không chịu trách nhiệm về thiệt hại phát sinh từ việc sử dụng trang, kể cả mất dữ liệu.',
+            'To the extent permitted by law, the site\'s creator is not liable for any damage arising from use of the site, including loss of data.',
+            '法令で認められる範囲において、サイト作成者は、データの消失を含め、本サイトの利用によって生じた損害について責任を負いません。',
+            '법이 허용하는 범위에서 사이트 제작자는 데이터 손실을 포함해 사이트 이용으로 생긴 손해에 책임지지 않아요.',
+            '在法律允许的范围内，网站作者不对因使用本网站而产生的任何损失（包括数据丢失）承担责任。',
+            'ภายในขอบเขตที่กฎหมายอนุญาต ผู้สร้างเว็บไม่รับผิดชอบต่อความเสียหายใด ๆ จากการใช้เว็บ รวมถึงการสูญหายของข้อมูล']
+        ] },
+      { e: '📝', h: ['Thay đổi điều khoản', 'Changes to these terms', '規約の変更', '약관 변경', '条款变更', 'การเปลี่ยนแปลงข้อกำหนด'],
+        li: [
+          ['Điều khoản có thể được cập nhật; ngày cập nhật được ghi ở đầu trang. Tiếp tục sử dụng sau khi cập nhật nghĩa là bạn chấp nhận điều khoản mới.',
+            'These terms may be updated; the update date is shown at the top of this page. Continuing to use the site after an update means you accept the new terms.',
+            '本規約は更新される場合があり、更新日はこのページの上部に記載します。更新後も利用を続けた場合、新しい規約に同意したものとみなします。',
+            '약관은 업데이트될 수 있으며 업데이트 날짜는 페이지 상단에 표시돼요. 업데이트 후 계속 이용하면 새 약관에 동의한 것으로 봐요.',
+            '本条款可能会更新，更新日期显示在页面顶部。更新后继续使用即表示你接受新条款。',
+            'ข้อกำหนดอาจมีการปรับปรุง วันที่ปรับปรุงแสดงอยู่ด้านบนของหน้านี้ การใช้งานต่อหลังการปรับปรุงถือว่าคุณยอมรับข้อกำหนดใหม่']
+        ] },
+      { e: '💬', h: ['Liên hệ', 'Contact', 'お問い合わせ', '문의', '联系我们', 'ติดต่อ'],
+        li: [
+          ['Mọi góp ý hoặc câu hỏi, vui lòng liên hệ qua GitHub: {G}.',
+            'For feedback or questions, please get in touch on GitHub: {G}.',
+            'ご意見・ご質問はGitHubからお寄せください：{G}',
+            '의견이나 문의는 GitHub로 보내 주세요: {G}',
+            '如有建议或疑问，请通过 GitHub 联系：{G}',
+            'ข้อเสนอแนะหรือคำถาม ติดต่อได้ทาง GitHub: {G}']
+        ] }
+    ]
+  }
+};
+
+/* ---------- Hướng dẫn cài ứng dụng theo từng trình duyệt ---------- */
+const INST_TXT = {
+  iosSafari: [
+    ['Bấm nút Chia sẻ <b>⬆︎</b> ở thanh công cụ của Safari.', 'Tap the Share button <b>⬆︎</b> in Safari\'s toolbar.', 'Safariのツールバーにある共有ボタン<b>⬆︎</b>をタップします。', 'Safari 도구 막대의 공유 버튼 <b>⬆︎</b>을 누르세요.', '点按 Safari 工具栏中的分享按钮<b>⬆︎</b>。', 'แตะปุ่มแชร์ <b>⬆︎</b> ในแถบเครื่องมือของ Safari'],
+    ['Kéo xuống và chọn <b>Thêm vào MH chính</b>.', 'Scroll down and choose <b>Add to Home Screen</b>.', '下にスクロールして<b>ホーム画面に追加</b>を選びます。', '아래로 내려 <b>홈 화면에 추가</b>를 선택하세요.', '向下滑动并选择<b>添加到主屏幕</b>。', 'เลื่อนลงแล้วเลือก<b>เพิ่มไปยังหน้าจอโฮม</b>'],
+    ['Bấm <b>Thêm</b>. Biểu tượng Giao Ăn Ngon xuất hiện trên Màn hình chính và mở toàn màn hình như ứng dụng.', 'Tap <b>Add</b>. The Giao Ăn Ngon icon appears on your Home Screen and opens full screen like an app.', '<b>追加</b>をタップします。ホーム画面にGiao Ăn Ngonのアイコンが表示され、アプリのように全画面で開きます。', '<b>추가</b>를 누르세요. 홈 화면에 Giao Ăn Ngon 아이콘이 생기고 앱처럼 전체 화면으로 열려요.', '点按<b>添加</b>。主屏幕上会出现 Giao Ăn Ngon 图标，并像应用一样全屏打开。', 'แตะ<b>เพิ่ม</b> ไอคอน Giao Ăn Ngon จะปรากฏบนหน้าจอโฮมและเปิดเต็มจอเหมือนแอป']
+  ],
+  iosNote: ['iPhone/iPad không dùng file APK; đây là cách cài ứng dụng web chính thức của Apple.', 'iPhone/iPad don\'t use APK files; this is Apple\'s official way to install a web app.', 'iPhone/iPadではAPKファイルは使われません。これがAppleの公式なウェブアプリのインストール方法です。', 'iPhone/iPad는 APK 파일을 사용하지 않아요. 이것이 Apple의 공식 웹 앱 설치 방법이에요.', 'iPhone/iPad 不使用 APK 文件，这是 Apple 官方的网页应用安装方式。', 'iPhone/iPad ไม่ใช้ไฟล์ APK นี่คือวิธีติดตั้งเว็บแอปอย่างเป็นทางการของ Apple'],
+  iosOther: [
+    ['Bấm {L:Sao chép link} bên dưới.', 'Tap {L:Sao chép link} below.', '下の{L:Sao chép link}をタップします。', '아래 {L:Sao chép link}를 누르세요.', '点按下方的{L:Sao chép link}。', 'แตะ{L:Sao chép link}ด้านล่าง'],
+    ['Mở <b>Safari</b> và dán liên kết vào thanh địa chỉ.', 'Open <b>Safari</b> and paste the link into the address bar.', '<b>Safari</b>を開き、アドレスバーにリンクを貼り付けます。', '<b>Safari</b>를 열고 주소창에 링크를 붙여 넣으세요.', '打开 <b>Safari</b>，将链接粘贴到地址栏。', 'เปิด <b>Safari</b> แล้ววางลิงก์ในแถบที่อยู่'],
+    ['Trong Safari, bấm Chia sẻ <b>⬆︎</b> → <b>Thêm vào MH chính</b> → <b>Thêm</b>.', 'In Safari, tap Share <b>⬆︎</b> → <b>Add to Home Screen</b> → <b>Add</b>.', 'Safariで共有<b>⬆︎</b> → <b>ホーム画面に追加</b> → <b>追加</b>をタップします。', 'Safari에서 공유 <b>⬆︎</b> → <b>홈 화면에 추가</b> → <b>추가</b>를 누르세요.', '在 Safari 中点按分享<b>⬆︎</b> → <b>添加到主屏幕</b> → <b>添加</b>。', 'ใน Safari แตะแชร์ <b>⬆︎</b> → <b>เพิ่มไปยังหน้าจอโฮม</b> → <b>เพิ่ม</b>']
+  ],
+  inApp: [
+    ['Bấm {L:Mở bằng Chrome} bên dưới (hoặc menu <b>⋮</b> → <b>Mở bằng trình duyệt</b>).', 'Tap {L:Mở bằng Chrome} below (or menu <b>⋮</b> → <b>Open in browser</b>).', '下の{L:Mở bằng Chrome}をタップします（またはメニュー<b>⋮</b> → <b>ブラウザで開く</b>）。', '아래 {L:Mở bằng Chrome}를 누르세요(또는 메뉴 <b>⋮</b> → <b>브라우저에서 열기</b>).', '点按下方的{L:Mở bằng Chrome}（或菜单<b>⋮</b> → <b>在浏览器中打开</b>）。', 'แตะ{L:Mở bằng Chrome}ด้านล่าง (หรือเมนู <b>⋮</b> → <b>เปิดในเบราว์เซอร์</b>)'],
+    ['Trong Chrome, bấm {L:Cài đặt ứng dụng} trên trang này để cài ứng dụng thật.', 'In Chrome, tap {L:Cài đặt ứng dụng} on this page to install the real app.', 'Chromeでこのページの{L:Cài đặt ứng dụng}をタップすると、本物のアプリがインストールされます。', 'Chrome에서 이 페이지의 {L:Cài đặt ứng dụng}을 누르면 실제 앱이 설치돼요.', '在 Chrome 中点按本页的{L:Cài đặt ứng dụng}，即可安装真正的应用。', 'ใน Chrome แตะ{L:Cài đặt ứng dụng}ในหน้านี้เพื่อติดตั้งแอปจริง']
+  ],
+  inAppNote: ['Trình duyệt bên trong Zalo, Facebook, Messenger… không cho cài ứng dụng.', 'Browsers inside Zalo, Facebook, Messenger… can\'t install apps.', 'Zalo・Facebook・Messengerなどのアプリ内ブラウザではアプリをインストールできません。', 'Zalo, Facebook, Messenger 등의 인앱 브라우저에서는 앱을 설치할 수 없어요.', 'Zalo、Facebook、Messenger 等应用内置的浏览器无法安装应用。', 'เบราว์เซอร์ภายใน Zalo, Facebook, Messenger… ไม่สามารถติดตั้งแอปได้'],
+  chrome: [
+    ['Bấm nút menu <b>⋮</b> ở góc trên bên phải của Chrome.', 'Tap the <b>⋮</b> menu in the top-right corner of Chrome.', 'Chrome右上の<b>⋮</b>メニューをタップします。', 'Chrome 오른쪽 위의 <b>⋮</b> 메뉴를 누르세요.', '点按 Chrome 右上角的<b>⋮</b>菜单。', 'แตะเมนู <b>⋮</b> ที่มุมขวาบนของ Chrome'],
+    ['Chọn <b>Cài đặt ứng dụng</b>, rồi bấm <b>Cài đặt</b>.', 'Choose <b>Install app</b>, then tap <b>Install</b>.', '<b>アプリをインストール</b>を選び、<b>インストール</b>をタップします。', '<b>앱 설치</b>를 선택한 뒤 <b>설치</b>를 누르세요.', '选择<b>安装应用</b>，然后点按<b>安装</b>。', 'เลือก<b>ติดตั้งแอป</b> แล้วแตะ<b>ติดตั้ง</b>'],
+    ['Chờ vài giây: Chrome tạo ứng dụng thật (WebAPK) và đặt biểu tượng lên màn hình chính, trong danh sách ứng dụng.', 'Wait a few seconds: Chrome builds the real app (WebAPK) and puts its icon on your home screen and in the app drawer.', '数秒待つと、Chromeが本物のアプリ（WebAPK）を作成し、ホーム画面とアプリ一覧にアイコンを追加します。', '몇 초 기다리면 Chrome이 실제 앱(WebAPK)을 만들어 홈 화면과 앱 목록에 아이콘을 추가해요.', '稍等几秒：Chrome 会生成真正的应用（WebAPK），并把图标放到主屏幕和应用列表中。', 'รอสักครู่: Chrome จะสร้างแอปจริง (WebAPK) และวางไอคอนบนหน้าจอโฮมและในรายการแอป']
+  ],
+  chromeNote: ['Nếu menu chỉ có <b>Thêm vào màn hình chính</b> mà không có <b>Cài đặt ứng dụng</b>, hãy cập nhật Chrome rồi tải lại trang. Máy không có Google Play thì Chrome chỉ tạo được lối tắt.', 'If the menu only shows <b>Add to home screen</b> and not <b>Install app</b>, update Chrome and reload the page. On devices without Google Play, Chrome can only create a shortcut.', 'メニューに<b>アプリをインストール</b>がなく<b>ホーム画面に追加</b>だけの場合は、Chromeを更新してページを再読み込みしてください。Google Playのない端末では、Chromeはショートカットしか作成できません。', '메뉴에 <b>앱 설치</b> 없이 <b>홈 화면에 추가</b>만 있다면 Chrome을 업데이트하고 페이지를 새로고침하세요. Google Play가 없는 기기에서는 Chrome이 바로가기만 만들 수 있어요.', '如果菜单中只有<b>添加到主屏幕</b>而没有<b>安装应用</b>，请更新 Chrome 并刷新页面。没有 Google Play 的设备上，Chrome 只能创建快捷方式。', 'หากเมนูมีแค่<b>เพิ่มลงในหน้าจอหลัก</b>แต่ไม่มี<b>ติดตั้งแอป</b> ให้อัปเดต Chrome แล้วโหลดหน้าใหม่ บนเครื่องที่ไม่มี Google Play Chrome จะสร้างได้เพียงทางลัด'],
+  samsung: [
+    ['Bấm biểu tượng cài đặt <b>⤓</b> trên thanh địa chỉ, hoặc menu <b>≡</b> → <b>Thêm trang vào</b> → <b>Màn hình chính</b>.', 'Tap the install icon <b>⤓</b> in the address bar, or menu <b>≡</b> → <b>Add page to</b> → <b>Home screen</b>.', 'アドレスバーのインストールアイコン<b>⤓</b>をタップするか、メニュー<b>≡</b> → <b>ページを追加</b> → <b>ホーム画面</b>を選びます。', '주소창의 설치 아이콘 <b>⤓</b>을 누르거나 메뉴 <b>≡</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b>을 선택하세요.', '点按地址栏中的安装图标<b>⤓</b>，或菜单<b>≡</b> → <b>添加页面至</b> → <b>主屏幕</b>。', 'แตะไอคอนติดตั้ง <b>⤓</b> ในแถบที่อยู่ หรือเมนู <b>≡</b> → <b>เพิ่มหน้าไปที่</b> → <b>หน้าจอหลัก</b>'],
+    ['Bấm <b>Cài đặt</b>. Samsung Internet sẽ cài thành ứng dụng thật (WebAPK).', 'Tap <b>Install</b>. Samsung Internet installs it as a real app (WebAPK).', '<b>インストール</b>をタップすると、Samsung Internetが本物のアプリ（WebAPK）としてインストールします。', '<b>설치</b>를 누르면 삼성 인터넷이 실제 앱(WebAPK)으로 설치해요.', '点按<b>安装</b>，三星浏览器会将其安装为真正的应用（WebAPK）。', 'แตะ<b>ติดตั้ง</b> Samsung Internet จะติดตั้งเป็นแอปจริง (WebAPK)']
+  ],
+  androidOther: [
+    ['Để cài ứng dụng thật (WebAPK), hãy mở trang này bằng <b>Google Chrome</b>: bấm {L:Mở bằng Chrome} bên dưới.', 'To install the real app (WebAPK), open this page in <b>Google Chrome</b>: tap {L:Mở bằng Chrome} below.', '本物のアプリ（WebAPK）をインストールするには、このページを<b>Google Chrome</b>で開いてください。下の{L:Mở bằng Chrome}をタップします。', '실제 앱(WebAPK)을 설치하려면 이 페이지를 <b>Google Chrome</b>에서 여세요. 아래 {L:Mở bằng Chrome}를 누르면 돼요.', '要安装真正的应用（WebAPK），请用 <b>Google Chrome</b> 打开本页：点按下方的{L:Mở bằng Chrome}。', 'หากต้องการติดตั้งแอปจริง (WebAPK) ให้เปิดหน้านี้ด้วย <b>Google Chrome</b> โดยแตะ{L:Mở bằng Chrome}ด้านล่าง'],
+    ['Trong Chrome, bấm {L:Cài đặt ứng dụng} trên trang này để cài ứng dụng thật.', 'In Chrome, tap {L:Cài đặt ứng dụng} on this page to install the real app.', 'Chromeでこのページの{L:Cài đặt ứng dụng}をタップすると、本物のアプリがインストールされます。', 'Chrome에서 이 페이지의 {L:Cài đặt ứng dụng}을 누르면 실제 앱이 설치돼요.', '在 Chrome 中点按本页的{L:Cài đặt ứng dụng}，即可安装真正的应用。', 'ใน Chrome แตะ{L:Cài đặt ứng dụng}ในหน้านี้เพื่อติดตั้งแอปจริง']
+  ],
+  desktop: [
+    ['Bấm biểu tượng cài đặt <b>⊕</b> ở cuối thanh địa chỉ.', 'Click the install icon <b>⊕</b> at the right end of the address bar.', 'アドレスバー右端のインストールアイコン<b>⊕</b>をクリックします。', '주소창 오른쪽 끝의 설치 아이콘 <b>⊕</b>을 클릭하세요.', '点击地址栏右端的安装图标<b>⊕</b>。', 'คลิกไอคอนติดตั้ง <b>⊕</b> ที่ปลายขวาของแถบที่อยู่'],
+    ['Hoặc mở menu <b>⋮</b> / <b>…</b> → <b>Cài đặt Giao Ăn Ngon</b> (trong Edge: <b>Ứng dụng</b> → <b>Cài đặt trang này dưới dạng ứng dụng</b>).', 'Or open the <b>⋮</b> / <b>…</b> menu → <b>Install Giao Ăn Ngon</b> (in Edge: <b>Apps</b> → <b>Install this site as an app</b>).', 'または<b>⋮</b>/<b>…</b>メニュー → <b>Giao Ăn Ngonをインストール</b>（Edgeでは<b>アプリ</b> → <b>このサイトをアプリとしてインストール</b>）。', '또는 <b>⋮</b>/<b>…</b> 메뉴 → <b>Giao Ăn Ngon 설치</b>(Edge: <b>앱</b> → <b>이 사이트를 앱으로 설치</b>).', '或打开<b>⋮</b>/<b>…</b>菜单 → <b>安装 Giao Ăn Ngon</b>（Edge 中：<b>应用</b> → <b>将此站点作为应用安装</b>）。', 'หรือเปิดเมนู <b>⋮</b> / <b>…</b> → <b>ติดตั้ง Giao Ăn Ngon</b> (ใน Edge: <b>แอป</b> → <b>ติดตั้งไซต์นี้เป็นแอป</b>)'],
+    ['Ứng dụng mở trong cửa sổ riêng và có trong menu Start / Launchpad.', 'The app opens in its own window and appears in your Start menu / Launchpad.', 'アプリは専用ウィンドウで開き、スタートメニュー/Launchpadにも表示されます。', '앱은 별도 창에서 열리고 시작 메뉴/Launchpad에도 표시돼요.', '应用会在独立窗口中打开，并出现在开始菜单/启动台中。', 'แอปจะเปิดในหน้าต่างของตัวเองและแสดงในเมนู Start / Launchpad']
+  ],
+  macSafari: [
+    ['Trong Safari (macOS Sonoma trở lên), chọn menu <b>Tệp</b> → <b>Thêm vào Dock</b>.', 'In Safari (macOS Sonoma or later), choose <b>File</b> → <b>Add to Dock</b>.', 'Safari（macOS Sonoma以降）で<b>ファイル</b> → <b>Dockに追加</b>を選びます。', 'Safari(macOS Sonoma 이상)에서 <b>파일</b> → <b>Dock에 추가</b>를 선택하세요.', '在 Safari（macOS Sonoma 或更高版本）中选择<b>文件</b> → <b>添加到程序坞</b>。', 'ใน Safari (macOS Sonoma ขึ้นไป) เลือก<b>ไฟล์</b> → <b>เพิ่มไปยัง Dock</b>']
+  ],
+  desktopOther: [
+    ['Trình duyệt này chưa hỗ trợ cài ứng dụng web. Hãy mở trang bằng <b>Chrome</b> hoặc <b>Edge</b> rồi bấm {L:Cài đặt ứng dụng}.', 'This browser doesn\'t support installing web apps yet. Open the page in <b>Chrome</b> or <b>Edge</b> and click {L:Cài đặt ứng dụng}.', 'このブラウザはウェブアプリのインストールに対応していません。<b>Chrome</b>または<b>Edge</b>で開き、{L:Cài đặt ứng dụng}をクリックしてください。', '이 브라우저는 아직 웹 앱 설치를 지원하지 않아요. <b>Chrome</b> 또는 <b>Edge</b>에서 열고 {L:Cài đặt ứng dụng}을 클릭하세요.', '此浏览器暂不支持安装网页应用。请用 <b>Chrome</b> 或 <b>Edge</b> 打开本页，再点击{L:Cài đặt ứng dụng}。', 'เบราว์เซอร์นี้ยังไม่รองรับการติดตั้งเว็บแอป โปรดเปิดหน้านี้ด้วย <b>Chrome</b> หรือ <b>Edge</b> แล้วคลิก{L:Cài đặt ứng dụng}']
+  ],
+  reinstall: ['Lỡ xóa ứng dụng? Chỉ cần mở lại trang này và cài lại như trên — ứng dụng được cài mới hoàn toàn, không phải lối tắt.', 'Deleted the app by mistake? Just open this page again and install as above — you get a fresh, full install, not a shortcut.', '誤ってアプリを削除しても、このページをもう一度開いて上記の手順で入れ直すだけで、ショートカットではなく完全な形で再インストールされます。', '실수로 앱을 삭제했나요? 이 페이지를 다시 열고 위와 같이 설치하면 바로가기가 아닌 완전한 앱으로 다시 설치돼요.', '不小心删除了应用？只需重新打开本页并按上述步骤安装，即可完整重新安装，而不是快捷方式。', 'เผลอลบแอป? เพียงเปิดหน้านี้อีกครั้งแล้วติดตั้งตามข้างต้น จะได้แอปที่ติดตั้งใหม่ครบถ้วน ไม่ใช่ทางลัด']
+};
+
+/* ---------- Cài đặt ứng dụng web (Android: WebAPK thật, không phải lối tắt) ----------
+   - Chrome / Samsung Internet / Edge máy tính bắn sự kiện beforeinstallprompt → nút gọi prompt() thật.
+   - Đã cài: trình duyệt không bắn sự kiện nữa; getInstalledRelatedApps() xác nhận (Android/Windows).
+   - Lỡ xóa ứng dụng: trình duyệt bắn lại beforeinstallprompt → nút trở về "Cài đặt ứng dụng".
+   - Trình duyệt không hỗ trợ cài trực tiếp (Safari, Firefox, trình duyệt trong Zalo/Facebook…) → hướng dẫn đúng máy. */
+var bipEvt = null, instBusy = false, relApp = false;
+const UA = navigator.userAgent || '';
+const IS_IOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_ANDROID = /Android/i.test(UA);
+const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Zalo|Line\/|TikTok|musical_ly|BytedanceWebview|Messenger|MicroMessenger|Snapchat|; wv\)/i.test(UA);
+const IS_SAMSUNG = /SamsungBrowser/i.test(UA);
+const IS_EDGE = /Edg(A|iOS)?\//.test(UA);
+const IS_OPERA = /OPR\/|OPT\/|Opera/.test(UA);
+const IS_CHROME = /Chrome\/|CriOS/.test(UA) && !IS_EDGE && !IS_SAMSUNG && !IS_OPERA && !IN_APP && !/YaBrowser|UCBrowser|CocCoc|Vivaldi|MiuiBrowser|HeyTap|Brave/i.test(UA);
+const IS_SAFARI = /Safari\//.test(UA) && !/Chrome|CriOS|Chromium|FxiOS|EdgiOS|OPiOS|Android/.test(UA) && !IN_APP;
+const mqIs = (q) => { try { return matchMedia(q).matches; } catch (e) { return false; } };
+/* Đang chạy trong ứng dụng đã cài (không phải tab trình duyệt) */
+function isApp() {
+  return ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some((m) => mqIs(`(display-mode: ${m})`)) ||
+    navigator.standalone === true || String(document.referrer).startsWith('android-app://');
+}
+function markInstalled() { if (!S.inst) { S.inst = now(); save(); } }
+/* app: đang mở bằng ứng dụng · ready: cài được ngay · installed: đã cài · manual: cần làm theo hướng dẫn */
+function instState() {
+  if (isApp()) return 'app';
+  if (bipEvt) return 'ready';
+  if (relApp || S.inst) return 'installed';
+  return 'manual';
+}
+function instPlat() {
+  if (IS_IOS) return IS_SAFARI ? 'iosSafari' : 'iosOther';
+  if (IS_ANDROID) {
+    if (IN_APP) return 'inApp';
+    if (IS_SAMSUNG) return 'samsung';
+    if (IS_CHROME) return 'chrome';
+    return 'androidOther';
+  }
+  if (IS_SAFARI) return 'macSafari';
+  if (/Chrome\/|Edg\//.test(UA) && !/Firefox/.test(UA)) return 'desktop';
+  return 'desktopOther';
+}
+/* Mở đúng trang này bằng Google Chrome trên Android (thoát trình duyệt bên trong Zalo/Facebook…) */
+const chromeIntent = () => 'intent://' + appBase().replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(appBase()) + ';end';
+
+/* Thay {L:khóa}, {G}, {P} trong nội dung tài liệu */
+function docText(s) {
+  return String(s)
+    .replace(/\{L:([^}]+)\}/g, (_, k) => `<b>${esc(t(k))}</b>`)
+    .replace('{G}', `<a href="${DOC_GH}" target="_blank" rel="noopener">github.com/logue24</a>`)
+    .replace('{P}', `<a href="#/privacy" data-go="#/privacy">${esc(nx(DOCS.privacy.h))}</a>`);
+}
+const instIcon = (n = 48) => `<img class="inst-ic" src="icon-192.png" alt="" width="${n}" height="${n}" decoding="async">`;
+function instPanelIn(st) {
+  const help = `<button class="inst-lk" data-act="inst-help">${t('Hướng dẫn cài đặt')} ${ic('right')}</button>`;
+  if (st === 'app') return `${instIcon()}<div class="inst-tx"><b>${t('Đang dùng ứng dụng đã cài')}</b><span>${t('Ứng dụng Giao Ăn Ngon')}</span></div><span class="inst-ok">${ic('checkc')}</span>`;
+  if (st === 'installed') return `${instIcon()}<div class="inst-tx"><b>${t('Đã cài đặt')} ✓</b><span>${t('Đã cài trên máy này – mở bằng biểu tượng trên màn hình chính.')}</span>${help}</div>
+    <button class="btn btn-soft inst-go" data-act="install">${ic('refresh')} ${t('Cài lại')}</button>`;
+  return `${instIcon()}<div class="inst-tx"><b>${t('Ứng dụng Giao Ăn Ngon')}</b><span>${t('Cài ứng dụng để mở nhanh từ màn hình chính và dùng cả khi không có mạng.')}</span>${help}</div>
+    <button class="btn btn-red inst-go" data-act="install">${ic('download')} ${t('Cài đặt ứng dụng')}</button>`;
+}
+function instPanel() { const st = instState(); return `<div class="inst-panel" data-inst="${st}">${instPanelIn(st)}</div>`; }
+/* Thẻ mời cài trên Trang chủ: chỉ hiện khi cài được và chưa bấm "Để sau" trong 14 ngày */
+function instBannerHtml() {
+  const st = instState();
+  const ok = (st === 'ready' || (st === 'manual' && (IS_IOS || IS_ANDROID))) && now() - (S.instHide || 0) > 14 * 864e5;
+  if (!ok) return '';
+  return `<section class="inst-card" id="instBanner">
+    <div class="inst-row">${instIcon(52)}<div class="inst-tx"><b>${t('Cài đặt ứng dụng')}</b><span>${t('Cài ứng dụng để mở nhanh từ màn hình chính và dùng cả khi không có mạng.')}</span></div>
+      <button class="inst-x" data-act="inst-hide" aria-label="${esc(t('Để sau'))}">${ic('x')}</button></div>
+    <div class="inst-acts"><button class="btn btn-soft" data-act="inst-hide">${t('Để sau')}</button><button class="btn btn-red" data-act="install">${ic('download')} ${t('Cài đặt ứng dụng')}</button></div>
+  </section>`;
+}
+function refreshInstall() {
+  const st = instState();
+  $$('.inst-panel').forEach((el) => { if (el.dataset.inst !== st) { el.dataset.inst = st; el.innerHTML = instPanelIn(st); } });
+  const slot = $('#instSlot'); if (slot) slot.innerHTML = instBannerHtml();
+  const hm = $('#instHelpSt'); if (hm) hm.innerHTML = instHelpTop();
+  $$('[data-inst-ft]').forEach((el) => { el.hidden = st === 'app'; });
+}
+function instHelpTop() {
+  const st = instState();
+  if (st === 'app') return `<div class="inst-st ok">${ic('checkc')} ${t('Đang dùng ứng dụng đã cài')}</div>`;
+  if (st === 'ready') return `<button class="btn btn-red inst-big" data-act="install">${ic('download')} ${t('Cài đặt ứng dụng')}</button>`;
+  if (st === 'installed') return `<div class="inst-st ok">${ic('checkc')} ${t('Đã cài trên máy này – mở bằng biểu tượng trên màn hình chính.')}</div>`;
+  return '';
+}
+function openInstallHelp() {
+  const p = instPlat();
+  const android = ['chrome', 'samsung', 'inApp', 'androidOther'].includes(p);
+  const note = { iosSafari: 'iosNote', iosOther: 'iosNote', inApp: 'inAppNote', chrome: 'chromeNote' }[p];
+  const steps = INST_TXT[p] || [];
+  const btns = [];
+  if (p === 'inApp' || p === 'androidOther') btns.push(`<a class="btn btn-red" href="${esc(chromeIntent())}">${ic('globe')} ${t('Mở bằng Chrome')}</a>`);
+  if (p === 'iosOther' || p === 'inApp' || p === 'androidOther' || p === 'desktopOther') btns.push(`<button class="btn btn-soft" data-act="copylink">${ic('copy')} ${t('Sao chép link')}</button>`);
+  modal(`<button class="m-x" data-act="close-modal" aria-label="${esc(t('Đóng'))}">${ic('x')}</button>
+    <div class="inst-mh">${instIcon(56)}<div><b>${t('Hướng dẫn cài đặt')}</b><span>${android ? t('Cài thành ứng dụng thật (WebAPK), không phải lối tắt') : t('Ứng dụng Giao Ăn Ngon')}</span></div></div>
+    <div id="instHelpSt">${instHelpTop()}</div>
+    <ol class="inst-steps">${steps.map((s) => `<li>${docText(nx(s))}</li>`).join('')}</ol>
+    ${note ? `<p class="inst-note">${ic('alert')}<span>${docText(nx(INST_TXT[note]))}</span></p>` : ''}
+    ${btns.length ? `<div class="inst-mb">${btns.join('')}</div>` : ''}
+    <p class="inst-re">${ic('refresh')}<span>${docText(nx(INST_TXT.reinstall))}</span></p>
+    <button class="btn btn-ghost inst-close" data-act="close-modal">${t('Đóng')}</button>`, 'inst-mo');
+}
+async function doInstall() {
+  if (isApp()) { toast(t('Đang dùng ứng dụng đã cài')); return; }
+  if (!bipEvt) { openInstallHelp(); return; }
+  if (instBusy) return;
+  const e = bipEvt; instBusy = true;
+  try {
+    await e.prompt();
+    const c = await e.userChoice;
+    if (c && c.outcome === 'accepted') { markInstalled(); toast(t('Đang cài đặt…')); }
+  } catch (err) { bipEvt = null; instBusy = false; refreshInstall(); openInstallHelp(); return; }
+  /* Mỗi sự kiện chỉ gọi prompt() được một lần; trình duyệt sẽ bắn sự kiện mới khi cài lại được */
+  bipEvt = null; instBusy = false;
+  closeModal(true);
+  refreshInstall();
+}
+async function checkRelated() {
+  if (!navigator.getInstalledRelatedApps) return;
+  try {
+    const list = await navigator.getInstalledRelatedApps();
+    const has = Array.isArray(list) && list.some((a) => a && a.platform === 'webapp');
+    if (has !== relApp) { relApp = has; if (has) markInstalled(); refreshInstall(); }
+  } catch (e) { /* bỏ qua */ }
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault(); /* tự hiện nút cài của trang thay cho thanh nhỏ mặc định */
+  bipEvt = e; relApp = false;
+  /* Trình duyệt cho cài lại nghĩa là ứng dụng đã bị gỡ */
+  if (S.inst) { S.inst = 0; save(); }
+  refreshInstall();
+});
+window.addEventListener('appinstalled', () => {
+  bipEvt = null; markInstalled(); refreshInstall();
+  toast(t('Đã cài đặt ứng dụng Giao Ăn Ngon'));
+});
+function initInstall() {
+  if (isApp()) markInstalled();
+  checkRelated();
+  try {
+    const m = matchMedia('(display-mode: standalone)');
+    const f = () => refreshInstall();
+    if (m.addEventListener) m.addEventListener('change', f); else if (m.addListener) m.addListener(f);
+  } catch (e) { /* bỏ qua */ }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkRelated(); });
+}
+
+/* ---------- Trang tài liệu: Hướng dẫn · Quyền riêng tư · Điều khoản ---------- */
+const DOC_KEYS = ['guide', 'privacy', 'terms'];
+const DOC_ROUTE = { guide: '#/guide', privacy: '#/privacy', terms: '#/terms' };
+const docDate = () => DOC_DATE.toLocaleDateString(loc(), { day: 'numeric', month: 'long', year: 'numeric' });
+const docRow = (k) => { const D = DOCS[k]; return `<button class="gs-row doc-row" data-go="${DOC_ROUTE[k]}"><span class="gs-re">${D.e}</span><span class="gs-rn">${esc(nx(D.h))}<small>${esc(nx(D.sub))}</small></span>${ic('right')}</button>`; };
+function supportHtml() {
+  return `<div class="sec-h" style="margin-top:22px"><h2>${t('Ứng dụng & hỗ trợ')}</h2></div>
+    <section class="gsum full sup stg" style="--d:60ms">
+      ${instPanel()}
+      <div class="gs-menu">${DOC_KEYS.map(docRow).join('')}</div>
+    </section>`;
+}
+function ftLinks() {
+  return `<nav class="ft-links" aria-label="${esc(t('Tài liệu khác'))}">
+    <a href="#/guide" data-go="#/guide">${t('Hướng dẫn')}</a><a href="#/privacy" data-go="#/privacy">${t('Quyền riêng tư')}</a><a href="#/terms" data-go="#/terms">${t('Điều khoản')}</a><a href="#/guide" data-act="install" data-inst-ft ${isApp() ? 'hidden' : ''}>📲 ${t('Cài đặt ứng dụng')}</a>
+  </nav>`;
+}
+function vDoc(key) {
+  const D = DOCS[key];
+  const sec = (s, i) => `<section class="doc-sec stg" style="--d:${Math.min(i, 6) * 30}ms" id="doc-${i}">
+      <h3 class="doc-h"><span class="doc-n">${i + 1}</span><span class="doc-he">${s.e}</span><span>${esc(nx(s.h))}</span></h3>
+      ${s.p ? `<p class="doc-p">${docText(nx(s.p))}</p>` : ''}
+      ${s.li ? `<ul class="doc-ul">${s.li.map((x) => `<li>${docText(nx(x))}</li>`).join('')}</ul>` : ''}
+      ${s.qa ? `<div class="doc-qa">${s.qa.map(([q, a]) => `<details class="qa"><summary>${esc(nx(q))}${ic('down')}</summary><p>${docText(nx(a))}</p></details>`).join('')}</div>` : ''}
+      ${s.app ? instPanel() : ''}
+    </section>`;
+  return `${topbar(nx(D.h), { noCart: true })}
+  <div class="${pageCls()} doc">
+    <section class="doc-hero stg">
+      <div class="doc-e">${D.e}</div>
+      <h2 class="doc-t">${esc(nx(D.h))}</h2>
+      <p class="doc-d">${docText(nx(D.d))}</p>
+      <div class="doc-up">${ic('clock')} <span>${t('Cập nhật lần cuối: {d}', { d: docDate() })}</span></div>
+    </section>
+    <nav class="doc-toc stg" style="--d:30ms" aria-label="${esc(t('Mục lục'))}">
+      <div class="doc-toc-h">${t('Mục lục')}</div>
+      <div class="doc-toc-l">${D.s.map((s, i) => `<button class="doc-chip" data-act="doc-jump" data-v="${i}"><b>${i + 1}</b>${esc(nx(s.h))}</button>`).join('')}</div>
+    </nav>
+    ${D.s.map(sec).join('')}
+    <section class="gsum full doc-more stg">
+      <h2 class="gs-h">${t('Tài liệu khác')}</h2>
+      <div class="gs-menu">${DOC_KEYS.filter((k) => k !== key).map(docRow).join('')}</div>
+    </section>
+    <div class="doc-end"><button class="btn btn-soft" data-act="doc-top">${ic('sortUp')} ${t('Lên đầu trang')}</button></div>
+  </div>
+  ${footer()}`;
+}
+function docJump(i) {
+  const el = $('#doc-' + i);
+  if (!el) return;
+  const tb = $('.topbar');
+  const y = el.getBoundingClientRect().top + window.scrollY - (tb ? tb.offsetHeight : 0) - 10;
+  window.scrollTo({ top: Math.max(0, y), behavior: mqIs('(prefers-reduced-motion: reduce)') ? 'auto' : 'smooth' });
+}
+
 /* ---------- Điều hướng trang ---------- */
 const app = $('#app');
 const ROUTES = [
@@ -3896,7 +4785,8 @@ const ROUTES = [
   [/^#\/flags$/, () => vFlags()],
   [/^#\/level$/, () => vLevel()],
   [/^#\/streak$/, () => vStreak()],
-  [/^#\/missions$/, () => vMissions()]
+  [/^#\/missions$/, () => vMissions()],
+  [/^#\/(guide|privacy|terms)$/, (m) => vDoc(m[1])]
 ];
 let curRoute = null, isBack = false;
 const scrollMemo = {};
@@ -4113,6 +5003,11 @@ const ACT = {
     save(); go('#/checkout');
   }
 };
+ACT.install = () => doInstall();
+ACT['inst-help'] = () => openInstallHelp();
+ACT['inst-hide'] = () => { S.instHide = now(); save(); const s = $('#instSlot'); if (s) s.innerHTML = ''; };
+ACT['doc-jump'] = (v) => docJump(v);
+ACT['doc-top'] = () => window.scrollTo({ top: 0, behavior: mqIs('(prefers-reduced-motion: reduce)') ? 'auto' : 'smooth' });
 ACT.copylink = async () => { const ok = await copyText(pageUrl()); toast(ok ? t('Đã sao chép link trang') : t('Không sao chép được'), !ok); };
 
 document.addEventListener('click', (e) => {
@@ -4211,6 +5106,7 @@ function init() {
   if (migrateFlags()) save();
   gCheckOrders();
   gDaily();
+  initInstall();
   render();
   setInterval(tick, 1000);
   startVisits();

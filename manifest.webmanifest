@@ -1,0 +1,32 @@
+{
+  "id": "/GiaoAnNgon/",
+  "name": "Giao Ăn Ngon – Đặt Đồ Ăn Ảo",
+  "short_name": "Giao Ăn Ngon",
+  "description": "Trò chơi giả lập đặt đồ ăn: xem món, chọn món, đặt hàng và theo dõi shipper cho vui. Không giao hàng thật, không trả tiền thật. Dùng được khi không có mạng.",
+  "lang": "vi",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8f3",
+  "theme_color": "#e53935",
+  "categories": ["food", "entertainment", "lifestyle"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screenshot-1.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Trang chủ Giao Ăn Ngon" },
+    { "src": "screenshot-2.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Theo dõi shipper giao hàng" }
+  ],
+  "shortcuts": [
+    { "name": "Đơn hàng", "short_name": "Đơn hàng", "url": "./#/orders", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Giỏ hàng", "short_name": "Giỏ hàng", "url": "./#/cart", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Tìm kiếm món", "short_name": "Tìm kiếm", "url": "./#/search", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ],
+  "related_applications": [
+    { "platform": "webapp", "url": "https://logue24.github.io/GiaoAnNgon/manifest.webmanifest" }
+  ],
+  "prefer_related_applications": false
+}
