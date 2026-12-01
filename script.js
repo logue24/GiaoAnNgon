@@ -876,11 +876,6 @@ const MENU = [
 MENU.forEach((d) => { if (!d.co) d.co = 'VN'; });
 const byId = (id) => MENU.find((d) => d.id === Number(id));
 
-const CATS = {
-  bun: { title: 'Bún/Mì/Phở', emoji: '🍜' },
-  com: { title: 'Cơm', emoji: '🍚' }
-};
-/* Món không thuộc trang danh mục nào (banh, mon) chỉ hiện theo quốc gia & tìm kiếm */
 
 const PAYS = [
   { k: 'cod', n: 'Thanh toán khi nhận hàng', icon: 'cash' },
@@ -1146,9 +1141,6 @@ Object.assign(TR, {
 /* ---------- Từ điển (2/4) ---------- */
 Object.assign(TR, {
   "Đơn hàng": ["Orders", "注文", "주문", "订单", "คำสั่งซื้อ"],
-  "Bún, Mì, Phở": ["Noodles & Phở", "麺・フォー", "국수·쌀국수", "米线·面·河粉", "ก๋วยเตี๋ยว & เฝอ"],
-  "Cơm": ["Rice", "ご飯もの", "밥", "米饭", "ข้าว"],
-  "Bún/Mì/Phở": ["Noodles/Phở", "麺/フォー", "국수/쌀국수", "米线/面/河粉", "ก๋วยเตี๋ยว/เฝอ"],
   "Chọn ngẫu nhiên": ["Random pick", "ランダムに選ぶ", "랜덤 선택", "随机挑选", "สุ่มเลือก"],
   "Sáng / Tối / Hệ thống": ["Light / Dark / System", "ライト / ダーク / システム", "라이트 / 다크 / 시스템", "浅色 / 深色 / 跟随系统", "สว่าง / มืด / ตามระบบ"],
   "Ngôn ngữ": ["Language", "言語", "언어", "语言", "ภาษา"],
@@ -1165,9 +1157,6 @@ Object.assign(TR, {
   "Giá: Cao đến Thấp": ["Price: High to Low", "価格：高い順", "가격: 높은 순", "价格：从高到低", "ราคา: สูงไปต่ำ"],
   "Giá: Thấp đến Cao": ["Price: Low to High", "価格：安い順", "가격: 낮은 순", "价格：从低到高", "ราคา: ต่ำไปสูง"],
   "Đã bỏ sắp xếp": ["Sorting cleared", "並べ替えを解除しました", "정렬을 해제했어요", "已取消排序", "ยกเลิกการเรียงลำดับแล้ว"],
-  "Chưa có món {c}": ["No {c} dishes yet", "{c}の料理はまだありません", "아직 {c} 메뉴가 없어요", "暂无{c}类菜品", "ยังไม่มีเมนู{c}"],
-  "Món {c} đang được bếp chuẩn bị, bạn quay lại sau nhé! Trong lúc chờ, xem thử các món khác.": ["Our kitchen is still preparing {c} dishes – check back later! Meanwhile, try our other dishes.", "{c}の料理は準備中です。また後で来てね！それまで他の料理をどうぞ。", "{c} 메뉴는 주방에서 준비 중이에요. 나중에 다시 들러 주세요! 그동안 다른 메뉴를 구경해 보세요.", "{c}类菜品正在准备中，请稍后再来！先看看其他菜品吧。", "ครัวกำลังเตรียมเมนู{c} แวะมาใหม่นะ! ระหว่างนี้ลองดูเมนูอื่นก่อน"],
-  "Xem món khác": ["See other dishes", "他の料理を見る", "다른 메뉴 보기", "看看其他菜品", "ดูเมนูอื่น"],
   "Xóa lịch sử xem": ["Clear history", "閲覧履歴を消去", "기록 지우기", "清除浏览记录", "ล้างประวัติการดู"],
   "Chưa xem món nào": ["Nothing viewed yet", "まだ何も見ていません", "아직 본 메뉴가 없어요", "还没有浏览过菜品", "ยังไม่ได้ดูเมนูใด"],
   "Các món bạn đã xem sẽ hiện ở đây kèm thời gian xem.": ["Dishes you view will appear here with the time you viewed them.", "見た料理が閲覧時間とともにここに表示されます。", "본 메뉴가 본 시간과 함께 여기에 표시돼요.", "你浏览过的菜品会连同浏览时间显示在这里。", "เมนูที่คุณดูจะแสดงที่นี่พร้อมเวลาที่ดู"],
@@ -2124,16 +2113,13 @@ function vHome() {
         <p class="hero-desc">${t(HERO_DESC)}</p>
       </div>
       <div class="visits" role="status" aria-label="${esc(t('Lượt truy cập'))}">
-        <div class="v-top">${ic('eye')}</div>
         <div class="v-num" id="vNum">${S.lastCount == null ? '—' : numFmt(S.lastCount)}</div>
       </div>
     </section>
 
     <section class="quick">
       <button class="qt stg" style="--d:40ms" data-go="#/orders"><span class="qt-e">🧾</span><span>${t('Đơn hàng')}</span><span class="badge ${act ? '' : 'hide'}" data-actn>${act}</span></button>
-      <button class="qt stg" style="--d:80ms" data-go="#/cat/bun"><span class="qt-e">🍜</span><span>${t('Bún, Mì, Phở')}</span></button>
-      <button class="qt stg" style="--d:120ms" data-go="#/cat/com"><span class="qt-e">🍚</span><span>${t('Cơm')}</span></button>
-      <button class="qt qt-rand stg" style="--d:160ms" data-act="random"><span class="qt-e">${ic('dice')}</span><span>${t('Chọn ngẫu nhiên')}</span></button>
+      <button class="qt qt-rand stg" style="--d:80ms" data-act="random"><span class="qt-e">${ic('dice')}</span><span>${t('Chọn ngẫu nhiên')}</span></button>
     </section>
 
     <div id="instSlot">${instBannerHtml()}</div>
@@ -2341,7 +2327,7 @@ const NAV_ROOTS = NAV.map((x) => x.h);
 function navTab(h) {
   if (h === '#/orders' || h.startsWith('#/order/')) return '#/orders';
   if (NAV_ROOTS.includes(h)) return h;
-  if (h.startsWith('#/cat/') || h === '#/recent') return '#/';
+  if (h === '#/recent') return '#/';
   if (['#/shippers', '#/flags', '#/level', '#/streak', '#/missions', '#/guide', '#/privacy', '#/terms'].includes(h)) return '#/account';
   return '';
 }
@@ -2367,22 +2353,6 @@ function renderNav(h) {
   }).join('');
 }
 
-/* ---------- Trang danh mục ---------- */
-function vCat(c) {
-  const info = { title: t(CATS[c].title), emoji: CATS[c].emoji };
-  const list = sortList(MENU.filter((d) => d.cat === c));
-  const body = list.length
-    ? `${sortChips()}<div class="grid" id="grid">${list.map(card).join('')}</div>`
-    : emptyBox(info.emoji, t('Chưa có món {c}', { c: info.title }), t('Món {c} đang được bếp chuẩn bị, bạn quay lại sau nhé! Trong lúc chờ, xem thử các món khác.', { c: info.title.toLowerCase() }),
-      `<button class="btn btn-red" data-go="#/">${ic('home')} ${t('Xem món khác')}</button>`);
-  return `${topbar(info.title)}
-  <div class="${pageCls()}">
-    <div class="sec" style="margin-top:18px">
-      <div class="sec-h"><h2 class="big-h">${info.emoji} ${info.title}</h2><span class="muted">${t('{n} món', { n: list.length })}</span></div>
-      ${body}
-    </div>
-  </div>${footer()}`;
-}
 
 /* ---------- Trang Xem gần đây ---------- */
 function vRecent() {
@@ -5100,7 +5070,6 @@ const ROUTES = [
   [/^#\/search$/, () => vSearch()],
   [/^#\/account$/, () => vAccount()],
   [/^#\/orders$/, () => vOrders()],
-  [/^#\/cat\/(bun|com)$/, (m) => vCat(m[1])],
   [/^#\/dish\/(\d+)$/, (m) => vDish(Number(m[1]))],
   [/^#\/cart$/, () => vCart()],
   [/^#\/checkout$/, () => vCheckout()],
@@ -5117,7 +5086,9 @@ const scrollMemo = {};
 const routeNow = () => (location.hash && location.hash !== '#' ? location.hash : '#/');
 
 function render(soft = false) {
-  const h = routeNow();
+  let h = routeNow();
+  /* Trang danh mục Bún/Mì/Phở, Cơm đã bỏ: link cũ → Trang chủ */
+  if (h.startsWith('#/cat/')) { history.replaceState(history.state, '', '#/'); h = '#/'; }
   if (curRoute === '#/checkout' && h !== '#/checkout') saveDraft();
   if (!soft && curRoute) scrollMemo[curRoute] = window.scrollY;
   if (!soft && !h.startsWith('#/dish/')) UI.sel = null;
