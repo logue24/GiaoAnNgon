@@ -912,7 +912,7 @@ const DEF = {
   theme: 'system', font: 'system', fontScale: 0, sort: 'none',
   cart: [], recent: [], orders: [], drafts: [], checkout: null,
   vid: '', visitDone: false, lastCount: null, ordersTab: 'coming',
-  lang: 'vi', cur: '', fx: null, co: 'VN', g: null, mt: 0, inst: 0, instHide: 0
+  lang: 'vi', cur: '', fx: null, co: 'VN', g: null, mt: 0, inst: 0, instHide: 0, pillHide: []
 };
 function loadState() {
   for (const k of [KEY, KEY + '.bak']) {
@@ -929,6 +929,7 @@ function loadState() {
         /* Đã bỏ đăng nhập Google: dọn thông tin tài khoản cũ */
         delete s.user;
         if (typeof s.co !== 'string' || !/^[A-Z]{2}$/.test(s.co)) s.co = 'VN';
+        s.pillHide = Array.isArray(s.pillHide) ? s.pillHide.filter((x) => typeof x === 'string').slice(-30) : [];
         ['inst', 'instHide'].forEach((k) => { if (typeof s[k] !== 'number' || !isFinite(s[k]) || s[k] < 0) s[k] = 0; });
         s.gNew = !o.g;
         s.g = normG(o.g);
@@ -1721,6 +1722,16 @@ Object.assign(TR, {
   "Mục lục": ["Contents", "目次", "목차", "目录", "สารบัญ"],
   "Tài liệu khác": ["Other documents", "その他のドキュメント", "다른 문서", "其他文档", "เอกสารอื่น ๆ"],
   "Lên đầu trang": ["Back to top", "ページの先頭へ", "맨 위로", "返回顶部", "กลับขึ้นด้านบน"],
+});
+
+/* ---------- Từ điển: khung nổi theo dõi đơn ---------- */
+Object.assign(TR, {
+  "Đang xác nhận đơn": ["Confirming order", "注文確認中", "주문 확인 중", "正在确认订单", "กำลังยืนยันคำสั่งซื้อ"],
+  "Đang chuẩn bị món": ["Preparing your food", "調理中", "음식 준비 중", "正在备餐", "กำลังเตรียมอาหาร"],
+  "Đang trên đường": ["On the way", "配達中", "배달 중", "配送中", "กำลังจัดส่ง"],
+  "{s} — chạm để theo dõi": ["{s} — tap to track", "{s} — タップで追跡", "{s} — 눌러서 추적", "{s} — 点按查看", "{s} — แตะเพื่อติดตาม"],
+  "Ẩn khung theo dõi đơn": ["Hide order tracker", "注文トラッカーを隠す", "주문 추적 숨기기", "隐藏订单追踪", "ซ่อนตัวติดตามคำสั่งซื้อ"],
+  "Đã ẩn – xem lại trong mục Đơn hàng": ["Hidden – find it again in Orders", "非表示にしました。「注文」から確認できます", "숨겼어요. '주문'에서 다시 볼 수 있어요", "已隐藏，可在“订单”中再次查看", "ซ่อนแล้ว ดูได้อีกครั้งในคำสั่งซื้อ"],
 });
 
 /* ---------- Mã QR (tự tạo, không cần mạng) ---------- */
@@ -5062,6 +5073,55 @@ function docJump(i) {
   window.scrollTo({ top: Math.max(0, y), behavior: mqIs('(prefers-reduced-motion: reduce)') ? 'auto' : 'smooth' });
 }
 
+/* ---------- Khung nổi theo dõi đơn đang giao: emoji Shipper + đồng hồ + nút ✕ ---------- */
+const PILL_ST = ['Đang xác nhận đơn', 'Đang chuẩn bị món', 'Đang trên đường'];
+let pillKey = '', pillOutT = 0;
+/* Đơn cần hiện: đang hoạt động, chưa bị ẩn, không phải đơn đang xem; giao sớm nhất lên trước */
+function pillList(h) {
+  if (navHidden(h) || h === '#/orders') return [];
+  const hide = S.pillHide || [];
+  const viewing = h.startsWith('#/order/') ? h.slice(8) : '';
+  return activeOrders()
+    .filter((o) => o.code !== viewing && !hide.includes(o.code))
+    .sort((a, b) => (a.created + a.t3) - (b.created + b.t3));
+}
+const pillLeft = (o) => mmss(o.created + o.t3 - now());
+function pillHtml(o, n) {
+  const st = stageOf(o);
+  return `<button type="button" class="op-main" data-act="op-go" data-v="${esc(o.code)}" aria-label="${esc(t('Theo dõi đơn hàng') + ' #' + o.code)}">
+      <span class="op-e emj st${st}" aria-hidden="true">${esc(o.rider || '🛵')}${n > 1 ? `<span class="op-n">${n}</span>` : ''}</span>
+      <span class="op-b"><b class="op-t">${pillLeft(o)}</b><small class="op-s">${esc(t('{s} — chạm để theo dõi', { s: t(PILL_ST[st]) }))}</small></span>
+    </button>
+    <button type="button" class="op-x" data-act="op-x" aria-label="${esc(t('Ẩn khung theo dõi đơn'))}">${ic('x')}</button>`;
+}
+function pillAway(el) {
+  if (!el || el.classList.contains('out')) return;
+  el.classList.add('out');
+  clearTimeout(pillOutT);
+  pillOutT = setTimeout(() => { if (el.classList.contains('out')) el.remove(); }, 320);
+}
+function refreshPill(h) {
+  h = h || curRoute || routeNow();
+  const list = pillList(h), o = list[0];
+  let el = $('#oPill');
+  if (!o) {
+    pillKey = ''; document.body.classList.remove('has-pill');
+    pillAway(el); return;
+  }
+  if (el && el.classList.contains('out')) { el.remove(); el = null; }
+  if (!el) {
+    el = document.createElement('div'); el.id = 'oPill'; el.className = 'opill';
+    document.body.appendChild(el); pillKey = '';
+  }
+  const key = [L(), o.code, stageOf(o), list.length, o.rider].join('|');
+  if (key !== pillKey) { pillKey = key; el.innerHTML = pillHtml(o, list.length); }
+  else {
+    const tm = el.querySelector('.op-t'), v = pillLeft(o);
+    if (tm && tm.textContent !== v) tm.textContent = v;
+  }
+  document.body.classList.add('has-pill');
+}
+
 /* ---------- Điều hướng trang ---------- */
 const app = $('#app');
 const ROUTES = [
@@ -5100,6 +5160,7 @@ function render(soft = false) {
   app.innerHTML = html;
   document.body.dataset.route = (h.split('/')[1] || 'home');
   renderNav(h);
+  refreshPill(h);
   if (h === '#/shippers' && !msDay().c) { gMark('col'); }
   const prev = curRoute;
   curRoute = h;
@@ -5301,6 +5362,15 @@ const ACT = {
 ACT.install = () => doInstall();
 ACT['inst-help'] = () => openInstallHelp();
 ACT['inst-hide'] = () => { S.instHide = now(); save(); const s = $('#instSlot'); if (s) s.innerHTML = ''; };
+/* Khung nổi theo dõi đơn (parts/jo.js) */
+ACT['op-go'] = (v) => go('#/order/' + v);
+ACT['op-x'] = () => {
+  /* Ẩn mọi đơn đang giao hiện tại; đơn mới đặt sau sẽ hiện lại */
+  S.pillHide = activeOrders().map((o) => o.code); save();
+  pillKey = ''; document.body.classList.remove('has-pill');
+  pillAway($('#oPill'));
+  toast(t('Đã ẩn – xem lại trong mục Đơn hàng'));
+};
 ACT['doc-jump'] = (v) => docJump(v);
 ACT['doc-top'] = () => window.scrollTo({ top: 0, behavior: mqIs('(prefers-reduced-motion: reduce)') ? 'auto' : 'smooth' });
 ACT.copylink = async () => { const ok = await copyText(pageUrl()); toast(ok ? t('Đã sao chép link trang') : t('Không sao chép được'), !ok); };
@@ -5352,6 +5422,7 @@ function pushPending() {
 }
 function tick() {
   gDaily();
+  refreshPill();
   $$('[data-ago]').forEach((el) => { el.textContent = ago(Number(el.dataset.ago)); });
   checkOrders();
   const r = curRoute || '';
